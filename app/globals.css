@@ -229,3 +229,18 @@ dialog.palette::backdrop {
     animation: none;
   }
 }
+
+/* The corridor's views. The project screens keep their height (the scroll
+   drives the sphere and spiral) but hand the stage to the tiles; the index
+   view drops them so the list follows the intro. */
+main[data-corridor] [data-segment] > div {
+  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+main[data-view="sphere"] [data-segment] > div,
+main[data-view="spiral"] [data-segment] > div {
+  opacity: 0;
+  visibility: hidden;
+}
+main[data-view="index"] [data-segment] {
+  display: none;
+}

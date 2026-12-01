@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import manifest from "@/lib/corridor/manifest.json";
+import { VIEWS, chooseView } from "@/lib/corridor/view";
 import { PROJECTS } from "@/lib/projects";
+import ViewSwitcher from "./ViewSwitcher";
 
 const CorridorCanvas = dynamic(() => import("./CorridorCanvas"), { ssr: false });
+const OFF = "3D views are off on this device";
 
 // A small counter, 01 to 15, that follows the real loading of the corridor's
 // images. It never covers the page and never outlives the load; repeat visits
@@ -29,7 +32,7 @@ function Loader({ progress, done }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed bottom-6 left-[clamp(16px,3vw,40px)] z-nav font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-opacity duration-500 ${
+      className={`pointer-events-none fixed bottom-6 left-[clamp(16px,3vw,40px)] z-nav rounded-full bg-bg/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted backdrop-blur-md transition-opacity duration-500 ${
         done ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -38,18 +41,74 @@ function Loader({ progress, done }) {
   );
 }
 
-// Loads the 3D corridor once the page is idle after loading, so the markup,
-// fonts and first paint never wait for three.js. Reduced motion keeps the
-// plain page. (The full capability check comes with the view switcher.)
+// The project under the pointer, named, in the sphere and spiral views.
+function HoverLabel() {
+  const [slug, setSlug] = useState(null);
+  useEffect(() => {
+    const on = (e) => setSlug(e.detail);
+    window.addEventListener("corridor:hover", on);
+    return () => window.removeEventListener("corridor:hover", on);
+  }, []);
+  const p = PROJECTS.find((x) => x.slug === slug);
+  return (
+    <p
+      aria-hidden="true"
+      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display text-[clamp(1.6rem,4vw,3.2rem)] font-extrabold uppercase leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(10_11_13/0.9)] ${
+        p ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      {p?.name ?? ""}
+    </p>
+  );
+}
+
+// The corridor and its views. Decides which view to open with (safe first),
+// keeps the URL and the session in step with the switcher, and drops to the
+// plain index when 3D can't run.
 export default function Corridor() {
+  const [view, setView] = useState(null);
+  const [note, setNote] = useState(null);
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(0);
   const [quiet, setQuiet] = useState(true);
+  const forced = useRef(false);
   const total = manifest.atlases.length;
 
+  // first view: reduced motion and no WebGL get the index
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let webgl = false;
+    try {
+      webgl = !!document.createElement("canvas").getContext("webgl2");
+    } catch {}
+    const query = new URLSearchParams(window.location.search).get("view");
+    forced.current = VIEWS.includes(query) && query !== "index"; // a view asked for in the URL is kept
+    const first = chooseView({ reduce, webgl, slowFps: false, query, stored: sessionStorage.getItem("corridorView") });
+    setView(first);
+    if (!webgl && !reduce) setNote(OFF);
     setQuiet(sessionStorage.getItem("corridorSeen") === "1");
+  }, []);
+
+  // the page follows the view
+  useEffect(() => {
+    if (!view) return;
+    const main = document.querySelector("main[data-corridor]");
+    if (main) main.dataset.view = view;
+    window.__corridor?.setView?.(view);
+  }, [view]);
+
+  const change = useCallback((next) => {
+    setView(next);
+    sessionStorage.setItem("corridorView", next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", next);
+    window.history.replaceState(null, "", url);
+    if (next === "index") requestAnimationFrame(() => document.getElementById("index")?.scrollIntoView({ block: "start" }));
+  }, []);
+
+  // 3D loads once the page is idle after loading
+  useEffect(() => {
+    if (!view || view === "index" || note) return;
     const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 300));
     const cancel = window.cancelIdleCallback ?? clearTimeout;
     let id;
@@ -60,6 +119,24 @@ export default function Corridor() {
       window.removeEventListener("load", go);
       if (id) cancel(id);
     };
+  }, [view, note]);
+
+  // when 3D fails or crawls, fall back to the index (unless the URL asked for a view)
+  useEffect(() => {
+    const lost = () => {
+      setNote(OFF);
+      setView("index");
+    };
+    const slow = () => {
+      if (forced.current) return;
+      setView("index");
+    };
+    window.addEventListener("corridor:lost", lost);
+    window.addEventListener("corridor:slow", slow);
+    return () => {
+      window.removeEventListener("corridor:lost", lost);
+      window.removeEventListener("corridor:slow", slow);
+    };
   }, []);
 
   const onProgress = useCallback(() => setLoaded((n) => n + 1), []);
@@ -68,10 +145,14 @@ export default function Corridor() {
     if (done) sessionStorage.setItem("corridorSeen", "1");
   }, [done]);
 
+  if (!view) return null;
+  const show3d = ready && view !== "index" && !note;
   return (
     <>
-      {ready && <CorridorCanvas onProgress={onProgress} />}
-      {ready && !quiet && <Loader progress={(loaded + 0.35) / (total + 0.35)} done={done} />}
+      {show3d && <CorridorCanvas view={view} onProgress={onProgress} />}
+      {show3d && !quiet && <Loader progress={(loaded + 0.35) / (total + 0.35)} done={done} />}
+      {show3d && <HoverLabel />}
+      <ViewSwitcher view={view} onChange={change} note={note} />
     </>
   );
 }

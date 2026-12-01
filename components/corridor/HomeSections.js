@@ -36,7 +36,7 @@ export function Segments() {
       className="pointer-events-none relative grid min-h-[100svh] place-items-center px-[clamp(16px,3vw,40px)] text-center"
     >
       <div className="max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
-        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-accent">
+        <p className="inline-block rounded-full bg-bg/75 px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.18em] text-accent backdrop-blur-md">
           <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
           <span className="text-ink/30"> / {PROJECTS.length}</span>
           <span className="mx-3 text-ink/25" aria-hidden="true">
@@ -50,8 +50,8 @@ export function Segments() {
         >
           {p.name}
         </h2>
-        <p className="mx-auto mt-5 max-w-[40ch] text-[16px] leading-snug text-ink/80 [text-shadow:0_1px_16px_rgb(10_11_13/0.8)] sm:text-[18px]">
-          {p.headline}
+        <p className="mx-auto mt-5 max-w-[40ch] text-[16px] leading-snug sm:text-[18px]">
+          <span className="rounded-md bg-bg/70 px-2 py-0.5 text-ink/90 [box-decoration-break:clone] backdrop-blur-md">{p.headline}</span>
         </p>
         <a
           href={`/work/${p.slug}`}

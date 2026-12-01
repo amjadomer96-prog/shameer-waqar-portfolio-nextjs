@@ -26,7 +26,7 @@ export default function Home() {
       <div className="relative z-10">
         <Chrome />
         <ProjectRail />
-        <main id="main" data-corridor="">
+        <main id="main" data-corridor="" data-view="tunnel">
           <Intro />
           <Segments />
           <section id="index" aria-labelledby="index-title" className="relative bg-bg pb-24 pt-28 sm:pt-36">

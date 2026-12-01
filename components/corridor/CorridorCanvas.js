@@ -101,12 +101,19 @@ function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
   );
 }
 
-function Scene({ textures }) {
+function Scene({ textures, view }) {
   const router = useRouter();
   const { camera, scene, gl } = useThree();
   const tiles = manifest.tiles;
   const length = tunnelLength(COUNT, DEPTH);
-  const from = useRef(poses("tunnel"));
+  // a fresh visit (or Back from a case study) starts still, in the chosen view
+  const first = useMemo(() => {
+    Object.assign(state, { view, busy: false, progress: 0 });
+    state.morph.t = 1;
+    return poses(view);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const from = useRef(first);
+  const frames = useRef({ n: 0, dts: [], slow: false });
   const to = useRef(from.current);
   const hover = useRef({ id: -1, lift: new Float32Array(INST.count) });
   const range = useRef(null);
@@ -162,8 +169,11 @@ function Scene({ textures }) {
 
   const onPick = (kind, i) => {
     if (kind === "hover") {
+      if (hover.current.id === i) return;
       hover.current.id = i;
       gl.domElement.style.cursor = i >= 0 ? "pointer" : "";
+      const slug = i >= 0 && state.view !== "tunnel" ? SLUGS[INST.seg[i]] : null;
+      window.dispatchEvent(new CustomEvent("corridor:hover", { detail: slug }));
       return;
     }
     if (i < 0 || state.busy) return;
@@ -184,6 +194,19 @@ function Scene({ textures }) {
   const look = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dt) => {
+    // a device that can't keep up drops to the index: median frame over the first 2 s
+    const f = frames.current;
+    if (!f.slow && f.n < 120) {
+      f.n++;
+      if (f.n > 10) f.dts.push(dt);
+      if (f.n === 120) {
+        const sorted = f.dts.sort((a, b) => a - b);
+        if (sorted[sorted.length >> 1] > 0.05) {
+          f.slow = true;
+          window.dispatchEvent(new Event("corridor:slow"));
+        }
+      }
+    }
     const r = range.current;
     if (r) {
       const y = window.scrollY + window.innerHeight / 2 - r.top;
@@ -240,7 +263,7 @@ function Scene({ textures }) {
       const a = state.progress * Math.PI * 4 + state.pointer.x * 0.4;
       const h = INST.spiral.height;
       ty = h / 2 - Math.min(1, Math.max(0, state.progress)) * h;
-      [tx, tz] = [Math.sin(a) * 15, Math.cos(a) * 15];
+      [tx, tz] = [Math.sin(a) * 11, Math.cos(a) * 11];
       [lx, ly, lz] = [0, ty - 1.5, 0];
     }
     const c = 1 - Math.exp(-dt * 5);
@@ -275,7 +298,7 @@ function Driver({ run }) {
   return null;
 }
 
-export default function CorridorCanvas({ onProgress }) {
+export default function CorridorCanvas({ view = "tunnel", onProgress }) {
   const run = useRef(true);
   const textures = useMemo(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -303,13 +326,19 @@ export default function CorridorCanvas({ onProgress }) {
     <div aria-hidden="true" className="fixed inset-0 z-0">
       <Canvas
         frameloop="never"
-        dpr={[1, 2]}
+        dpr={[1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2]}
         camera={{ fov: 62, near: 0.05, far: 60, position: [0, 0, DEPTH] }}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
-        onCreated={({ gl }) => gl.setClearColor(CANVAS)}
+        onCreated={({ gl }) => {
+          gl.setClearColor(CANVAS);
+          gl.domElement.addEventListener("webglcontextlost", (e) => {
+            e.preventDefault();
+            window.dispatchEvent(new Event("corridor:lost"));
+          });
+        }}
       >
         <Driver run={run} />
-        <Scene textures={textures} />
+        <Scene textures={textures} view={view} />
       </Canvas>
     </div>
   );
