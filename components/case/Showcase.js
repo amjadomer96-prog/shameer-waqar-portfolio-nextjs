@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { PRESET_FOR } from "@/lib/corridor/presets";
 import { useNear } from "@/components/motion/useNear";
+import { whenEngaged } from "@/lib/whenEngaged";
 
 const ShowcaseCanvas = dynamic(() => import("./ShowcaseCanvas"), { ssr: false });
 
@@ -27,10 +28,8 @@ export default function Showcase({ project, preset, priority = false, className 
     } catch {
       return;
     }
-    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 300));
-    const cancel = window.cancelIdleCallback ?? clearTimeout;
-    const id = idle(() => setOn(true), { timeout: 1500 });
-    return () => cancel(id);
+    // the poster carries first load; the 3D starts on the first sign of life
+    return whenEngaged(() => setOn(true));
   }, [near]);
 
   return (

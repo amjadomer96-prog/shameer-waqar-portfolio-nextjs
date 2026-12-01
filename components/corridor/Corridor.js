@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import manifest from "@/lib/corridor/manifest.json";
 import { VIEWS, chooseView } from "@/lib/corridor/view";
+import { whenEngaged } from "@/lib/whenEngaged";
 import { PROJECTS } from "@/lib/projects";
 import ViewSwitcher from "./ViewSwitcher";
 
@@ -125,16 +126,9 @@ export default function Corridor() {
   // 3D loads once the page is idle after loading
   useEffect(() => {
     if (!view || view === "index" || note) return;
-    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 300));
-    const cancel = window.cancelIdleCallback ?? clearTimeout;
-    let id;
-    const go = () => (id = idle(() => setReady(true), { timeout: 1500 }));
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
-    return () => {
-      window.removeEventListener("load", go);
-      if (id) cancel(id);
-    };
+    // the page's own content carries first load; the corridor starts on the
+    // visitor's first move, scroll, touch or key (or after a few seconds)
+    return whenEngaged(() => setReady(true), 3500);
   }, [view, note]);
 
   // when 3D fails or crawls, fall back to the index (unless the URL asked for a view)
