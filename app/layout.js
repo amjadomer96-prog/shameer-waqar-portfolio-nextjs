@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/motion/SmoothScroll";
@@ -9,6 +10,16 @@ import { HOME_DESCRIPTION, HOME_TITLE, NAME, social } from "@/lib/seo";
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
+  display: "swap",
+});
+
+// Display face for project names and page titles (Panchang, Fontshare, self-hosted).
+const panchang = localFont({
+  src: [
+    { path: "./fonts/panchang-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/panchang-800.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -40,7 +51,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${panchang.variable}`}>
       <body>
         {/* without JavaScript nothing animates in, so show everything */}
         <noscript>

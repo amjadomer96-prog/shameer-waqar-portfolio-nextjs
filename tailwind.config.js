@@ -23,6 +23,7 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-geist)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        display: ["var(--font-display)", "var(--font-geist)", "sans-serif"],
       },
       maxWidth: {
         wrap: "1240px",

@@ -79,3 +79,11 @@ test("chooseView picks the safe view first, then the visitor's choice", () => {
   assert.equal(chooseView({ ...base, stored: "spiral" }), "spiral");
   assert.equal(chooseView({ ...base, query: "junk" }), "tunnel");
 });
+
+// ---- chrome ----
+import { karachiTime } from "../lib/clock.js";
+
+test("karachiTime shows Karachi's 24-hour time", () => {
+  assert.equal(karachiTime(new Date("2026-12-01T16:40:00Z")), "21:40");
+  assert.equal(karachiTime(new Date("2026-12-01T19:05:00Z")), "00:05");
+});

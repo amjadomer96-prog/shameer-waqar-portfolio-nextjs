@@ -5,7 +5,7 @@ import { fieldProps, hexToTriplet } from "@/lib/field";
 import { NAME, caseStudyJsonLd, caseStudyUrl, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import Field from "@/components/field/Field";
-import Header from "@/components/site/Header";
+import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/CommandPalette";
 import { Contact, Footer } from "@/components/site/Sections";
 import { ProjectDetails } from "@/components/showcase/ProjectParts";
@@ -60,7 +60,7 @@ export default async function CaseStudy({ params }) {
       <JsonLd data={caseStudyJsonLd(project)} />
       <Field />
       <div className="relative z-10" style={{ "--accent": hexToTriplet(project.accent) }}>
-        <Header />
+        <Chrome />
         <main id="main">
           <section
             id="top"
