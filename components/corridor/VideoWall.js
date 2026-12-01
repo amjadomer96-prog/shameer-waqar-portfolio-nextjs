@@ -42,16 +42,6 @@ export default function VideoWall({ inst, half, state }) {
     [texture]
   );
   const geo = useMemo(() => new THREE.PlaneGeometry(1.6, 1), []);
-  // the page can check what is playing (tests, the view switcher)
-  useEffect(() => {
-    window.__corridorVideo = video;
-    const onVis = () => document.hidden && video.pause();
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      document.removeEventListener("visibilitychange", onVis);
-      delete window.__corridorVideo;
-    };
-  }, [video]);
   useEffect(
     () => () => {
       video.pause();
@@ -65,6 +55,23 @@ export default function VideoWall({ inst, half, state }) {
   );
 
   const shown = useRef(-1);
+  // a hidden tab or a corridor scrolled out of view stops the video; the next
+  // frame that wants it starts it again
+  useEffect(() => {
+    window.__corridorVideo = video; // the page can check what is playing
+    const stop = () => {
+      video.pause();
+      shown.current = -1;
+    };
+    const onVis = () => document.hidden && stop();
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("corridor:offscreen", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("corridor:offscreen", stop);
+      delete window.__corridorVideo;
+    };
+  }, [video]);
   const m = useMemo(() => new THREE.Matrix4(), []);
   const n = useMemo(() => new THREE.Vector3(), []);
   const p = useMemo(() => new THREE.Vector3(), []);

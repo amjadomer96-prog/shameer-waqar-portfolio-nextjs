@@ -48,6 +48,10 @@ function poses(view) {
   }));
 }
 
+// The canvas hears pointer events from the whole page (the markup sits on
+// top of it), so a pointer on a real link or button belongs to that control.
+const onControl = (e) => !!e.nativeEvent?.target?.closest?.("a, button, input, [role=radio], [role=dialog]");
+
 // Every instance whose frame lives in one atlas, as a single instanced mesh.
 function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
   const mesh = useRef();
@@ -60,13 +64,16 @@ function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
     const g = new THREE.PlaneGeometry(1.6, 1);
     const rect = new Float32Array(mine.length * 4);
     const seg = new Float32Array(mine.length);
+    const idx = new Float32Array(mine.length);
     mine.forEach((i, k) => {
       const t = tiles[INST.tile[i]];
       rect.set([t.u, t.v, t.uw, t.vh], k * 4);
       seg[k] = INST.seg[i];
+      idx[k] = i;
     });
     g.setAttribute("aRect", new THREE.InstancedBufferAttribute(rect, 4));
     g.setAttribute("aSeg", new THREE.InstancedBufferAttribute(seg, 1));
+    g.setAttribute("aIdx", new THREE.InstancedBufferAttribute(idx, 1));
     return g;
   }, [mine, tiles]);
   const mat = useMemo(
@@ -80,6 +87,11 @@ function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
     [uniforms, textures, index]
   );
   useEffect(() => () => (geo.dispose(), mat.dispose()), [geo, mat]);
+  // instances move between layouts; a fixed, generous bound keeps raycasts from
+  // being culled by a sphere cached from an earlier layout
+  useEffect(() => {
+    if (mesh.current) mesh.current.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
+  }, []);
 
   return (
     <instancedMesh
@@ -90,13 +102,9 @@ function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
       name={`atlas-${index}`}
       onPointerMove={(e) => {
         e.stopPropagation();
-        onPick("hover", mine[e.instanceId]);
+        onPick("hover", onControl(e) ? -1 : mine[e.instanceId]);
       }}
       onPointerOut={() => onPick("hover", -1)}
-      onClick={(e) => {
-        e.stopPropagation();
-        onPick("open", mine[e.instanceId]);
-      }}
     />
   );
 }
@@ -116,9 +124,8 @@ function Scene({ textures, view }) {
   const frames = useRef({ n: 0, dts: [], slow: false });
   const owners = useRef(null); // instance -> [mesh, index in mesh]
   const settled = useRef(false);
-  const lifting = useRef(new Set());
   const to = useRef(from.current);
-  const hover = useRef({ id: -1, lift: new Float32Array(INST.count) });
+  const hover = useRef({ id: -1 });
   const range = useRef(null);
   const uniforms = useMemo(
     () => ({
@@ -128,6 +135,8 @@ function Scene({ textures, view }) {
       uFogNear: { value: 3 },
       uFogFar: { value: 26 },
       uFocus: { value: 1 },
+      uHover: { value: -1 },
+      uLift: { value: 0 },
     }),
     []
   );
@@ -141,6 +150,31 @@ function Scene({ textures, view }) {
       state.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
     window.addEventListener("pointermove", move, { passive: true });
+    // a click anywhere on the page opens the tile under the pointer, unless it
+    // was on a real link or control (R3F's own click misses in the tunnel,
+    // where the markup sits over the canvas; its hover does not)
+    const down = { x: 0, y: 0 };
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const press = (e) => Object.assign(down, { x: e.clientX, y: e.clientY });
+    const click = (e) => {
+      if (e.button !== 0 || e.defaultPrevented) return;
+      if (e.target.closest?.("a, button, input, [role=radio], [role=dialog]")) return;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return; // a drag, not a click
+      // raycast at the click point ourselves: R3F's hover can be reset by its
+      // own pointerdown handling in the tunnel, where the markup sits over the canvas
+      const r = gl.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      camera.updateMatrixWorld();
+      ray.setFromCamera(ndc, camera);
+      const meshes = [];
+      scene.traverse((o) => o.isInstancedMesh && o.userData.mine && meshes.push(o));
+      const [hit] = ray.intersectObjects(meshes, false);
+      const i = hit ? hit.object.userData.mine[hit.instanceId] : hover.current.id;
+      if (i >= 0) pick.current("open", i);
+    };
+    window.addEventListener("pointerdown", press, { passive: true });
+    window.addEventListener("click", click);
     // views and flights from the page (switcher, rail)
     window.__corridor = {
       setView(view) {
@@ -159,6 +193,8 @@ function Scene({ textures, view }) {
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", press);
+      window.removeEventListener("click", click);
       delete window.__corridor;
     };
   }, [tiles]);
@@ -171,11 +207,15 @@ function Scene({ textures, view }) {
       s: a.s + (to.current[i].s - a.s) * state.morph.t,
     }));
 
-  const onPick = (kind, i) => {
+  const pick = useRef(null);
+  const onPick = (pick.current = (kind, i) => {
     if (kind === "hover") {
       if (hover.current.id === i) return;
       hover.current.id = i;
+      uniforms.uHover.value = i;
+      uniforms.uLift.value = 0;
       gl.domElement.style.cursor = i >= 0 ? "pointer" : "";
+      document.body.style.cursor = i >= 0 ? "pointer" : "";
       const slug = i >= 0 && state.view !== "tunnel" ? SLUGS[INST.seg[i]] : null;
       window.dispatchEvent(new CustomEvent("corridor:hover", { detail: slug }));
       return;
@@ -188,7 +228,7 @@ function Scene({ textures, view }) {
     const stop = target.p.clone().addScaledVector(normal, 0.9);
     gsap.to(camera.position, { x: stop.x, y: stop.y, z: stop.z, duration: 0.55, ease: "power2.in" });
     setTimeout(() => router.push(`/work/${SLUGS[INST.seg[i]]}`), 480);
-  };
+  });
 
   const m = useMemo(() => new THREE.Matrix4(), []);
   const scale = useMemo(() => new THREE.Vector3(1, 1, 1), []);
@@ -202,8 +242,8 @@ function Scene({ textures, view }) {
     // 120 frames, measured after a 1.5 s warm-up (texture uploads and shader
     // compiles make the first frames long on every device)
     const f = frames.current;
-    f.age = (f.age ?? 0) + dt;
-    if (!f.slow && f.n < 120 && f.age > 1.5) {
+    f.start ??= performance.now();
+    if (!f.slow && f.n < 120 && performance.now() - f.start > 1500 && dt < 0.25) {
       f.n++;
       f.dts.push(dt);
       if (f.n === 120) {
@@ -233,13 +273,11 @@ function Scene({ textures, view }) {
     // tiles: blend between layouts, hovered tile lifts off its wall. Matrices
     // are only rewritten while something moves: during a morph (all of them)
     // or while a tile is lifting or settling (just that one).
-    const lift = hover.current.lift;
     const place = (o, j, i) => {
       const a = from.current[i];
       const b = to.current[i];
       q.copy(a.q).slerp(b.q, state.morph.t);
-      n.set(0, 0, 1).applyQuaternion(q);
-      v.copy(a.p).lerp(b.p, state.morph.t).addScaledVector(n, lift[i]);
+      v.copy(a.p).lerp(b.p, state.morph.t);
       scale.setScalar(a.s + (b.s - a.s) * state.morph.t);
       o.setMatrixAt(j, m.compose(v, q, scale));
       o.instanceMatrix.needsUpdate = true;
@@ -256,17 +294,7 @@ function Scene({ textures, view }) {
       owners.current.forEach(([o, j], i) => place(o, j, i));
       settled.current = state.morph.t >= 1;
     }
-    const h = hover.current.id;
-    if (h >= 0) lifting.current.add(h);
-    for (const i of lifting.current) {
-      const target = h === i ? 0.18 : 0;
-      lift[i] += (target - lift[i]) * k;
-      if (Math.abs(target - lift[i]) < 1e-3) {
-        lift[i] = target;
-        if (target === 0) lifting.current.delete(i);
-      }
-      if (!moving && owners.current[i]) place(owners.current[i][0], owners.current[i][1], i);
-    }
+    uniforms.uLift.value += ((hover.current.id >= 0 ? 1 : 0) - uniforms.uLift.value) * k;
 
     if (state.busy) return;
     // camera: down the corridor with the scroll; other views orbit from outside
@@ -331,7 +359,7 @@ export default function CorridorCanvas({ view = "tunnel", onProgress }) {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const loader = new THREE.TextureLoader();
     return manifest.atlases.map((a) => {
-      const t = loader.load(coarse ? a.srcMobile : a.src, () => onProgress?.());
+      const t = loader.load(coarse ? a.srcMobile : a.src, () => onProgress?.(), undefined, () => onProgress?.());
       t.colorSpace = THREE.SRGBColorSpace;
       t.flipY = false;
       t.anisotropy = 4;
@@ -340,19 +368,34 @@ export default function CorridorCanvas({ view = "tunnel", onProgress }) {
   }, [onProgress]);
   useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
 
-  // stop drawing once the corridor has scrolled away (index, contact, footer)
+  // stop drawing once the corridor has scrolled away (index, contact, footer):
+  // a 1px marker at the top of the index says when
   useEffect(() => {
     const end = document.getElementById("index");
     if (!end) return;
-    const io = new IntersectionObserver(([e]) => (run.current = !(e.boundingClientRect.top <= 0)), { threshold: [0, 1] });
-    io.observe(end);
-    return () => io.disconnect();
+    const mark = document.createElement("div");
+    mark.setAttribute("aria-hidden", "true");
+    mark.style.cssText = "position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none";
+    end.prepend(mark);
+    // the observed area reaches far below the screen, so the only edge the
+    // marker can cross is the top one, even on a jump straight past it
+    const io = new IntersectionObserver(
+      ([e]) => {
+        run.current = e.isIntersecting;
+        if (!run.current) window.dispatchEvent(new Event("corridor:offscreen"));
+      },
+      { rootMargin: "0px 0px 100000px 0px" }
+    );
+    io.observe(mark);
+    return () => (io.disconnect(), mark.remove());
   }, []);
 
   return (
     <div aria-hidden="true" className="fixed inset-0 z-0">
       <Canvas
         frameloop="never"
+        eventSource={typeof document !== "undefined" ? document.body : undefined}
+        eventPrefix="client"
         dpr={[1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2]}
         camera={{ fov: 62, near: 0.05, far: 60, position: [0, 0, DEPTH] }}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}

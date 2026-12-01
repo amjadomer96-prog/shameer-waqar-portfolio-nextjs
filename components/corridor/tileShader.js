@@ -6,6 +6,9 @@
 export const tileVertex = /* glsl */ `
   attribute vec4 aRect;
   attribute float aSeg;
+  attribute float aIdx;
+  uniform float uHover;
+  uniform float uLift;
   varying vec2 vUv;
   varying vec2 vLocal;
   varying float vSeg;
@@ -15,7 +18,13 @@ export const tileVertex = /* glsl */ `
     // atlas rows run top-down and the texture is not flipped
     vUv = vec2(aRect.x + uv.x * aRect.z, aRect.y + (1.0 - uv.y) * aRect.w);
     vSeg = aSeg;
-    vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+    // the hovered tile rises off its wall and grows a little; only in the
+    // shader, so what the pointer tests against never moves
+    vec3 p = position;
+    float lift = (1.0 - step(0.5, abs(aIdx - uHover))) * uLift;
+    p.xy *= 1.0 + 0.05 * lift;
+    p.z += 0.16 * lift;
+    vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
     vDepth = -mv.z;
     gl_Position = projectionMatrix * mv;
   }

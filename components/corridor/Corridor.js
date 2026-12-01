@@ -11,6 +11,22 @@ import ViewSwitcher from "./ViewSwitcher";
 const CorridorCanvas = dynamic(() => import("./CorridorCanvas"), { ssr: false });
 const OFF = "3D views are off on this device";
 
+// sessionStorage can be blocked (privacy settings); the page works without it
+const store = {
+  get: (k) => {
+    try {
+      return sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k, v) => {
+    try {
+      sessionStorage.setItem(k, v);
+    } catch {}
+  },
+};
+
 // A small counter, 01 to 15, that follows the real loading of the corridor's
 // images. It never covers the page and never outlives the load; repeat visits
 // in the same session skip it.
@@ -83,10 +99,10 @@ export default function Corridor() {
     } catch {}
     const query = new URLSearchParams(window.location.search).get("view");
     forced.current = VIEWS.includes(query) && query !== "index"; // a view asked for in the URL is kept
-    const first = chooseView({ reduce, webgl, slowFps: false, query, stored: sessionStorage.getItem("corridorView") });
+    const first = chooseView({ reduce, webgl, slowFps: false, query, stored: store.get("corridorView") });
     setView(first);
     if (!webgl && !reduce) setNote(OFF);
-    setQuiet(sessionStorage.getItem("corridorSeen") === "1");
+    setQuiet(store.get("corridorSeen") === "1");
   }, []);
 
   // the page follows the view
@@ -99,7 +115,7 @@ export default function Corridor() {
 
   const change = useCallback((next) => {
     setView(next);
-    sessionStorage.setItem("corridorView", next);
+    store.set("corridorView", next);
     const url = new URL(window.location.href);
     url.searchParams.set("view", next);
     window.history.replaceState(null, "", url);
@@ -142,7 +158,7 @@ export default function Corridor() {
   const onProgress = useCallback(() => setLoaded((n) => n + 1), []);
   const done = loaded >= total;
   useEffect(() => {
-    if (done) sessionStorage.setItem("corridorSeen", "1");
+    if (done) store.set("corridorSeen", "1");
   }, [done]);
 
   if (!view) return null;
