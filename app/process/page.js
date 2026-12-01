@@ -1,7 +1,7 @@
 import { PAGES, pageUrl } from "@/lib/pages";
 import { social } from "@/lib/seo";
 import Chrome from "@/components/site/Chrome";
-import CommandPalette from "@/components/site/CommandPalette";
+import CommandPalette from "@/components/site/PaletteLoader";
 import PageHead from "@/components/site/PageHead";
 import { Contact, Footer } from "@/components/site/Sections";
 
@@ -26,7 +26,7 @@ const STEPS = [
   },
   {
     title: "Design",
-    line: "Figma first. On studio and concept work I design with the product designer Ubaid Qureshi; on others I design it myself.",
+    line: "Figma first. Some projects I design with the product designer Ubaid Qureshi; others I design myself.",
     examples: [
       ["Boost Drink", "boost-drink", "built from a Figma design Ubaid and I made, then turned into one moving 3D can."],
       ["iFund", "ifund", "Ubaid's design for about fifty screens, which I built in React Native."],
@@ -44,13 +44,13 @@ const STEPS = [
     title: "Test",
     line: "Tests for the parts that must never be wrong, and browser checks for the parts people see.",
     examples: [
-      ["Amariya", "amariya", "47 tests run the booking SQL on an in-memory Postgres, so a room is never sold twice."],
+      ["Amariya", "amariya", "47 tests run the real booking SQL on an in-memory Postgres, where a room night is claimed in a single update so it is never sold twice."],
       ["This portfolio", null, "unit tests for the corridor's maths and checks on every page's search data."],
     ],
   },
   {
     title: "Ship",
-    line: "Every change goes to a preview link first, and to production only after the client says yes.",
+    line: "Work goes to a preview link first, and to production once it has been checked and approved.",
     examples: [
       ["KRAVE", "krave", "live on Vercel, with order buttons that open a message to the brand."],
       ["W Authority Group", "w-authority-group", "exported to plain HTML for the client's own cPanel host, at the same addresses."],
@@ -71,7 +71,7 @@ export default function ProcessPage() {
     <>
       <Chrome />
       <main id="main">
-        <PageHead label="Process" title="From brief to live" lede="Six steps, the same on every project, with what they looked like on real ones." />
+        <PageHead label="Process" title="From brief to live" lede="Six steps from brief to live, with what each looked like on real projects." />
         <ol className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-10">
           {STEPS.map((s, i) => (
             <li key={s.title} className="grid gap-8 border-t border-ink/10 py-14 lg:grid-cols-[minmax(0,0.15fr)_minmax(0,0.45fr)_minmax(0,0.6fr)]">

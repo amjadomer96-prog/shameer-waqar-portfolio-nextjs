@@ -263,8 +263,10 @@ main[data-view="index"] [data-segment] {
 }
 .mosaic-face {
   position: absolute;
-  inset: 0;
+  inset: -0.5px; /* overlap a hair so no seams show between cells */
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  transform: rotateY(0deg); /* WebKit only hides back faces of transformed elements */
 }
 .mosaic-back {
   transform: rotateY(180deg);

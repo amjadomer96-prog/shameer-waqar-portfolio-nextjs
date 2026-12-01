@@ -26,7 +26,8 @@ export default function WorkGrid({ projects }) {
   const [type, setType] = useState(null);
   const [layout, setLayout] = useState("grid");
   const shows = (p) => (origin === "all" || p.origin === origin) && (!type || p.types.includes(type));
-  const count = projects.filter(shows).length;
+  const visible = projects.filter(shows);
+  const count = visible.length;
 
   return (
     <section aria-label="All projects" className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-24">
@@ -90,7 +91,7 @@ export default function WorkGrid({ projects }) {
                 </>
               ) : (
                 <>
-                  <span className="font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-[12px] text-muted">{String(visible.indexOf(p) + 1).padStart(2, "0")}</span>
                   <span>
                     <span className="block font-display text-[clamp(1.4rem,3.4vw,2.6rem)] font-extrabold uppercase leading-none transition-colors duration-150 group-hover:text-accent">
                       {p.name}

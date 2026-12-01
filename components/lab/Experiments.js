@@ -62,14 +62,23 @@ export function ImageTrail() {
   const [items, setItems] = useState([]);
   const last = useRef({ x: 0, y: 0, n: 0 });
   const reduce = useRef(false);
+  const [still, setStill] = useState(false);
+  const timers = useRef(new Set());
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setStill(reduce.current);
+    const live = timers.current;
+    return () => live.forEach(clearTimeout);
   }, []);
   const drop = (x, y) => {
     const n = ++last.current.n;
     const p = PROJECTS[n % PROJECTS.length];
     setItems((list) => [...list.slice(-11), { id: n, x, y, src: posterOf(p), name: p.name }]);
-    setTimeout(() => setItems((list) => list.filter((i) => i.id !== n)), 1100);
+    const id = setTimeout(() => {
+      timers.current.delete(id);
+      setItems((list) => list.filter((i) => i.id !== n));
+    }, 1100);
+    timers.current.add(id);
   };
   const move = (e) => {
     if (reduce.current || e.pointerType !== "mouse") return;
@@ -93,9 +102,14 @@ export function ImageTrail() {
       onPointerDown={(e) => e.pointerType !== "mouse" && tap(e)}
       className="relative h-[min(60svh,520px)] cursor-crosshair touch-pan-y overflow-hidden rounded-[14px] bg-surface ring-1 ring-ink/10"
     >
-      <p className="pointer-events-none absolute inset-0 grid place-items-center font-display text-[clamp(1.4rem,3vw,2.4rem)] font-extrabold uppercase text-ink/15">
-        Move the pointer here
-      </p>
+      {still ? (
+        // reduced motion: a still of what the trail leaves behind
+        <img src={posterOf(PROJECTS[0])} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+      ) : (
+        <p className="pointer-events-none absolute inset-0 grid place-items-center font-display text-[clamp(1.4rem,3vw,2.4rem)] font-extrabold uppercase text-ink/15">
+          Move the pointer here
+        </p>
+      )}
       {items.map((i) => (
         <img
           key={i.id}
@@ -115,21 +129,26 @@ export function ImageTrail() {
 export function MosaicWipe({ slug = "elysium-3d-store" }) {
   const p = PROJECTS.find((x) => x.slug === slug);
   const [b, setB] = useState(false);
+  const pointer = useRef("");
   const cols = 10;
   const rows = 6;
   const a1 = posterOf(p);
-  const a2 = p.mobile ?? posterOf(PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]);
+  const a2 = posterOf(PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]); // landscape, like the first
   return (
     <button
       type="button"
       aria-pressed={b}
       aria-label="Flip between two frames"
       // a mouse flips on hover; touch and the keyboard flip on press
-      onClick={(e) => e.nativeEvent.pointerType !== "mouse" && setB((v) => !v)}
+      onPointerDown={(e) => (pointer.current = e.pointerType)}
+      onClick={() => {
+        if (pointer.current !== "mouse") setB((v) => !v);
+        pointer.current = "";
+      }}
       onPointerEnter={(e) => e.pointerType === "mouse" && setB(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setB(false)}
       className="relative block aspect-[16/10] w-full overflow-hidden rounded-[14px] ring-1 ring-ink/10"
-      style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}
+      style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)`, perspective: "900px" }}
     >
       {Array.from({ length: cols * rows }, (_, i) => {
         const c = i % cols;
