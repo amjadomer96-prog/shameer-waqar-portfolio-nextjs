@@ -31,7 +31,11 @@ export default function WorkGrid({ projects }) {
 
   return (
     <section aria-label="All projects" className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-24">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-ink/10 py-4">
+      {/* the filters need JavaScript; without it they are hidden and every project shows */}
+      <noscript>
+        <style>{"[data-work-filters]{display:none!important}"}</style>
+      </noscript>
+      <div data-work-filters="" className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-ink/10 py-4">
         <div role="group" aria-label="Who it was for" className="flex flex-wrap gap-1.5">
           {ORIGINS.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={origin === id} onClick={() => setOrigin(id)} className={chip(origin === id)}>

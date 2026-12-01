@@ -155,3 +155,39 @@ test("presetPose can fill the same arrays every frame instead of allocating", ()
   assert.equal(again.rot, first.rot, "rotations reused");
   assert.ok(finite(again.pos) && finite(again.rot));
 });
+
+test("every project has a small trail thumbnail", async () => {
+  const { thumbOf } = await import("../lib/projects.js");
+  for (const p of PROJECTS) {
+    const src = thumbOf(p);
+    const file = new URL(`../public${src}`, import.meta.url);
+    assert.ok(fs.existsSync(file), `${p.slug}: ${src} missing`);
+    const kb = fs.statSync(file).size / 1024;
+    assert.ok(kb < 30, `${p.slug}: thumbnail is ${kb.toFixed(1)} KB`);
+  }
+});
+
+// Runs the inline pre-paint script against a fake page
+const runEarly = async ({ search = "", stored = null, reduce = false, blocked = false }) => {
+  const { EARLY_VIEW_SCRIPT } = await import("../lib/corridor/view.js");
+  const main = { dataset: { view: "tunnel" } };
+  const doc = { querySelector: (s) => (s === "main[data-corridor]" ? main : null) };
+  const win = {
+    location: { search },
+    matchMedia: () => ({ matches: reduce }),
+    get sessionStorage() {
+      if (blocked) throw new Error("blocked");
+      return { getItem: () => stored };
+    },
+  };
+  new Function("window", "document", EARLY_VIEW_SCRIPT)(win, doc);
+  return main.dataset.view;
+};
+
+test("pre-paint script applies the remembered view before the page shows", async () => {
+  assert.equal(await runEarly({ stored: "sphere" }), "sphere");
+  assert.equal(await runEarly({ search: "?view=spiral", stored: "sphere" }), "spiral");
+  assert.equal(await runEarly({ reduce: true, stored: "sphere" }), "index");
+  assert.equal(await runEarly({ stored: "bogus" }), "tunnel");
+  assert.equal(await runEarly({ blocked: true }), "tunnel");
+});

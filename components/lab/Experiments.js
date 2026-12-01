@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PROJECTS } from "@/lib/projects";
+import { PROJECTS, thumbOf } from "@/lib/projects";
 import { PRESETS } from "@/lib/corridor/presets";
 import Showcase from "@/components/case/Showcase";
 
@@ -73,7 +73,7 @@ export function ImageTrail() {
   const drop = (x, y) => {
     const n = ++last.current.n;
     const p = PROJECTS[n % PROJECTS.length];
-    setItems((list) => [...list.slice(-11), { id: n, x, y, src: posterOf(p), name: p.name }]);
+    setItems((list) => [...list.slice(-11), { id: n, x, y, src: thumbOf(p), name: p.name }]);
     const id = setTimeout(() => {
       timers.current.delete(id);
       setItems((list) => list.filter((i) => i.id !== n));
@@ -117,7 +117,7 @@ export function ImageTrail() {
           alt=""
           width={220}
           height={138}
-          className="trail-item pointer-events-none absolute w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-[8px] shadow-[0_20px_40px_-20px_rgb(0_0_0/0.9)]"
+          className="trail-item pointer-events-none absolute h-auto w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-[8px] shadow-[0_20px_40px_-20px_rgb(0_0_0/0.9)]"
           style={{ left: i.x, top: i.y }}
         />
       ))}

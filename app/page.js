@@ -9,6 +9,7 @@ import WorkIndex from "@/components/site/WorkIndex";
 import { Contact, Footer } from "@/components/site/Sections";
 import { Intro, Segments } from "@/components/corridor/HomeSections";
 import Corridor from "@/components/corridor/Corridor";
+import { EARLY_VIEW_SCRIPT } from "@/lib/corridor/view";
 
 export const metadata = {
   // llms.txt is the same site as plain text, for AI assistants
@@ -26,7 +27,9 @@ export default function Home() {
       <div className="relative z-10">
         <Chrome />
         <ProjectRail />
-        <main id="main" data-corridor="" data-view="tunnel">
+        {/* the pre-paint script below may change data-view before React loads */}
+        <main id="main" data-corridor="" data-view="tunnel" suppressHydrationWarning>
+          <script dangerouslySetInnerHTML={{ __html: EARLY_VIEW_SCRIPT }} />
           <Intro />
           <Segments />
           <section id="index" aria-labelledby="index-title" className="relative bg-bg pb-24 pt-28 sm:pt-36">
