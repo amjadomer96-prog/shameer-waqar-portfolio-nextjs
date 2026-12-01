@@ -26,13 +26,12 @@ function Pipeline({ target }) {
             <li key={s.title}>
               <a
                 href={`#step-${i + 1}`}
-                aria-label={`Step ${i + 1}: ${s.title}`}
                 className={`flex h-12 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 ${
                   i <= at ? "text-ink" : "text-muted"
                 }`}
               >
                 <span className={i === at ? "text-accent" : ""}>{pad(i + 1)}</span>
-                <span className="hidden md:inline">{s.title}</span>
+                <span className="sr-only md:not-sr-only">{s.title}</span>
               </a>
             </li>
           ))}
@@ -166,7 +165,7 @@ function TestGraphic({ step, progress, still }) {
     <Frame progress={progress} still={still} className="bg-[#07080a]">
       <div className="absolute inset-0 flex flex-col p-5 font-mono text-[12px] leading-relaxed sm:p-7 sm:text-[13px]">
         <p className="text-muted">
-          $ npm run test:unit <span className="text-ink/40"># this portfolio&apos;s own suite</span>
+          $ npm run test:unit <span className="text-ink/60"># this portfolio&apos;s own suite</span>
         </p>
         <ul className="mt-4 space-y-2">
           {step.tests.map((t, i) => (

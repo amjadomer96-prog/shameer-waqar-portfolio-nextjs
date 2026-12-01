@@ -130,7 +130,7 @@ export default function ServicesPage() {
             </ol>
             <p className="mt-8 text-[15px] text-muted">
               See each step on real projects in the{" "}
-              <a href="/process" className="text-accent hover:underline">
+              <a href="/process" className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
                 process
               </a>
               .

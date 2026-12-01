@@ -76,7 +76,8 @@ export default function Skills3D() {
         const depth = (z + 1) / 2; // 0 at the back, 1 at the front
         const on = SKILLS[i].group === m.active;
         node.style.transform = `translate(-50%, -50%) translate3d(${(x * R).toFixed(1)}px, ${(-y * R).toFixed(1)}px, 0) scale(${(0.72 + depth * 0.42 + (on ? 0.08 : 0)).toFixed(3)})`;
-        node.style.opacity = (on ? 0.62 + depth * 0.38 : 0.14 + depth * 0.3).toFixed(2);
+        // the far side dims for depth but never below a readable contrast
+        node.style.opacity = (on ? 0.78 + depth * 0.22 : 0.56 + depth * 0.24).toFixed(2);
         node.style.zIndex = String(Math.round(depth * 100));
       }
     };
