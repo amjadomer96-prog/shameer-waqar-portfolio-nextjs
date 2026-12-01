@@ -2,7 +2,7 @@ import { FAQ } from "@/lib/profile";
 import { ABOUT_DESCRIPTION, ABOUT_TITLE, ABOUT_URL, aboutJsonLd, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import Chrome from "@/components/site/Chrome";
-import CommandPalette from "@/components/site/CommandPalette";
+import CommandPalette from "@/components/site/PaletteLoader";
 import Skills3D from "@/components/site/Skills3D";
 import { About, Contact, Faq, Footer, Path } from "@/components/site/Sections";
 

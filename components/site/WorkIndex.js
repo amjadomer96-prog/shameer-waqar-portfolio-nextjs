@@ -90,7 +90,7 @@ export default function WorkIndex() {
   return (
     <div
       ref={box}
-      className="relative mt-14"
+      className="relative mt-14 overflow-x-clip"
       onPointerEnter={(e) => e.pointerType === "mouse" && place(e, true)}
       onPointerMove={(e) => e.pointerType === "mouse" && place(e, false)}
       onPointerLeave={() => setActive(null)}

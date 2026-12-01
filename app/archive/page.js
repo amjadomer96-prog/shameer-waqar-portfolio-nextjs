@@ -2,7 +2,7 @@ import { ALSO_SHIPPED } from "@/lib/projects";
 import { PAGES, pageUrl } from "@/lib/pages";
 import { social } from "@/lib/seo";
 import Chrome from "@/components/site/Chrome";
-import CommandPalette from "@/components/site/CommandPalette";
+import CommandPalette from "@/components/site/PaletteLoader";
 import PageHead from "@/components/site/PageHead";
 import { Footer } from "@/components/site/Sections";
 

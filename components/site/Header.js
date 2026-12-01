@@ -7,7 +7,7 @@ import { List, MagnifyingGlass } from "@phosphor-icons/react";
 import { PROJECTS } from "@/lib/projects";
 import { EMAIL } from "@/lib/site";
 import { scrollToId } from "@/components/motion/SmoothScroll";
-import { openPalette } from "./CommandPalette";
+import { openPalette } from "./palette";
 
 const LINKS = [
   { id: "work", label: "Work" },

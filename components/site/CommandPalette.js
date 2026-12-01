@@ -20,8 +20,8 @@ import { PROJECTS } from "@/lib/projects";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE_HREF } from "@/lib/site";
 import { scrollToId } from "@/components/motion/SmoothScroll";
 
-const OPEN_EVENT = "palette:open";
-export const openPalette = () => window.dispatchEvent(new Event(OPEN_EVENT));
+import { OPEN_EVENT, openPalette } from "./palette";
+export { openPalette };
 
 const ITEMS = [
   { group: "Go to", label: "Top", href: "/#top", icon: Hash },
@@ -61,7 +61,7 @@ const ITEMS = [
 const GROUPS = ["Go to", "Projects", "Case studies", "Actions", "Links"];
 
 // Ctrl K, Cmd K or "/" from anywhere. Also the menu on small screens.
-export default function CommandPalette() {
+export default function CommandPalette({ openOnMount = false }) {
   const dialog = useRef(null);
   const input = useRef(null);
   const [query, setQuery] = useState("");
@@ -103,11 +103,13 @@ export default function CommandPalette() {
     };
     window.addEventListener(OPEN_EVENT, open);
     window.addEventListener("keydown", onKey);
+    // loaded on demand: the request that loaded it should also open it
+    if (openOnMount) open();
     return () => {
       window.removeEventListener(OPEN_EVENT, open);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [openOnMount]);
 
   // resume smooth scrolling right away: the dialog close event fires later,
   // after the jump below has already been requested

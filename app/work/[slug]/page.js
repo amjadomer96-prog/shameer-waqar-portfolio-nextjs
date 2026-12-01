@@ -8,7 +8,7 @@ import Showcase from "@/components/case/Showcase";
 import Chapters from "@/components/case/Chapters";
 import { AMARIYA_CHAPTERS } from "@/lib/amariya";
 import Chrome from "@/components/site/Chrome";
-import CommandPalette from "@/components/site/CommandPalette";
+import CommandPalette from "@/components/site/PaletteLoader";
 import { Contact, Footer } from "@/components/site/Sections";
 import { ProjectDetails } from "@/components/showcase/ProjectParts";
 import CaseMedia from "@/components/work/CaseMedia";

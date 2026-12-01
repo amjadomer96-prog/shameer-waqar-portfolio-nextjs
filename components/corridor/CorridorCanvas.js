@@ -208,6 +208,18 @@ function Scene({ textures, view }) {
     }));
 
   const pick = useRef(null);
+  const flight = useRef(0);
+  // leaving the page mid-flight: no late navigation, no tween writing into the
+  // next visit, and the accent goes back to the site's own
+  useEffect(
+    () => () => {
+      clearTimeout(flight.current);
+      gsap.killTweensOf(camera.position);
+      gsap.killTweensOf(state.morph);
+      document.documentElement.style.removeProperty("--accent");
+    },
+    [camera]
+  );
   const onPick = (pick.current = (kind, i) => {
     if (kind === "hover") {
       if (hover.current.id === i) return;
@@ -227,7 +239,7 @@ function Scene({ textures, view }) {
     const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(target.q);
     const stop = target.p.clone().addScaledVector(normal, 0.9);
     gsap.to(camera.position, { x: stop.x, y: stop.y, z: stop.z, duration: 0.55, ease: "power2.in" });
-    setTimeout(() => router.push(`/work/${SLUGS[INST.seg[i]]}`), 480);
+    flight.current = setTimeout(() => router.push(`/work/${SLUGS[INST.seg[i]]}`), 480);
   });
 
   const m = useMemo(() => new THREE.Matrix4(), []);

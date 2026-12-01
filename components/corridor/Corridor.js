@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import gsap from "gsap";
 import manifest from "@/lib/corridor/manifest.json";
 import { VIEWS, chooseView } from "@/lib/corridor/view";
 import { PROJECTS } from "@/lib/projects";
@@ -32,18 +31,19 @@ const store = {
 // in the same session skip it.
 function Loader({ progress, done }) {
   const el = useRef(null);
-  const shown = useRef({ n: 1 });
+  const shown = useRef(1);
+  // count up towards the real progress (a plain frame loop; no animation library)
   useEffect(() => {
     const target = Math.max(1, Math.round(progress * PROJECTS.length));
-    const tw = gsap.to(shown.current, {
-      n: target,
-      duration: 0.6,
-      ease: "power2.out",
-      onUpdate: () => {
-        if (el.current) el.current.textContent = String(Math.round(shown.current.n)).padStart(2, "0");
-      },
-    });
-    return () => tw.kill();
+    let raf;
+    const step = () => {
+      shown.current += (target - shown.current) * 0.12;
+      if (Math.abs(target - shown.current) < 0.05) shown.current = target;
+      if (el.current) el.current.textContent = String(Math.round(shown.current)).padStart(2, "0");
+      if (shown.current !== target) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
   }, [progress]);
   return (
     <div

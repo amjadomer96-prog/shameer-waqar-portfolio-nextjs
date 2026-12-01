@@ -3,7 +3,7 @@ import { social } from "@/lib/seo";
 import { fieldProps } from "@/lib/field";
 import Field from "@/components/field/Field";
 import Chrome from "@/components/site/Chrome";
-import CommandPalette from "@/components/site/CommandPalette";
+import CommandPalette from "@/components/site/PaletteLoader";
 import PageHead from "@/components/site/PageHead";
 import { Footer } from "@/components/site/Sections";
 import { ImageTrail, MosaicWipe, PresetPlayground } from "@/components/lab/Experiments";

@@ -48,8 +48,9 @@ function Tiles({ slug, preset, accent, textures, pointer }) {
   const e = useMemo(() => new THREE.Euler(0, 0, 0, "YXZ"), []);
   const look = useMemo(() => new THREE.Vector3(), []);
 
+  const poseRef = useRef(null);
   useFrame(({ clock }) => {
-    const pose = presetPose(preset, count, clock.elapsedTime);
+    const pose = (poseRef.current = presetPose(preset, count, clock.elapsedTime, poseRef.current));
     groups.forEach(([, ids], g) => {
       const mesh = meshes.current[g];
       if (!mesh) return;

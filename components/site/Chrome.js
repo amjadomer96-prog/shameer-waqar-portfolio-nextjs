@@ -5,14 +5,14 @@ import { usePathname } from "next/navigation";
 import { List, MagnifyingGlass } from "@phosphor-icons/react";
 import { EMAIL } from "@/lib/site";
 import { karachiTime } from "@/lib/clock";
-import { openPalette } from "./CommandPalette";
+import { openPalette } from "./palette";
 
 // Pages first; the home page's own places are anchors.
 const LINKS = [
-  { href: "/work", label: "Work", match: (p) => p === "/" || p.startsWith("/work") },
+  { href: "/work", label: "Work", match: (p) => p === "/" || p.startsWith("/work") || p.startsWith("/archive") },
   { href: "/lab", label: "Lab", match: (p) => p.startsWith("/lab") },
   { href: "/process", label: "Process", match: (p) => p.startsWith("/process") },
-  { href: "/about", label: "About", match: (p) => p.startsWith("/about") || p.startsWith("/archive") },
+  { href: "/about", label: "About", match: (p) => p.startsWith("/about") },
   { href: "/contact", label: "Contact", match: (p) => p.startsWith("/contact") },
 ];
 

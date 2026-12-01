@@ -4,7 +4,7 @@ import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import Chrome from "@/components/site/Chrome";
 import ProjectRail from "@/components/site/ProjectRail";
-import CommandPalette from "@/components/site/CommandPalette";
+import CommandPalette from "@/components/site/PaletteLoader";
 import WorkIndex from "@/components/site/WorkIndex";
 import { Contact, Footer } from "@/components/site/Sections";
 import { Intro, Segments } from "@/components/corridor/HomeSections";

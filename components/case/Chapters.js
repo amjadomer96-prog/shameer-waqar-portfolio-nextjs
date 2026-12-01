@@ -12,7 +12,7 @@ const headSize = (t) => {
 
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.16em] text-muted";
 
-function Media({ m, first }) {
+function Media({ m }) {
   return (
     <figure className={m.wide ? "md:col-span-2" : ""}>
       <div className="overflow-hidden rounded-[14px] bg-surface ring-1 ring-ink/10">
@@ -25,7 +25,7 @@ function Media({ m, first }) {
             width={1440}
             height={900}
             sizes={m.wide ? "(min-width: 1240px) 1200px, 100vw" : "(min-width: 768px) 600px, 100vw"}
-            loading={first ? "eager" : "lazy"}
+            loading="lazy"
             className="block h-auto w-full"
           />
         )}
@@ -90,8 +90,8 @@ export default function Chapters({ chapters }) {
         {c.steps && <Flow steps={c.steps} />}
         {c.media && (
           <div className="mt-12 grid gap-8 md:grid-cols-2">
-            {c.media.map((m, i) => (
-              <Media key={m.src ?? m.video} m={m} first={n === 0 && i === 0} />
+            {c.media.map((m) => (
+              <Media key={m.src ?? m.video} m={m} />
             ))}
           </div>
         )}

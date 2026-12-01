@@ -147,3 +147,11 @@ test("every project is tagged with what kind of work it is", () => {
     for (const t of p.types) assert.ok(KINDS.includes(t), `${p.slug}: unknown type ${t}`);
   }
 });
+
+test("presetPose can fill the same arrays every frame instead of allocating", () => {
+  const first = presetPose("orbit", 12, 0);
+  const again = presetPose("orbit", 12, 3.2, first);
+  assert.equal(again.pos, first.pos, "positions reused");
+  assert.equal(again.rot, first.rot, "rotations reused");
+  assert.ok(finite(again.pos) && finite(again.rot));
+});
