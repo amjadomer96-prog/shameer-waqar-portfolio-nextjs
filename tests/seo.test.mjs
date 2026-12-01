@@ -231,6 +231,12 @@ for (const p of PROJECTS) {
   });
 }
 
+test("the Amariya case study walks through the whole product", async () => {
+  const doc = decode(await page("/work/amariya"));
+  for (const h of ["The sales site", "The receptionist at work", "The widget", "Start to end", "The staff dashboard", "What shipped"])
+    assert.match(doc, new RegExp(`<h2[^>]*>${h}</h2>`), `no chapter: ${h}`);
+});
+
 test("an unknown case study is a 404 that stays out of the index", async () => {
   const { res, body } = await load("/work/not-a-project");
   assert.equal(res.status, 404);

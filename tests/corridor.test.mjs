@@ -126,3 +126,16 @@ test("every preset gives finite poses and a camera, at any time", () => {
     }
   }
 });
+
+// ---- Amariya, the full product ----
+import { AMARIYA_CHAPTERS } from "../lib/amariya.js";
+
+test("Amariya has six chapters and every picture and clip they use exists", () => {
+  assert.equal(AMARIYA_CHAPTERS.length, 6);
+  for (const ch of AMARIYA_CHAPTERS) {
+    for (const m of ch.media ?? []) {
+      for (const src of [m.src, m.video, m.video?.replace(/\.mp4$/, ".webm")].filter(Boolean))
+        assert.ok(fs.existsSync(new URL(`../public${src}`, import.meta.url)), `${ch.id}: missing ${src}`);
+    }
+  }
+});

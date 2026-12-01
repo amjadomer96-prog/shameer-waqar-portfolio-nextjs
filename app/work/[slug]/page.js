@@ -5,6 +5,8 @@ import { hexToTriplet } from "@/lib/field";
 import { NAME, caseStudyJsonLd, caseStudyUrl, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import Showcase from "@/components/case/Showcase";
+import Chapters from "@/components/case/Chapters";
+import { AMARIYA_CHAPTERS } from "@/lib/amariya";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/CommandPalette";
 import { Contact, Footer } from "@/components/site/Sections";
@@ -136,6 +138,7 @@ export default async function CaseStudy({ params }) {
 
           <div>
             <CaseMedia project={project} />
+            {project.slug === "amariya" && <Chapters chapters={AMARIYA_CHAPTERS} />}
 
             <section aria-label="Brief and result" className="border-t border-ink/10 py-20 sm:py-28">
               <div className="wrap grid gap-12 md:grid-cols-2 md:gap-16">
