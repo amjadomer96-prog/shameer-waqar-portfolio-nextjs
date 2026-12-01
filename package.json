@@ -6,8 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs",
-    "og": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/og.mjs"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/seo.test.mjs",
+    "og": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/og.mjs",
+    "test:unit": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/corridor.test.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
