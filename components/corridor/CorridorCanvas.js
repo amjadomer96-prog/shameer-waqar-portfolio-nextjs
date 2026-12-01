@@ -114,6 +114,9 @@ function Scene({ textures, view }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const from = useRef(first);
   const frames = useRef({ n: 0, dts: [], slow: false });
+  const owners = useRef(null); // instance -> [mesh, index in mesh]
+  const settled = useRef(false);
+  const lifting = useRef(new Set());
   const to = useRef(from.current);
   const hover = useRef({ id: -1, lift: new Float32Array(INST.count) });
   const range = useRef(null);
@@ -146,6 +149,7 @@ function Scene({ textures, view }) {
         to.current = poses(view);
         state.view = view;
         state.morph.t = 0;
+        settled.current = false;
         gsap.to(state.morph, { t: 1, duration: 1.1, ease: "power3.inOut" });
       },
       get view() {
@@ -194,11 +198,14 @@ function Scene({ textures, view }) {
   const look = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dt) => {
-    // a device that can't keep up drops to the index: median frame over the first 2 s
+    // a device that can't keep up drops to the index: the median frame over
+    // 120 frames, measured after a 1.5 s warm-up (texture uploads and shader
+    // compiles make the first frames long on every device)
     const f = frames.current;
-    if (!f.slow && f.n < 120) {
+    f.age = (f.age ?? 0) + dt;
+    if (!f.slow && f.n < 120 && f.age > 1.5) {
       f.n++;
-      if (f.n > 10) f.dts.push(dt);
+      f.dts.push(dt);
       if (f.n === 120) {
         const sorted = f.dts.sort((a, b) => a - b);
         if (sorted[sorted.length >> 1] > 0.05) {
@@ -223,24 +230,43 @@ function Scene({ textures, view }) {
     uniforms.uFocus.value += ((state.view === "tunnel" ? 1 : 0) - uniforms.uFocus.value) * k;
     uniforms.uFogFar.value += (FOG_FAR[state.view] - uniforms.uFogFar.value) * k;
 
-    // tiles: blend between layouts, hovered tile lifts off its wall
+    // tiles: blend between layouts, hovered tile lifts off its wall. Matrices
+    // are only rewritten while something moves: during a morph (all of them)
+    // or while a tile is lifting or settling (just that one).
     const lift = hover.current.lift;
-    scene.traverse((o) => {
-      const mine = o.userData.mine;
-      if (!o.isInstancedMesh || !mine) return; // only the tile meshes, not the video wall
-      for (let j = 0; j < mine.length; j++) {
-        const i = mine[j];
-        const a = from.current[i];
-        const b = to.current[i];
-        lift[i] += ((hover.current.id === i ? 0.18 : 0) - lift[i]) * k;
-        q.copy(a.q).slerp(b.q, state.morph.t);
-        n.set(0, 0, 1).applyQuaternion(q);
-        v.copy(a.p).lerp(b.p, state.morph.t).addScaledVector(n, lift[i]);
-        scale.setScalar(a.s + (b.s - a.s) * state.morph.t);
-        o.setMatrixAt(j, m.compose(v, q, scale));
-      }
+    const place = (o, j, i) => {
+      const a = from.current[i];
+      const b = to.current[i];
+      q.copy(a.q).slerp(b.q, state.morph.t);
+      n.set(0, 0, 1).applyQuaternion(q);
+      v.copy(a.p).lerp(b.p, state.morph.t).addScaledVector(n, lift[i]);
+      scale.setScalar(a.s + (b.s - a.s) * state.morph.t);
+      o.setMatrixAt(j, m.compose(v, q, scale));
       o.instanceMatrix.needsUpdate = true;
-    });
+    };
+    if (!owners.current) {
+      owners.current = [];
+      scene.traverse((o) => {
+        const mine = o.userData.mine;
+        if (o.isInstancedMesh && mine) mine.forEach((i, j) => (owners.current[i] = [o, j]));
+      });
+    }
+    const moving = state.morph.t < 1 || !settled.current;
+    if (moving) {
+      owners.current.forEach(([o, j], i) => place(o, j, i));
+      settled.current = state.morph.t >= 1;
+    }
+    const h = hover.current.id;
+    if (h >= 0) lifting.current.add(h);
+    for (const i of lifting.current) {
+      const target = h === i ? 0.18 : 0;
+      lift[i] += (target - lift[i]) * k;
+      if (Math.abs(target - lift[i]) < 1e-3) {
+        lift[i] = target;
+        if (target === 0) lifting.current.delete(i);
+      }
+      if (!moving && owners.current[i]) place(owners.current[i][0], owners.current[i][1], i);
+    }
 
     if (state.busy) return;
     // camera: down the corridor with the scroll; other views orbit from outside
@@ -290,7 +316,8 @@ function Driver({ run }) {
   const advance = useThree((s) => s.advance);
   useEffect(() => {
     const tick = ({ timestamp }) => {
-      if (run.current && !document.hidden) advance(timestamp);
+      // R3F derives the frame's delta from what we pass, so pass seconds
+      if (run.current && !document.hidden) advance(timestamp / 1000);
     };
     frame.render(tick, true);
     return () => cancelFrame(tick);

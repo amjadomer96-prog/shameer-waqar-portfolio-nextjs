@@ -9,11 +9,18 @@ import { hexToTriplet } from "@/lib/field";
 
 const ORIGIN = { client: "Client", studio: "Studio", concept: "Concept" };
 
+// Panchang is wide: size each name by its longest word so it never runs off
+// the screen ("COMMUNICATION" needs much less than "KRAVE").
+const nameSize = (name) => {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  return `clamp(1.25rem, ${Math.min(9, 66 / longest).toFixed(2)}vw, 9rem)`;
+};
+
 export function Intro() {
   return (
     <header id="top" className="pointer-events-none relative flex min-h-[100svh] flex-col justify-end px-[clamp(16px,3vw,40px)] pb-[12vh] pt-28">
       <p className="label rise">Full stack and mobile developer · Karachi</p>
-      <h1 className="rise mt-5 max-w-[14ch] font-display text-[clamp(2.6rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
+      <h1 className="mt-5 max-w-[14ch] font-display text-[clamp(2.6rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
         Walk through the work
       </h1>
       <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted">
@@ -38,7 +45,7 @@ export function Segments() {
       <div className="max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
         <p className="inline-block rounded-full bg-bg/75 px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.18em] text-accent backdrop-blur-md">
           <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-          <span className="text-ink/30"> / {PROJECTS.length}</span>
+          <span className="text-muted"> / {PROJECTS.length}</span>
           <span className="mx-3 text-ink/25" aria-hidden="true">
             ·
           </span>
@@ -46,7 +53,8 @@ export function Segments() {
         </p>
         <h2
           id={`${p.slug}-name`}
-          className="mt-4 font-display text-[clamp(2.4rem,9vw,9rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [text-shadow:0_2px_30px_rgb(10_11_13/0.65)]"
+          style={{ fontSize: nameSize(p.name) }}
+          className="mt-4 font-display font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(10_11_13/0.65)]"
         >
           {p.name}
         </h2>
