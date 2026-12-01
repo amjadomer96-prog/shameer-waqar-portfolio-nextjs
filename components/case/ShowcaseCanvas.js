@@ -104,18 +104,21 @@ export default function ShowcaseCanvas({ slug, preset, accent, onLost }) {
   const box = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
   const [visible, setVisible] = useState(true);
+  // only the atlases this project's frames live in
   const textures = useMemo(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const loader = new THREE.TextureLoader();
-    return manifest.atlases.map((a) => {
+    const used = new Set(manifest.tiles.filter((t) => t.slug === slug).map((t) => t.atlas));
+    return manifest.atlases.map((a, i) => {
+      if (!used.has(i)) return null;
       const t = loader.load(coarse ? a.srcMobile : a.src);
       t.colorSpace = THREE.SRGBColorSpace;
       t.flipY = false;
       t.anisotropy = 4;
       return t;
     });
-  }, []);
-  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
+  }, [slug]);
+  useEffect(() => () => textures.forEach((t) => t?.dispose()), [textures]);
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
@@ -143,7 +146,10 @@ export default function ShowcaseCanvas({ slug, preset, accent, onLost }) {
           });
         }}
       >
-        <Tiles slug={slug} preset={preset} accent={accent} textures={textures} pointer={pointer} />
+        {/* a project without tiles keeps its poster */}
+        {manifest.tiles.some((t) => t.slug === slug) && (
+          <Tiles slug={slug} preset={preset} accent={accent} textures={textures} pointer={pointer} />
+        )}
       </Canvas>
     </div>
   );
