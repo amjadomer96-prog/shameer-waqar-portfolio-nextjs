@@ -89,7 +89,7 @@ export default function Chrome() {
           >
             <MagnifyingGlass size={15} aria-hidden="true" />
           </button>
-          <a href={`mailto:${EMAIL}`} className="btn btn-primary btn-sm rounded-full max-[379px]:hidden">
+          <a href={`mailto:${EMAIL}`} className="btn btn-primary btn-sm rounded-full max-sm:hidden">
             Say hello
           </a>
           <button

@@ -72,10 +72,11 @@ export default async function CaseStudy({ params }) {
         <main id="main">
           {/* the opener: the project's own frames in motion, the name over them */}
           <section id="top" aria-labelledby="case-title" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
-            <Showcase project={project} priority />
+            {/* phones: the showcase takes the top half and the text sits below it */}
+            <Showcase project={project} priority className="max-lg:bottom-auto max-lg:h-[50svh]" />
             {/* shade only under the text, so the work above stays at full strength */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-bg via-bg/80 to-transparent" />
-            <div className="relative z-10 mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-14 pt-32">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-bg via-bg/80 to-transparent max-lg:h-[60%] max-lg:via-bg" />
+            <div className="relative z-10 mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-14 pt-32 max-lg:pt-[46svh]">
               <nav aria-label="Breadcrumb">
                 <ol className="label flex flex-wrap items-center gap-x-2 gap-y-1">
                   <li>
@@ -107,7 +108,7 @@ export default async function CaseStudy({ params }) {
                   {project.headline}
                 </span>
               </h1>
-              <dl className="rise mt-10 grid gap-x-8 border-t border-ink/15 sm:grid-cols-2 lg:grid-cols-4" style={{ "--d": "0.15s" }}>
+              <dl className="rise mt-10 grid grid-cols-2 gap-x-6 border-t border-ink/15 lg:grid-cols-4 lg:gap-x-8" style={{ "--d": "0.15s" }}>
                 {facts.map(([k, v]) => (
                   <div key={k} className="border-b border-ink/10 py-4 lg:border-b-0">
                     <dt className="label">{k}</dt>
