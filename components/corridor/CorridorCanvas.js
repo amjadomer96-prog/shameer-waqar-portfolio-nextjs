@@ -12,6 +12,7 @@ import { segmentAt } from "@/lib/corridor/scroll";
 import { PROJECTS } from "@/lib/projects";
 import { hexToTriplet } from "@/lib/field";
 import { tileFragment, tileVertex } from "./tileShader";
+import VideoWall from "./VideoWall";
 
 const DEPTH = 9;
 const HALF = 1.6;
@@ -202,8 +203,8 @@ function Scene({ textures }) {
     // tiles: blend between layouts, hovered tile lifts off its wall
     const lift = hover.current.lift;
     scene.traverse((o) => {
-      if (!o.isInstancedMesh) return;
       const mine = o.userData.mine;
+      if (!o.isInstancedMesh || !mine) return; // only the tile meshes, not the video wall
       for (let j = 0; j < mine.length; j++) {
         const i = mine[j];
         const a = from.current[i];
@@ -250,9 +251,14 @@ function Scene({ textures }) {
     camera.lookAt(look);
   });
 
-  return manifest.atlases.map((a, i) => (
-    <AtlasTiles key={a.src} index={i} tiles={tiles} textures={textures} uniforms={uniforms} onPick={onPick} />
-  ));
+  return (
+    <>
+      {manifest.atlases.map((a, i) => (
+        <AtlasTiles key={a.src} index={i} tiles={tiles} textures={textures} uniforms={uniforms} onPick={onPick} />
+      ))}
+      <VideoWall inst={INST} half={HALF} state={state} />
+    </>
+  );
 }
 
 // Advances the canvas from the page's own frame loop, after Lenis has moved
@@ -269,19 +275,19 @@ function Driver({ run }) {
   return null;
 }
 
-export default function CorridorCanvas({ onReady }) {
+export default function CorridorCanvas({ onProgress }) {
   const run = useRef(true);
   const textures = useMemo(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const loader = new THREE.TextureLoader();
     return manifest.atlases.map((a) => {
-      const t = loader.load(coarse ? a.srcMobile : a.src, () => onReady?.());
+      const t = loader.load(coarse ? a.srcMobile : a.src, () => onProgress?.());
       t.colorSpace = THREE.SRGBColorSpace;
       t.flipY = false;
       t.anisotropy = 4;
       return t;
     });
-  }, [onReady]);
+  }, [onProgress]);
   useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
 
   // stop drawing once the corridor has scrolled away (index, contact, footer)
