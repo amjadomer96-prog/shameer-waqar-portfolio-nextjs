@@ -9,9 +9,11 @@ import { openPalette } from "./CommandPalette";
 
 // Pages first; the home page's own places are anchors.
 const LINKS = [
-  { href: "/#index", label: "Work", match: (p) => p === "/" || p.startsWith("/work") },
-  { href: "/about", label: "About", match: (p) => p.startsWith("/about") },
-  { href: "/#contact", label: "Contact", match: () => false },
+  { href: "/work", label: "Work", match: (p) => p === "/" || p.startsWith("/work") },
+  { href: "/lab", label: "Lab", match: (p) => p.startsWith("/lab") },
+  { href: "/process", label: "Process", match: (p) => p.startsWith("/process") },
+  { href: "/about", label: "About", match: (p) => p.startsWith("/about") || p.startsWith("/archive") },
+  { href: "/contact", label: "Contact", match: (p) => p.startsWith("/contact") },
 ];
 
 // The live time in Karachi. Empty on the server so the markup matches.

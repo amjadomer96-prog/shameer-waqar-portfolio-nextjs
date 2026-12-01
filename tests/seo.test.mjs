@@ -13,6 +13,11 @@ const BASE = (process.env.SEO_BASE_URL || "http://localhost:3000").replace(/\/$/
 const PAGES = [
   { path: "/", url: SITE_URL },
   { path: "/about", url: `${SITE_URL}/about` },
+  { path: "/work", url: `${SITE_URL}/work` },
+  { path: "/lab", url: `${SITE_URL}/lab` },
+  { path: "/process", url: `${SITE_URL}/process` },
+  { path: "/archive", url: `${SITE_URL}/archive` },
+  { path: "/contact", url: `${SITE_URL}/contact` },
   ...PROJECTS.map((p) => ({ path: `/work/${p.slug}`, url: `${SITE_URL}/work/${p.slug}`, project: p })),
 ];
 

@@ -139,3 +139,11 @@ test("Amariya has six chapters and every picture and clip they use exists", () =
     }
   }
 });
+
+test("every project is tagged with what kind of work it is", () => {
+  const KINDS = ["Web", "App", "3D", "Store", "AI", "Internal"];
+  for (const p of PROJECTS) {
+    assert.ok(Array.isArray(p.types) && p.types.length > 0, `${p.slug} has no types`);
+    for (const t of p.types) assert.ok(KINDS.includes(t), `${p.slug}: unknown type ${t}`);
+  }
+});

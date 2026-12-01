@@ -2,6 +2,7 @@ import { ALSO_SHIPPED, PROJECTS } from "@/lib/projects";
 import { ABOUT, EDUCATION, FAQ, ROLES, SKILL_GROUPS } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, caseStudyUrl } from "@/lib/seo";
+import { PAGES, pageUrl } from "@/lib/pages";
 
 // A plain-text summary of the site for AI assistants (llmstxt.org), built from
 // the same data as the pages. Generated once at build time.
@@ -18,6 +19,10 @@ export function GET() {
     "## Case studies",
     "",
     ...PROJECTS.map((p) => `- [${p.name}](${caseStudyUrl(p.slug)}): ${p.headline}. ${p.summary}`),
+    "",
+    "## Pages",
+    "",
+    ...Object.keys(PAGES).map((k) => `- [${PAGES[k].label}](${pageUrl(k)}): ${PAGES[k].description}`),
     "",
     "## Also shipped",
     "",
