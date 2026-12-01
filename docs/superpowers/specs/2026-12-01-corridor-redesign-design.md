@@ -156,6 +156,26 @@ crawlers, no-JS visitors, reduced-motion visitors and failed-WebGL visitors get,
   it opens the next case study, so a visitor can walk the whole portfolio case study to case study.
 - The current particle-field background is retired from all pages. Its shapes move to the Lab.
 
+### 8.1 Amariya: the flagship product case study (owner's request)
+The owner designed, developed and shipped Amariya end to end. Its case study shows the whole product, not
+one page, as a sequence of chapters, each with its own captures (recorded like the other walkthroughs):
+1. **The sales site** (amariya.legitdesign.studio): home and the three niche pages, Hotels & restaurants,
+   Clinics, Dental, each shown and named.
+2. **The receptionist at work, per niche:** the live demos `/demo` (hotel), `/demo/clinic`, `/demo/dental`:
+   the 3D reception, the voice orb, the transcript, a booking being made.
+3. **The widget:** one script tag puts Amariya on any business's site, themed to it.
+4. **The AI automation, start to end:** a diagram of a call: guest speaks → ElevenLabs agent → tools
+   (check availability, book, find, change, cancel, hand over, practice info) → the Postgres booking
+   database (a room night can't be sold twice) → confirmation → the post-call webhook saves the
+   conversation → staff see it in the dashboard.
+5. **The staff dashboard:** today's view, bookings, appointments, rates and rooms, hand-overs and
+   conversations, captured from a demo business with demo data only.
+6. **What was shipped:** languages, niches, the stack, tests.
+Facts come from the `amariya-receptionist` repo and the live site; anything unverified (for example email
+confirmation, multi-language claims) is checked before it is written. Live link: amariya.legitdesign.studio.
+The Amariya role line becomes "A Legit Design Studio product. I designed, developed and shipped it end to
+end." (FAQ copy follows in phase 2.)
+
 ## 9. New pages
 All have real, factual copy (drafted by the builder from the repo, the existing `lib/profile.js`,
 `lib/projects.js` and the studio site; owner reviews in phase 2).
