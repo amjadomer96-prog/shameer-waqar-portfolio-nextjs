@@ -57,7 +57,7 @@ export default async function CaseStudy({ params }) {
   const index = PROJECTS.indexOf(project);
   const next = PROJECTS[(index + 1) % PROJECTS.length];
 
-  const ORIGIN = { client: "Client work", studio: "Legit Design Studio", concept: "Concept" };
+  const ORIGIN = { client: "Client work", studio: "Legit Design Studio", own: "My own product", concept: "Concept" };
   const facts = [
     ["Role", project.role],
     ["For", ORIGIN[project.origin]],

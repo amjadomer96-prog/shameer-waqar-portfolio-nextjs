@@ -97,12 +97,13 @@ test("karachiTime shows Karachi's 24-hour time", () => {
   assert.equal(karachiTime(new Date("2026-12-01T19:05:00Z")), "00:05");
 });
 
-test("every project says whether it is client, studio or concept work", () => {
+test("every project says whether it is client, studio, own or concept work", () => {
   const want = {
     ifund: "client", krave: "client", "aa-communication": "client", "elysium-scent": "client",
     "elysium-3d-store": "client", "w-authority-group": "client",
     "lds-library": "studio", amariya: "studio", hrms: "studio", safalife: "studio", "flonk-office": "studio",
     crumble: "concept", stonebridge: "concept", "boost-drink": "concept", revocalize: "concept",
+    island: "own",
   };
   for (const p of PROJECTS) assert.equal(p.origin, want[p.slug], `${p.slug} origin`);
 });
@@ -141,7 +142,7 @@ test("Amariya has six chapters and every picture and clip they use exists", () =
 });
 
 test("every project is tagged with what kind of work it is", () => {
-  const KINDS = ["Web", "App", "3D", "Store", "AI", "Internal"];
+  const KINDS = ["Web", "App", "Desktop", "3D", "Store", "AI", "Internal"];
   for (const p of PROJECTS) {
     assert.ok(Array.isArray(p.types) && p.types.length > 0, `${p.slug} has no types`);
     for (const t of p.types) assert.ok(KINDS.includes(t), `${p.slug}: unknown type ${t}`);
@@ -201,4 +202,19 @@ test("every process step has a motion graphic made from media that exists", asyn
     for (const m of s.media) assert.ok(fs.existsSync(new URL(`../public${m}`, import.meta.url)), `${s.title}: ${m} missing`);
     for (const [, slug] of s.examples) if (slug) assert.ok(PROJECTS.some((p) => p.slug === slug), `${s.title}: ${slug}`);
   }
+});
+
+test("every service names what it covers and links to shipped proof where there is some", async () => {
+  const { SERVICES } = await import("../lib/services.js");
+  assert.ok(SERVICES.length >= 8, `${SERVICES.length} services`);
+  for (const s of SERVICES) {
+    assert.ok(s.id && s.title && s.line && s.covers.length >= 3, `${s.title}: incomplete`);
+    for (const slug of s.proof) assert.ok(PROJECTS.some((p) => p.slug === slug), `${s.title}: unknown project ${slug}`);
+  }
+});
+
+test("the portfolio's stated project count matches the projects", async () => {
+  const { ABOUT } = await import("../lib/profile.js");
+  const fact = ABOUT.facts.find((f) => /projects in this portfolio/.test(f.label));
+  assert.equal(Number(fact.value), PROJECTS.length);
 });

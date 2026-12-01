@@ -84,14 +84,14 @@ export function AboutHero() {
           transition={{ duration: 0.6, delay: 0.7, ease: OUT }}
           className="mt-7 max-w-[52ch] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-relaxed text-ink/85"
         >
-          I&apos;m Shameer Waqar, a full stack and mobile developer. Web, mobile apps, 3D and AI products, built end to end.
+          {ABOUT.intro}
         </motion.p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <a href="/work" className="btn btn-primary">
-            See the work
+          <a href="/services" className="btn btn-primary">
+            See my services
           </a>
-          <a href="/contact" className="btn btn-ghost">
-            Get in touch
+          <a href="/work" className="btn btn-ghost">
+            See the work
           </a>
         </div>
       </div>
@@ -99,11 +99,11 @@ export function AboutHero() {
   );
 }
 
-// "225+" counts to 225 and keeps its "+"; "9 mo" counts to 9.
+// "225+" counts to 225 and keeps its "+"; "~50" counts to 50 and keeps its "~".
 function Stat({ value, label, i, still }) {
   const el = useRef(null);
   const seen = useInView(el, { once: true, amount: 0.8 });
-  const [, num, rest] = value.match(/^(\d+)(.*)$/) ?? [null, null, value];
+  const [, pre, num, rest] = value.match(/^(\D*)(\d+)(.*)$/) ?? [null, "", null, value];
   useEffect(() => {
     if (!seen || still || !num) return;
     const c = animate(0, Number(num), {
@@ -118,6 +118,7 @@ function Stat({ value, label, i, still }) {
     <div className="flex flex-col-reverse justify-end border-t border-ink/15 pt-5">
       <dt className="mt-3 max-w-[20ch] text-[15px] leading-snug text-muted">{label}</dt>
       <dd className="font-display text-[clamp(2.6rem,5.4vw,4.8rem)] font-extrabold leading-none tracking-[-0.02em]">
+        {pre && <span className="text-accent">{pre}</span>}
         <span ref={el} className="tabular-nums">
           {num ?? ""}
         </span>
@@ -141,7 +142,7 @@ export function AboutStory() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <p className="label">The story</p>
             <h2 id="story-title" className="mt-4 font-display text-[clamp(1.6rem,2.5vw,2.4rem)] font-extrabold uppercase leading-[0.95]">
-              One developer for the whole build
+              Design and development, under one roof
             </h2>
           </div>
           <div className="space-y-6">
@@ -167,10 +168,10 @@ export function AboutStory() {
 
 // What each capability looks like in shipped work.
 const PROOF = {
-  "Full-stack web": { slug: "aa-communication", src: "/work/aa-communication/poster.webp" },
+  "Websites and web apps": { slug: "aa-communication", src: "/work/aa-communication/poster.webp" },
   "Mobile apps": { slug: "ifund", src: "/work/ifund/app/04-dashboard.jpg", phone: true },
-  "3D and motion": { slug: "elysium-3d-store", src: "/work/elysium-3d-store/poster.webp" },
-  "AI and data": { slug: "amariya", src: "/work/amariya/poster.webp" },
+  "3D and interactive": { slug: "elysium-3d-store", src: "/work/elysium-3d-store/poster.webp" },
+  "AI and automation": { slug: "amariya", src: "/work/amariya/poster.webp" },
 };
 
 function Capability({ c, i, still }) {
@@ -222,7 +223,7 @@ export function AboutCapabilities() {
       <div className="wrap">
         <p className="label">What I do</p>
         <h2 id="do-title" className="mt-4 max-w-[18ch] font-display text-[clamp(1.8rem,3.8vw,3.4rem)] font-extrabold uppercase leading-[0.95]">
-          Four kinds of work, each already shipped
+          What I build, with the work to show for it
         </h2>
         <ul className="mt-16 grid gap-x-10 gap-y-20 md:grid-cols-2">
           {CAPABILITIES.map((c, i) => (

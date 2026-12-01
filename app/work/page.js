@@ -24,7 +24,7 @@ export default function WorkPage() {
         <PageHead
           label="Work"
           title="All the work"
-          lede={`${PROJECTS.length} projects: sites and stores for clients, products for Legit Design Studio, and concepts. Filter by who it was for or what kind of work it is.`}
+          lede={`${PROJECTS.length} projects: sites and stores for clients, products for Legit Design Studio, my own products, and concepts. Filter by who it was for or what kind of work it is.`}
         />
         <WorkGrid projects={PROJECTS} />
         <section aria-labelledby="shipped-title" className="mx-auto w-full max-w-[1480px] border-t border-ink/10 px-[clamp(16px,3vw,40px)] py-20">

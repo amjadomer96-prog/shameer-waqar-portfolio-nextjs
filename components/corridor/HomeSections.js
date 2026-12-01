@@ -7,7 +7,7 @@ import { hexToTriplet } from "@/lib/field";
 // follows them; without it (no JS, no WebGL, reduced motion) they read as a
 // complete page on their own.
 
-const ORIGIN = { client: "Client", studio: "Studio", concept: "Concept" };
+const ORIGIN = { client: "Client", studio: "Studio", own: "Own product", concept: "Concept" };
 
 // Panchang is wide: size each name by its longest word so it never runs off
 // the screen ("COMMUNICATION" needs much less than "KRAVE").
@@ -24,13 +24,14 @@ export function Intro() {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(var(--bg))_0%,rgb(var(--bg)/0.88)_30%,rgb(var(--bg)/0.35)_62%,transparent_82%),linear-gradient(to_right,rgb(var(--bg)/0.55),transparent_70%)]"
       />
-      <p className="label rise">Full stack and mobile developer · Karachi</p>
+      <p className="label rise">Full stack developer · Karachi</p>
       <h1 className="mt-5 max-w-[14ch] font-display text-[clamp(2.6rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] [text-shadow:0_4px_40px_rgb(10_11_13/0.8)]">
         Walk through the work
       </h1>
       <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">
-        I&apos;m Shameer Waqar. I design and build websites, apps, stores and 3D experiences.
-        Fifteen of them line this corridor. Scroll to walk it, or open the index.
+        I&apos;m Shameer Waqar. I design and build websites, mobile apps, online stores, AI tools
+        and business software. {PROJECTS.length} projects line this corridor: scroll to walk through them,
+        or open the index.
       </p>
     </header>
   );

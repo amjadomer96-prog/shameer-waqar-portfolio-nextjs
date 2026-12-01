@@ -119,6 +119,18 @@ async function mediaFor(p) {
     const [a, b] = await Promise.all([img(p.screens[3].src, 236), img(p.screens[6].src, 236)]);
     return [phone(a, { left: 650, top: 104, width: 236, height: 511 }), phone(b, { left: 916, top: 48, width: 236, height: 511 })];
   }
+  if (p.desktop) {
+    // a desktop app: the recording's frame, larger, with no phone beside it
+    const poster = await img(p.poster, 540);
+    return [
+      h("img", {
+        src: poster,
+        width: 544,
+        height: 340,
+        style: { position: "absolute", left: 600, top: 145, borderRadius: 16, border: "1px solid rgba(237,236,232,0.12)", boxShadow: "0 50px 100px rgba(0,0,0,0.7)" },
+      }),
+    ];
+  }
   if (p.video) {
     const [poster, mobile] = await Promise.all([img(p.poster, 700), img(p.mobile, 170)]);
     return [

@@ -22,7 +22,7 @@ export default function ContactPage() {
         <PageHead
           label="Contact"
           title="Let's build it"
-          lede="Freelance web and mobile builds, stores with their own admin, 3D sites and AI products. I'm in Karachi on Pakistan time (UTC+5) and work remotely."
+          lede="Websites, mobile apps, online stores, AI automation and custom software. I work remotely from Karachi on Pakistan time (UTC+5), with clients in Pakistan and abroad."
         />
         <Contact />
       </main>

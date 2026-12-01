@@ -2,7 +2,7 @@ import { HOME_DESCRIPTION, NAME } from "@/lib/seo";
 
 export default function manifest() {
   return {
-    name: `${NAME}, full stack and mobile developer`,
+    name: `${NAME}, full stack developer`,
     short_name: NAME,
     description: HOME_DESCRIPTION,
     start_url: "/",

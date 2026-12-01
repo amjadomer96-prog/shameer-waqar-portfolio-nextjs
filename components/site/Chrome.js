@@ -10,6 +10,7 @@ import { openPalette } from "./palette";
 // Pages first; the home page's own places are anchors.
 const LINKS = [
   { href: "/work", label: "Work", match: (p) => p === "/" || p.startsWith("/work") || p.startsWith("/archive") },
+  { href: "/services", label: "Services", match: (p) => p.startsWith("/services") },
   { href: "/lab", label: "Lab", match: (p) => p.startsWith("/lab") },
   { href: "/process", label: "Process", match: (p) => p.startsWith("/process") },
   { href: "/about", label: "About", match: (p) => p.startsWith("/about") },

@@ -18,6 +18,7 @@ const PAGES = [
   { path: "/process", url: `${SITE_URL}/process` },
   { path: "/archive", url: `${SITE_URL}/archive` },
   { path: "/contact", url: `${SITE_URL}/contact` },
+  { path: "/services", url: `${SITE_URL}/services` },
   ...PROJECTS.map((p) => ({ path: `/work/${p.slug}`, url: `${SITE_URL}/work/${p.slug}`, project: p })),
 ];
 
@@ -279,4 +280,22 @@ test("security headers are sent", async () => {
   assert.ok(/DENY|SAMEORIGIN/i.test(h("x-frame-options")) || /frame-ancestors/.test(h("content-security-policy")), "framing is not restricted");
   assert.ok(h("referrer-policy"), "no Referrer-Policy");
   assert.ok(h("permissions-policy"), "no Permissions-Policy");
+});
+
+test("/services describes every service as structured data", async () => {
+  const { SERVICES } = await import("../lib/services.js");
+  const nodes = jsonLd(await page("/services"));
+  const services = ofType(nodes, "Service");
+  assert.equal(services.length, SERVICES.length, `found ${services.length} Service nodes`);
+  for (const s of services) assert.ok(s.name && s.description && s.provider, `incomplete Service: ${s.name}`);
+  assert.ok(ofType(nodes, "FAQPage").length, "no FAQPage on /services");
+});
+
+test("the copy never leads with an intern timeline or 'from Figma' framing", async () => {
+  for (const path of ["/", "/about", "/services", "/contact", "/process", ...PROJECTS.map((p) => `/work/${p.slug}`)]) {
+    const text = (await page(path)).replace(/<[^>]+>/g, " ");
+    for (const bad of [/\bintern\b/i, /February 2026/, /September 2026/, /from (the |its )?Figma (file|design)s?/i, /Figma file/i, /to (the )?release build/i]) {
+      assert.ok(!bad.test(text), `${path} still says ${bad}`);
+    }
+  }
 });

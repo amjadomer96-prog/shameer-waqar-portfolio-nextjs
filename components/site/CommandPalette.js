@@ -28,6 +28,7 @@ const ITEMS = [
   { group: "Go to", label: "Index of all work", href: "/#index", icon: Hash },
   ...PROJECTS.map((p) => ({ group: "Projects", label: p.name, hint: p.kind, href: `/#${p.slug}`, icon: FolderSimple })),
   { group: "Go to", label: "All work", href: "/work", icon: Hash },
+  { group: "Go to", label: "Services", href: "/services", icon: Hash },
   { group: "Go to", label: "Lab", href: "/lab", icon: Hash },
   { group: "Go to", label: "Process", href: "/process", icon: Hash },
   { group: "Go to", label: "Archive", href: "/archive", icon: Hash },

@@ -9,10 +9,11 @@ const ORIGINS = [
   ["all", "All"],
   ["client", "Client"],
   ["studio", "Studio"],
+  ["own", "Own product"],
   ["concept", "Concept"],
 ];
-const TYPES = ["Web", "App", "3D", "Store", "AI", "Internal"];
-const ORIGIN_LABEL = { client: "Client", studio: "Legit Design Studio", concept: "Concept" };
+const TYPES = ["Web", "App", "Desktop", "3D", "Store", "AI", "Internal"];
+const ORIGIN_LABEL = { client: "Client", studio: "Legit Design Studio", own: "Own product", concept: "Concept" };
 
 const chip = (on) =>
   `h-9 rounded-full border px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-150 ${

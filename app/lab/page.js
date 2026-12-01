@@ -22,7 +22,7 @@ const SHAPES = [
   ["arch", "#a48a62", "An arch of stones", "Stonebridge's crest: thirteen stones with gaps between them, over a deck."],
   ["bottle", "#e3a425", "A perfume bottle", "Elysium: a faceted body, a neck and a cap, sampled on the surface only."],
   ["room", "#e2337e", "A room", "The Flonk office from its corner: floor, two walls and a desk."],
-  ["pill", "#5a86ff", "A notch", "Island's Dynamic Island: a capsule with album art and sound bars."],
+  ["pill", "#f2a33a", "A notch", "Island's Dynamic Island: a capsule with album art and sound bars."],
 ];
 
 // Panchang is wide: size a heading by its longest word so it fits its column

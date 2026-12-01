@@ -22,9 +22,9 @@ export function Path() {
     >
       <div className="wrap">
         <Reveal>
-          <p className="label">Path</p>
+          <p className="label">Experience</p>
           <h2 id="path-title" className={`mt-4 max-w-[18ch] ${H2}`}>
-            Intern in February, full-time by September.
+            Where the work happens
           </h2>
         </Reveal>
 
@@ -159,18 +159,20 @@ export function Contact() {
             <p className="label">Contact</p>
             <h2
               id="contact-title"
-              className="mt-4 text-[clamp(2.6rem,7vw,5.6rem)] font-semibold leading-[0.96] tracking-[-0.05em]"
+              className="mt-4 font-display text-[clamp(2.2rem,5.6vw,4.6rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.01em]"
             >
-              Have a product to build?
+              Have a project in mind?
             </h2>
-            <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted sm:text-lg">
-              I&apos;m open to freelance MERN and mobile builds, and early AI
-              product work. Based in Karachi, comfortable working remote.
+            <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/80 sm:text-lg">
+              Tell me what you need: a website, an app, an online store, an AI
+              tool or software for your team. I&apos;ll reply with questions, a
+              plan and a quote. Based in Karachi, working with clients
+              everywhere.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Magnetic>
                 <a href={`mailto:${EMAIL}`} className="btn btn-primary">
-                  Say hello
+                  Start a project
                 </a>
               </Magnetic>
               <CopyEmail email={EMAIL} className="btn btn-ghost" />
@@ -220,7 +222,7 @@ export function Footer() {
             </span>
             Shameer Waqar
           </a>
-          <p className="mt-2 max-w-[36ch] leading-relaxed">Full stack and mobile developer.</p>
+          <p className="mt-2 max-w-[36ch] leading-relaxed">Full stack developer: websites, apps, AI and business software.</p>
           <p className="mt-1 max-w-[36ch] leading-relaxed">&copy; 2026 Shameer Waqar. Designed and built in Karachi.</p>
         </div>
         <nav aria-label="Case studies">

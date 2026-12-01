@@ -147,7 +147,30 @@ function Deck({ project }) {
   );
 }
 
+// Island: a desktop app, recorded at the top of a Windows screen. No browser
+// bar and no phone; just the screen it lives on.
+function Desktop({ project }) {
+  return (
+    <section aria-labelledby="media-title" className="py-16 sm:py-24">
+      <div className="wrap">
+        <Heading id="media-title">The app in use</Heading>
+        <figure className="mx-auto mt-8 max-w-[1100px]">
+          <TiltFrame tilt={false}>
+            <div className="overflow-hidden rounded-[16px] bg-[#22242a] ring-1 ring-ink/10">
+              <AutoVideo src={project.video} poster={project.poster} captions={project.captions} label={`${project.name} walkthrough`} />
+            </div>
+          </TiltFrame>
+          <figcaption className="mt-3 text-[14px] text-muted">
+            A screen recording of the app at the top of a Windows screen, without sound. One file name is blurred.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
 export default function CaseMedia({ project }) {
+  if (project.desktop) return <Desktop project={project} />;
   if (project.screens) return <Screens project={project} />;
   if (project.video) return <Site project={project} />;
   if (project.deck) return <Deck project={project} />;
