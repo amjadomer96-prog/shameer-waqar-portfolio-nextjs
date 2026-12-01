@@ -1,0 +1,66 @@
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { PROJECTS } from "@/lib/projects";
+import { hexToTriplet } from "@/lib/field";
+
+// What the corridor is made of, as plain markup: one screen per project, its
+// name at the vanishing point. The 3D canvas sits behind these sections and
+// follows them; without it (no JS, no WebGL, reduced motion) they read as a
+// complete page on their own.
+
+const ORIGIN = { client: "Client", studio: "Studio", concept: "Concept" };
+
+export function Intro() {
+  return (
+    <header id="top" className="relative flex min-h-[100svh] flex-col justify-end px-[clamp(16px,3vw,40px)] pb-[12vh] pt-28">
+      <p className="label rise">Full stack and mobile developer · Karachi</p>
+      <h1 className="rise mt-5 max-w-[14ch] font-display text-[clamp(2.6rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
+        Walk through the work
+      </h1>
+      <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted">
+        I&apos;m Shameer Waqar. I design and build websites, apps, stores and 3D experiences.
+        Fifteen of them line this corridor. Scroll to walk it, or open the index.
+      </p>
+    </header>
+  );
+}
+
+export function Segments() {
+  return PROJECTS.map((p, i) => (
+    <section
+      key={p.slug}
+      id={p.slug}
+      data-segment={i}
+      data-accent={p.accent}
+      aria-labelledby={`${p.slug}-name`}
+      style={{ "--accent": hexToTriplet(p.accent) }}
+      className="relative grid min-h-[100svh] place-items-center px-[clamp(16px,3vw,40px)] text-center"
+    >
+      <div className="max-w-[min(92vw,1100px)]">
+        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-accent">
+          <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+          <span className="text-ink/30"> / {PROJECTS.length}</span>
+          <span className="mx-3 text-ink/25" aria-hidden="true">
+            ·
+          </span>
+          {ORIGIN[p.origin] ?? ""} {p.year}
+        </p>
+        <h2
+          id={`${p.slug}-name`}
+          className="mt-4 font-display text-[clamp(2.4rem,9vw,9rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [text-shadow:0_2px_30px_rgb(10_11_13/0.65)]"
+        >
+          {p.name}
+        </h2>
+        <p className="mx-auto mt-5 max-w-[40ch] text-[16px] leading-snug text-ink/80 [text-shadow:0_1px_16px_rgb(10_11_13/0.8)] sm:text-[18px]">
+          {p.headline}
+        </p>
+        <a
+          href={`/work/${p.slug}`}
+          className="mt-8 inline-flex h-11 items-center gap-2 rounded-full border border-ink/20 bg-bg/60 px-5 text-[14px] backdrop-blur-md transition-colors duration-150 hover:border-accent hover:text-accent"
+        >
+          Open the case study
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  ));
+}

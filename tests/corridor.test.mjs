@@ -87,3 +87,13 @@ test("karachiTime shows Karachi's 24-hour time", () => {
   assert.equal(karachiTime(new Date("2026-12-01T16:40:00Z")), "21:40");
   assert.equal(karachiTime(new Date("2026-12-01T19:05:00Z")), "00:05");
 });
+
+test("every project says whether it is client, studio or concept work", () => {
+  const want = {
+    ifund: "client", krave: "client", "aa-communication": "client", "elysium-scent": "client",
+    "elysium-3d-store": "client", "w-authority-group": "client",
+    "lds-library": "studio", amariya: "studio", hrms: "studio", safalife: "studio", "flonk-office": "studio",
+    crumble: "concept", stonebridge: "concept", "boost-drink": "concept", revocalize: "concept",
+  };
+  for (const p of PROJECTS) assert.equal(p.origin, want[p.slug], `${p.slug} origin`);
+});

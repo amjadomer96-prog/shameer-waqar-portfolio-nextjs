@@ -1,19 +1,13 @@
 import { PROJECTS } from "@/lib/projects";
-import { FAQ } from "@/lib/profile";
 import { SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
-import Field from "@/components/field/Field";
-import Header from "@/components/site/Header";
-import Hero from "@/components/site/Hero";
+import Chrome from "@/components/site/Chrome";
 import ProjectRail from "@/components/site/ProjectRail";
 import CommandPalette from "@/components/site/CommandPalette";
-import { About, Contact, Faq, Footer, Path, WorkIntro } from "@/components/site/Sections";
-import Skills3D from "@/components/site/Skills3D";
-import PhoneScrub from "@/components/showcase/PhoneScrub";
-import BrowserFlatten from "@/components/showcase/BrowserFlatten";
-import IrisReveal from "@/components/showcase/IrisReveal";
-import HorizontalDeck from "@/components/showcase/HorizontalDeck";
+import WorkIndex from "@/components/site/WorkIndex";
+import { Contact, Footer } from "@/components/site/Sections";
+import { Intro, Segments } from "@/components/corridor/HomeSections";
 
 export const metadata = {
   // llms.txt is the same site as plain text, for AI assistants
@@ -21,32 +15,37 @@ export const metadata = {
   ...social({ title: HOME_TITLE, description: HOME_DESCRIPTION, url: SITE_URL }),
 };
 
-const project = (slug) => PROJECTS.find((p) => p.slug === slug);
-
+// The corridor. The markup is the whole page on its own; the 3D canvas, when it
+// runs, sits behind these sections and follows the scroll through them.
 export default function Home() {
   return (
     <>
-      <JsonLd data={homeJsonLd(FAQ)} />
-      {/* particle field: fixed behind everything, never over the work */}
-      <Field />
+      <JsonLd data={homeJsonLd()} />
       <div className="relative z-10">
-        <Header />
+        <Chrome />
         <ProjectRail />
-        <main id="main">
-          <Hero />
-          <WorkIntro />
-          {/* each project has its own way of being shown */}
-          <PhoneScrub project={project("ifund")} />
-          <BrowserFlatten project={project("lds-library")} />
-          <IrisReveal project={project("amariya")} />
-          <HorizontalDeck project={project("safalife")} />
-          <About />
-          <Skills3D />
-          <Path />
-          <Faq />
-          <Contact />
+        <main id="main" data-corridor="">
+          <Intro />
+          <Segments />
+          <section id="index" aria-labelledby="index-title" className="relative bg-bg pb-24 pt-28 sm:pt-36">
+            <div className="wrap">
+              <p className="label">Index</p>
+              <h2
+                id="index-title"
+                className="mt-4 font-display text-[clamp(2rem,5vw,4.2rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.01em]"
+              >
+                All {PROJECTS.length} projects
+              </h2>
+              <WorkIndex />
+            </div>
+          </section>
+          <div className="bg-bg">
+            <Contact />
+          </div>
         </main>
-        <Footer />
+        <div className="bg-bg">
+          <Footer />
+        </div>
       </div>
       <CommandPalette />
     </>

@@ -24,14 +24,14 @@ const OPEN_EVENT = "palette:open";
 export const openPalette = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
 const ITEMS = [
-  { group: "Go to", label: "Top", to: "top", icon: Hash },
-  { group: "Go to", label: "Selected work", to: "work", icon: Hash },
-  ...PROJECTS.map((p) => ({ group: "Projects", label: p.name, hint: p.kind, to: p.slug, icon: FolderSimple })),
-  { group: "Go to", label: "About", to: "about", icon: Hash },
-  { group: "Go to", label: "Skills", to: "skills", icon: Hash },
-  { group: "Go to", label: "Experience and education", to: "path", icon: Hash },
-  { group: "Go to", label: "Questions", to: "faq", icon: Hash },
-  { group: "Go to", label: "Contact", to: "contact", icon: Hash },
+  { group: "Go to", label: "Top", href: "/#top", icon: Hash },
+  { group: "Go to", label: "Index of all work", href: "/#index", icon: Hash },
+  ...PROJECTS.map((p) => ({ group: "Projects", label: p.name, hint: p.kind, href: `/#${p.slug}`, icon: FolderSimple })),
+  { group: "Go to", label: "About", href: "/about", icon: Hash },
+  { group: "Go to", label: "Skills", href: "/about#skills", icon: Hash },
+  { group: "Go to", label: "Experience and education", href: "/about#path", icon: Hash },
+  { group: "Go to", label: "Questions", href: "/about#faq", icon: Hash },
+  { group: "Go to", label: "Contact", href: "/#contact", icon: Hash },
   ...PROJECTS.map((p) => ({
     group: "Case studies",
     label: `${p.name} case study`,

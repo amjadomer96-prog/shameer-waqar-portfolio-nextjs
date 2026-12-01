@@ -12,6 +12,7 @@ const BASE = (process.env.SEO_BASE_URL || "http://localhost:3000").replace(/\/$/
 
 const PAGES = [
   { path: "/", url: SITE_URL },
+  { path: "/about", url: `${SITE_URL}/about` },
   ...PROJECTS.map((p) => ({ path: `/work/${p.slug}`, url: `${SITE_URL}/work/${p.slug}`, project: p })),
 ];
 
@@ -170,13 +171,33 @@ test("home page links to every case study", async () => {
   for (const p of PROJECTS) assert.match(doc, new RegExp(`href="/work/${p.slug}"`), `no link to /work/${p.slug}`);
 });
 
+test("home page lists every project as a section, in order", async () => {
+  const doc = await page("/");
+  let last = -1;
+  for (const p of PROJECTS) {
+    const at = doc.search(new RegExp(`<section[^>]*id="${p.slug}"`));
+    assert.ok(at > last, `${p.slug} section missing or out of order`);
+    last = at;
+  }
+  assert.match(doc, /id="index"/, "no index list");
+  assert.match(doc, /id="contact"/, "no contact room");
+});
+
+test("about page carries the FAQ and its structured data", async () => {
+  const doc = await page("/about");
+  const [faq] = ofType(jsonLd(doc), "FAQPage");
+  assert.ok(faq?.mainEntity?.length, "no FAQPage on /about");
+  for (const q of faq.mainEntity) assert.ok(decode(doc).includes(q.name), `FAQ question not visible: ${q.name}`);
+  assert.equal(ofType(jsonLd(await page("/")), "FAQPage").length, 0, "the FAQ structured data should leave the home page");
+});
+
 test("hero headline is visible before JavaScript runs", async () => {
   const [h1] = h1s(await page("/"));
   assert.doesNotMatch(h1, /opacity:\s*0/, "the h1 is rendered transparent");
 });
 
 test("walkthrough videos carry captions", async () => {
-  const doc = await page("/");
+  const doc = await page(`/work/${PROJECTS.find((p) => p.video).slug}`);
   const videos = doc.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
   assert.ok(videos.length > 0, "no videos found");
   for (const v of videos) assert.match(v, /<track\b[^>]*kind="captions"/, "a video has no captions track");
