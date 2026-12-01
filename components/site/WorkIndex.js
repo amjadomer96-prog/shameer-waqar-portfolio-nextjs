@@ -12,9 +12,10 @@ import { useReduced } from "@/components/motion/useReduced";
 // One picture per project for the hover preview, cropped to the card.
 const PREVIEW = {
   ifund: { src: PROJECTS.find((p) => p.slug === "ifund").screens[3].src, shape: "aspect-[4/5]", pos: "object-top" },
-  "lds-library": { src: "/work/lds-library/poster.jpg", shape: "aspect-[16/10]", pos: "object-left-top" },
-  amariya: { src: "/work/amariya/poster.jpg", shape: "aspect-[16/10]", pos: "object-center" },
-  "boost-drink": { src: "/work/boost-drink/poster.jpg", shape: "aspect-[16/10]", pos: "object-center" },
+  "lds-library": { src: "/work/lds-library/poster.webp", shape: "aspect-[16/10]", pos: "object-left-top" },
+  amariya: { src: "/work/amariya/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
+  "boost-drink": { src: "/work/boost-drink/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
+  revocalize: { src: "/work/revocalize/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
   safalife: { src: "/images/shot-salah.jpg", shape: "aspect-[4/5]", pos: "object-top" },
 };
 
@@ -29,6 +30,12 @@ export default function WorkIndex() {
   const box = useRef(null);
   const reduce = useReduced();
   const [active, setActive] = useState(null);
+  // previews load the first time their row is hovered, not all at once
+  const [seen, setSeen] = useState(() => new Set());
+  const show = (i) => {
+    setActive(i);
+    setSeen((s) => (s.has(i) ? s : new Set(s).add(i)));
+  };
   const x = useSpring(0, FOLLOW);
   const y = useSpring(0, FOLLOW);
   const rotate = useTransform(useVelocity(x), [-1800, 1800], [-9, 9], { clamp: true });
@@ -64,13 +71,13 @@ export default function WorkIndex() {
         >
           <div className="relative w-[300px] overflow-hidden rounded-[14px] bg-surface shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] ring-1 ring-ink/10">
             {PROJECTS.map((p, i) => {
-              const v = PREVIEW[p.slug];
+              const v = PREVIEW[p.slug] ?? { src: p.poster, shape: "aspect-[16/10]", pos: "object-top" };
               return (
                 <div
                   key={p.slug}
                   className={`${v.shape} ${i === active ? "relative opacity-100" : "absolute inset-0 opacity-0"} transition-opacity duration-200`}
                 >
-                  <Image src={v.src} alt="" fill sizes="300px" quality={90} className={`object-cover ${v.pos}`} />
+                  {seen.has(i) && <Image src={v.src} alt="" fill sizes="300px" quality={90} className={`object-cover ${v.pos}`} />}
                 </div>
               );
             })}
@@ -94,7 +101,7 @@ export default function WorkIndex() {
           <Reveal as="li" key={p.slug} delay={0.06 * i} className="border-b border-ink/10">
             <a
               href={`/work/${p.slug}`}
-              onPointerEnter={() => setActive(i)}
+              onPointerEnter={() => show(i)}
               onFocus={() => setActive(null)}
               style={{ "--accent": hexToTriplet(p.accent) }}
               className="group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 transition-opacity duration-300 group-hover/list:opacity-45 hover:!opacity-100 focus-visible:!opacity-100 sm:py-7 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,13rem)_auto] md:gap-x-8"

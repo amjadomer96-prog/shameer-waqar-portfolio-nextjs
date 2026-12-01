@@ -59,6 +59,8 @@ export default function AutoVideo({ src, poster, captions, label, className, con
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       >
+        {/* AV1 is about half the size; browsers without it fall through to the H.264 file */}
+        <source src={src.replace(/\.mp4$/, ".webm")} type='video/webm; codecs="av01.0.05M.08"' />
         <source src={src} type="video/mp4" />
         {captions && <track kind="captions" src={captions} srcLang="en" label="English" />}
       </video>

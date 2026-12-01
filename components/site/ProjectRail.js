@@ -8,9 +8,12 @@ import { scrollToId } from "@/components/motion/SmoothScroll";
 // you jump between them. Wide screens only; the palette covers the rest.
 export default function ProjectRail() {
   const [active, setActive] = useState(null);
+  // only projects with a section on this page; the rest live in the work index
+  const [shown, setShown] = useState([]);
 
   useEffect(() => {
     const els = PROJECTS.map((p) => document.getElementById(p.slug)).filter(Boolean);
+    setShown(PROJECTS.filter((p) => els.some((el) => el.id === p.slug)));
     const inView = new Set();
     const io = new IntersectionObserver(
       (entries) => {
@@ -33,7 +36,7 @@ export default function ProjectRail() {
       }`}
     >
       <ul className="space-y-3.5">
-        {PROJECTS.map((p) => {
+        {shown.map((p) => {
           const on = p.slug === active;
           return (
             <li key={p.slug}>

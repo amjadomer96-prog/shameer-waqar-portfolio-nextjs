@@ -11,7 +11,7 @@ import { Contact, Footer } from "@/components/site/Sections";
 import { ProjectDetails } from "@/components/showcase/ProjectParts";
 import CaseMedia from "@/components/work/CaseMedia";
 
-// One page per project. Only the four projects exist; anything else is a 404.
+// One page per project. Only listed projects exist; anything else is a 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {

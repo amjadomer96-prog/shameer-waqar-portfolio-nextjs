@@ -249,6 +249,249 @@ function can(n, r) {
   return rotate(out, 0.18, -0.25);
 }
 
+// Revocalize AI: the site's voice ribbon, a bundle of fibres that swells in the
+// middle, twists along its length and tapers to a point at both ends.
+function ribbon(n, r) {
+  const out = new Float32Array(n * 3);
+  const fibres = 28;
+  for (let i = 0; i < n; i++) {
+    const f = (i % fibres) / (fibres - 1) - 0.5;
+    const t = r() * 2 - 1;
+    const env = Math.pow(Math.sin(((t + 1) / 2) * Math.PI), 0.7);
+    const twist = t * 2.6 + 0.5;
+    const width = 0.34 * env;
+    const o = f * width + (r() - 0.5) * 0.015;
+    const x = t * 1.35;
+    const y = Math.sin(t * 3.4 + 0.6) * 0.42 * env + Math.cos(twist) * o;
+    const z = Math.sin(twist) * o;
+    out.set([x, y, z], i * 3);
+  }
+  return rotate(out, 0.12, -0.18);
+}
+
+// A thick cookie at (cx, cy, cz): a domed disc with a lumpy rim and chunks
+// sitting proud of the top.
+function cookieAt(out, from, to, r, [cx, cy, cz], R) {
+  for (let i = from; i < to; i++) {
+    const a = r() * Math.PI * 2;
+    const lump = 1 + Math.sin(a * 7) * 0.035 + Math.sin(a * 13 + 1) * 0.02;
+    let x;
+    let y;
+    let z;
+    const pick = r();
+    if (pick < 0.35) {
+      // rim
+      x = Math.cos(a) * R * lump;
+      z = Math.sin(a) * R * lump;
+      y = (r() - 0.5) * R * 0.32;
+    } else if (pick < 0.85) {
+      // domed top and flat bottom
+      const d = Math.sqrt(r()) * R * lump;
+      x = Math.cos(a) * d;
+      z = Math.sin(a) * d;
+      y = r() < 0.65 ? R * 0.16 + (1 - (d / R) ** 2) * R * 0.1 : -R * 0.16;
+    } else {
+      // a chunk: a small blob on the top
+      const k = Math.floor(r() * 9);
+      const ka = k * 2.4;
+      const kd = ((k * 37) % 10) / 10 * R * 0.7;
+      x = Math.cos(ka) * kd + (r() - 0.5) * R * 0.16;
+      z = Math.sin(ka) * kd + (r() - 0.5) * R * 0.16;
+      y = R * 0.26 + r() * R * 0.08;
+    }
+    out.set([cx + x, cy + y, cz + z], i * 3);
+  }
+}
+
+// KRAVE: one big cookie, tipped towards the viewer.
+function cookie(n, r) {
+  const out = new Float32Array(n * 3);
+  cookieAt(out, 0, n, r, [0, 0, 0], 1.05);
+  return rotate(out, 0.85, -0.3);
+}
+
+// Crumble: a stack of three cookies, each turned a little.
+function cookies(n, r) {
+  const out = new Float32Array(n * 3);
+  const per = Math.floor(n / 3);
+  [-0.42, 0, 0.42].forEach((y, k) => {
+    cookieAt(out, k * per, k === 2 ? n : (k + 1) * per, r, [(k - 1) * 0.08, y, 0], 0.8);
+  });
+  return rotate(out, 0.45, -0.35);
+}
+
+// Stonebridge: an arch of stones over a span, the site's crest.
+function arch(n, r) {
+  const out = new Float32Array(n * 3);
+  const stones = 13;
+  const R1 = 1.25;
+  const R0 = 0.82;
+  for (let i = 0; i < n; i++) {
+    let x;
+    let y;
+    const z = (r() - 0.5) * 0.4;
+    if (r() < 0.78) {
+      // voussoirs, with a gap between stones
+      const s = Math.floor(r() * stones);
+      const a = Math.PI * ((s + 0.08 + r() * 0.84) / stones);
+      const rad = R0 + r() * (R1 - R0);
+      x = Math.cos(a) * rad;
+      y = Math.sin(a) * rad - 0.45;
+    } else {
+      // the deck across the base
+      x = (r() - 0.5) * 2.7;
+      y = -0.5 + (r() - 0.5) * 0.12;
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return rotate(out, 0.15, -0.4);
+}
+
+// A&A Communication: a phone, outlined edge plus screen and camera island.
+function phone(n, r) {
+  const out = new Float32Array(n * 3);
+  const W = 1.05;
+  const H = 2.15;
+  const rad = 0.22;
+  const T = 0.1;
+  for (let i = 0; i < n; i++) {
+    let x;
+    let y;
+    let z = (r() < 0.5 ? -1 : 1) * T * 0.5;
+    const pick = r();
+    if (pick < 0.5) {
+      // rounded outline
+      do {
+        x = (r() - 0.5) * W;
+        y = (r() - 0.5) * H;
+      } while (Math.abs(x) > W / 2 - rad && Math.abs(y) > H / 2 - rad && Math.hypot(Math.abs(x) - (W / 2 - rad), Math.abs(y) - (H / 2 - rad)) > rad);
+      const edge = r() < 0.5;
+      if (edge) {
+        const a = Math.atan2(y, x);
+        const sx = Math.sign(Math.cos(a)) * W / 2;
+        const sy = Math.sign(Math.sin(a)) * H / 2;
+        if (Math.abs(Math.cos(a)) * H > Math.abs(Math.sin(a)) * W) x = sx;
+        else y = sy;
+        z = (r() - 0.5) * T;
+      }
+    } else if (pick < 0.9) {
+      // the screen, a little inset
+      x = (r() - 0.5) * (W - 0.12);
+      y = (r() - 0.5) * (H - 0.12);
+      z = T * 0.5;
+    } else {
+      // camera island on the back
+      x = -W / 2 + 0.36 + (r() - 0.5) * 0.4;
+      y = H / 2 - 0.36 + (r() - 0.5) * 0.4;
+      z = -T * 0.5 - 0.05;
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return rotate(out, 0.12, 0.55);
+}
+
+// Elysium Scent: a perfume bottle, a faceted body, neck and cap.
+function bottle(n, r) {
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const pick = r();
+    let x;
+    let y;
+    let z;
+    if (pick < 0.72) {
+      // body: a square-ish column, surface only
+      const w = 1.2;
+      const d = 0.62;
+      y = -1.05 + r() * 1.35;
+      const side = r() * 2 * (w + d);
+      if (side < w) [x, z] = [side - w / 2, -d / 2];
+      else if (side < w + d) [x, z] = [w / 2, side - w - d / 2];
+      else if (side < 2 * w + d) [x, z] = [side - w - d - w / 2, d / 2];
+      else [x, z] = [-w / 2, side - 2 * w - d - d / 2];
+      if (r() < 0.15) [x, y, z] = [(r() - 0.5) * w, r() < 0.5 ? -1.05 : 0.3, (r() - 0.5) * d];
+    } else if (pick < 0.8) {
+      // neck
+      const a = r() * Math.PI * 2;
+      x = Math.cos(a) * 0.14;
+      z = Math.sin(a) * 0.14;
+      y = 0.3 + r() * 0.2;
+    } else {
+      // cap: a short wide cylinder
+      const a = r() * Math.PI * 2;
+      const rr = r() < 0.7 ? 0.32 : Math.sqrt(r()) * 0.32;
+      x = Math.cos(a) * rr;
+      z = Math.sin(a) * rr;
+      y = 0.5 + r() * 0.5;
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return rotate(out, 0.25, -0.6);
+}
+
+// Flonkertons: a room seen from the corner, floor and two walls with a desk.
+function room(n, r) {
+  const out = new Float32Array(n * 3);
+  const S = 2;
+  for (let i = 0; i < n; i++) {
+    const pick = r();
+    let x;
+    let y;
+    let z;
+    if (pick < 0.34) [x, y, z] = [(r() - 0.5) * S, -S / 2, (r() - 0.5) * S];
+    else if (pick < 0.6) [x, y, z] = [-S / 2, (r() - 0.5) * S, (r() - 0.5) * S];
+    else if (pick < 0.86) [x, y, z] = [(r() - 0.5) * S, (r() - 0.5) * S, -S / 2];
+    else {
+      // desk: top and two legs
+      const t = r();
+      if (t < 0.7) [x, y, z] = [0.1 + (r() - 0.5) * 0.9, -0.45, 0.1 + (r() - 0.5) * 0.5];
+      else [x, y, z] = [r() < 0.5 ? -0.32 : 0.52, -0.45 - r() * 0.55, 0.1 + (r() - 0.5) * 0.5];
+    }
+    if (pick < 0.86 && r() < 0.35) {
+      // keep the edges and a grid crisp
+      const g = 0.25;
+      if (pick < 0.34) x = Math.round(x / g) * g;
+      else if (pick < 0.6) y = Math.round(y / g) * g;
+      else x = Math.round(x / g) * g;
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return rotate(out, 0.55, 0.78);
+}
+
+// Island: the notch as a floating pill, expanded with a row of controls.
+function pill(n, r) {
+  const out = new Float32Array(n * 3);
+  const W = 2.4;
+  const H = 0.78;
+  const rad = H / 2;
+  for (let i = 0; i < n; i++) {
+    let x;
+    let y;
+    if (r() < 0.55) {
+      // outline of the capsule
+      const straight = 2 * (W - 2 * rad);
+      const curve = 2 * Math.PI * rad;
+      const s = r() * (straight + curve);
+      if (s < straight / 2) [x, y] = [-W / 2 + rad + s, rad];
+      else if (s < straight) [x, y] = [-W / 2 + rad + (s - straight / 2), -rad];
+      else {
+        const a = ((s - straight) / curve) * Math.PI * 2;
+        const cx = Math.cos(a) > 0 ? W / 2 - rad : -W / 2 + rad;
+        [x, y] = [cx + Math.cos(a) * rad, Math.sin(a) * rad];
+      }
+    } else if (r() < 0.6) {
+      // album art square on the left, bars on the right
+      [x, y] = [-W / 2 + 0.28 + r() * 0.36, (r() - 0.5) * 0.36];
+    } else {
+      const b = Math.floor(r() * 5);
+      const h = [0.12, 0.3, 0.2, 0.36, 0.16][b];
+      [x, y] = [0.45 + b * 0.13 + (r() - 0.5) * 0.04, (r() - 0.5) * h];
+    }
+    out.set([x, y, (r() - 0.5) * 0.06], i * 3);
+  }
+  return rotate(out, 0.35, -0.3);
+}
+
 // Contact: the SW monogram, sampled from text drawn on a 2D canvas.
 function monogram(n, r) {
   const out = new Float32Array(n * 3);
@@ -286,18 +529,38 @@ function monogram(n, r) {
   return out;
 }
 
+const GENERATORS = {
+  stack: [stack, 11],
+  bars: [bars, 23],
+  shelf: [shelf, 37],
+  orb: [orb, 41],
+  crescent: [crescent, 53],
+  globe: [globe, 59],
+  wave: [wave, 67],
+  monogram: [monogram, 79],
+  can: [can, 83],
+  ribbon: [ribbon, 89],
+  cookie: [cookie, 101],
+  cookies: [cookies, 103],
+  arch: [arch, 107],
+  phone: [phone, 109],
+  bottle: [bottle, 113],
+  room: [room, 127],
+  pill: [pill, 131],
+};
+
+// Each shape is built the first time a section asks for it, then kept, so the
+// first frame only pays for the shapes on screen. Unknown names read as undefined.
 export function buildShapes(n) {
-  return {
-    stack: stack(n, rng(11)),
-    bars: bars(n, rng(23)),
-    shelf: shelf(n, rng(37)),
-    orb: orb(n, rng(41)),
-    crescent: crescent(n, rng(53)),
-    globe: globe(n, rng(59)),
-    wave: wave(n, rng(67)),
-    monogram: monogram(n, rng(79)),
-    can: can(n, rng(83)),
-  };
+  const cache = {};
+  const shapes = {};
+  for (const [name, [make, seed]] of Object.entries(GENERATORS)) {
+    Object.defineProperty(shapes, name, {
+      enumerable: true,
+      get: () => (cache[name] ??= make(n, rng(seed))),
+    });
+  }
+  return shapes;
 }
 
 // Per-particle randoms: x = morph delay, y = phase, z = size.

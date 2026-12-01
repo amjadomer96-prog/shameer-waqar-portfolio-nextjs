@@ -1,4 +1,4 @@
-import { PROJECTS } from "@/lib/projects";
+import { ALSO_SHIPPED, PROJECTS } from "@/lib/projects";
 import { ABOUT, EDUCATION, FAQ, ROLES, SKILL_GROUPS } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, caseStudyUrl } from "@/lib/seo";
@@ -19,15 +19,10 @@ export function GET() {
     "",
     ...PROJECTS.map((p) => `- [${p.name}](${caseStudyUrl(p.slug)}): ${p.headline}. ${p.summary}`),
     "",
-    "## More work, live",
+    "## Also shipped",
     "",
-    "- [TrueKicks](https://truekicks-seven.vercel.app): a 3D sneaker shop with its own admin for products, stock, discounts, payments and orders (Next.js, Payload CMS, PostgreSQL, Three.js)",
-    "- [A&A Communication](https://aa-communication.vercel.app): an online store for a phone and repair shop in Hackney, London (Next.js, Payload CMS)",
-    "- [Elysium Scent](https://www.elysiumscent.com): a perfume shop that takes orders on WhatsApp, and a [walk-in 3D store](https://elysium-scent-store.vercel.app) (Next.js, React Three Fiber)",
-    "- [Wiki Authority Group](https://wiki-authority-group.vercel.app): a company site with a Three.js globe and scroll-driven sections",
+    ...ALSO_SHIPPED.map((p) => `- [${p.name}](${p.href}): ${p.line}`),
     "- [Legit Design Studio](https://legitdesign.studio): the studio's website, rebuilt in Next.js",
-    "- [HRMS](https://lds-hrms.vercel.app): an HR management system on React and Supabase",
-    "- [Revocalize concept](https://revocalize-concept.vercel.app) and [Stonebridge concept](https://stonebridge-redesign.vercel.app): design concepts built with Ubaid Qureshi",
     "",
     "## Studio",
     "",
