@@ -8,6 +8,7 @@ import CommandPalette from "@/components/site/CommandPalette";
 import WorkIndex from "@/components/site/WorkIndex";
 import { Contact, Footer } from "@/components/site/Sections";
 import { Intro, Segments } from "@/components/corridor/HomeSections";
+import Corridor from "@/components/corridor/Corridor";
 
 export const metadata = {
   // llms.txt is the same site as plain text, for AI assistants
@@ -21,6 +22,7 @@ export default function Home() {
   return (
     <>
       <JsonLd data={homeJsonLd()} />
+      <Corridor />
       <div className="relative z-10">
         <Chrome />
         <ProjectRail />

@@ -27,36 +27,45 @@ test("every tile UV rect is inside 0..1 and its atlas exists", () => {
 });
 
 // ---- layouts, scroll segments, view choice ----
-import { tunnelLayout, sphereLayout, spiralLayout, tunnelLength } from "../lib/corridor/layout.js";
+import { buildInstances, tunnelLength } from "../lib/corridor/layout.js";
 import { segmentAt } from "../lib/corridor/scroll.js";
 import { chooseView } from "../lib/corridor/view.js";
 
 const tiles = () => manifest().tiles;
 const finite = (arr) => Array.from(arr).every(Number.isFinite);
+const HALF = 1.6;
+const DEPTH = 9;
 
-test("tunnel tiles sit on a wall and inside their project's segment", () => {
+test("the corridor's walls are tiled solid: every instance sits on a wall, inside its project's stretch", () => {
   const t = tiles();
-  const half = 1.6;
-  const depth = 9;
-  const { pos, seg } = tunnelLayout(t, { half, depthPerProject: depth });
-  for (let i = 0; i < t.length; i++) {
+  const inst = buildInstances(t, { half: HALF, depthPerProject: DEPTH });
+  const { pos } = inst.tunnel;
+  assert.ok(inst.count >= t.length * 4, `only ${inst.count} instances`);
+  for (let i = 0; i < inst.count; i++) {
     const [x, y, z] = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
-    assert.ok(Math.abs(Math.abs(x) - half) < 1e-6 || Math.abs(Math.abs(y) - half) < 1e-6, `tile ${i} is off the walls`);
-    assert.ok(-z >= seg[i] * depth - 1e-6 && -z <= (seg[i] + 1) * depth + 1e-6, `tile ${i} is outside segment ${seg[i]}`);
+    assert.ok(Math.abs(Math.abs(x) - HALF) < 1e-6 || Math.abs(Math.abs(y) - HALF) < 1e-6, `instance ${i} is off the walls`);
+    const s = inst.seg[i];
+    assert.ok(-z >= s * DEPTH - 1e-6 && -z <= (s + 1) * DEPTH + 1e-6, `instance ${i} is outside segment ${s}`);
+    assert.equal(t[inst.tile[i]].slug, [...new Set(t.map((x) => x.slug))][s], `instance ${i} shows another project's frame`);
   }
-  // segments follow the project order
-  const order = [...new Set(t.map((x) => x.slug))];
-  t.forEach((x, i) => assert.equal(seg[i], order.indexOf(x.slug)));
-  assert.equal(tunnelLength(order.length, depth), order.length * depth);
+  assert.equal(tunnelLength(15, DEPTH), 15 * DEPTH);
 });
 
-test("layouts return finite numbers for every tile", () => {
+test("every frame of every project appears in the corridor", () => {
   const t = tiles();
-  for (const f of [tunnelLayout, sphereLayout, spiralLayout]) {
-    const { pos, rot } = f(t, {});
-    assert.equal(pos.length, t.length * 3);
-    assert.equal(rot.length, t.length * 3);
-    assert.ok(finite(pos) && finite(rot), `${f.name} has a non-finite value`);
+  const inst = buildInstances(t, { half: HALF, depthPerProject: DEPTH });
+  const shown = new Set(inst.tile);
+  t.forEach((_, i) => assert.ok(shown.has(i), `tile ${i} (${t[i].slug}) never shown`));
+});
+
+test("all three layouts give finite poses for every instance", () => {
+  const inst = buildInstances(tiles(), { half: HALF, depthPerProject: DEPTH });
+  for (const view of ["tunnel", "sphere", "spiral"]) {
+    const { pos, rot, scale } = inst[view];
+    assert.equal(pos.length, inst.count * 3);
+    assert.equal(rot.length, inst.count * 3);
+    assert.equal(scale.length, inst.count);
+    assert.ok(finite(pos) && finite(rot) && finite(scale), `${view} has a non-finite value`);
   }
 });
 

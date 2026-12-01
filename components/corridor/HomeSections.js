@@ -11,7 +11,7 @@ const ORIGIN = { client: "Client", studio: "Studio", concept: "Concept" };
 
 export function Intro() {
   return (
-    <header id="top" className="relative flex min-h-[100svh] flex-col justify-end px-[clamp(16px,3vw,40px)] pb-[12vh] pt-28">
+    <header id="top" className="pointer-events-none relative flex min-h-[100svh] flex-col justify-end px-[clamp(16px,3vw,40px)] pb-[12vh] pt-28">
       <p className="label rise">Full stack and mobile developer · Karachi</p>
       <h1 className="rise mt-5 max-w-[14ch] font-display text-[clamp(2.6rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
         Walk through the work
@@ -33,9 +33,9 @@ export function Segments() {
       data-accent={p.accent}
       aria-labelledby={`${p.slug}-name`}
       style={{ "--accent": hexToTriplet(p.accent) }}
-      className="relative grid min-h-[100svh] place-items-center px-[clamp(16px,3vw,40px)] text-center"
+      className="pointer-events-none relative grid min-h-[100svh] place-items-center px-[clamp(16px,3vw,40px)] text-center"
     >
-      <div className="max-w-[min(92vw,1100px)]">
+      <div className="max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
         <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-accent">
           <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
           <span className="text-ink/30"> / {PROJECTS.length}</span>
