@@ -12,7 +12,7 @@ const ShowcaseCanvas = dynamic(() => import("./ShowcaseCanvas"), { ssr: false })
 // A project's frames in motion, over its poster. The poster is the whole
 // picture for reduced motion, no WebGL or a lost context, and until the 3D is
 // ready; the canvas only loads once the page is idle.
-export default function Showcase({ project, preset, priority = false, className = "" }) {
+export default function Showcase({ project, preset, priority = false, lift, dist, className = "" }) {
   const [on, setOn] = useState(false);
   const box = useRef(null);
   // only build the 3D once it is near the screen (the next-project tunnel sits far down)
@@ -44,7 +44,7 @@ export default function Showcase({ project, preset, priority = false, className 
           className="object-cover opacity-60"
         />
       )}
-      {on && <ShowcaseCanvas slug={project.slug} preset={name} accent={project.accent} onLost={() => setOn(false)} />}
+      {on && <ShowcaseCanvas slug={project.slug} preset={name} accent={project.accent} lift={lift} dist={dist} onLost={() => setOn(false)} />}
     </div>
   );
 }

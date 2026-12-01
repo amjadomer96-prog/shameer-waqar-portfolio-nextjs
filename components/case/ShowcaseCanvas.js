@@ -9,8 +9,40 @@ import { tileFragment, tileVertex } from "@/components/corridor/tileShader";
 
 const CANVAS = new THREE.Color("#0a0b0d");
 
+// Atlases are shared by every showcase on the site, so switching project or
+// preset (the lab) reuses what is already loaded instead of fetching again.
+const cache = new Map();
+function atlas(src, done) {
+  let entry = cache.get(src);
+  if (!entry) {
+    entry = { ready: false, waiting: new Set() };
+    entry.texture = new THREE.TextureLoader().load(
+      src,
+      () => {
+        entry.ready = true;
+        entry.waiting.forEach((f) => f());
+        entry.waiting.clear();
+      },
+      undefined,
+      () => {
+        // a failed atlas still lets the rest show, and is tried again next time
+        entry.waiting.forEach((f) => f());
+        entry.waiting.clear();
+        cache.delete(src);
+      }
+    );
+    entry.texture.colorSpace = THREE.SRGBColorSpace;
+    entry.texture.flipY = false;
+    entry.texture.anisotropy = 4;
+    cache.set(src, entry);
+  }
+  if (entry.ready) queueMicrotask(done);
+  else entry.waiting.add(done);
+  return entry.texture;
+}
+
 // One project's frames, arranged and moving by a preset.
-function Tiles({ slug, preset, accent, textures, pointer }) {
+function Tiles({ slug, preset, accent, textures, pointer, lift, dist }) {
   const frames = useMemo(() => manifest.tiles.filter((t) => t.slug === slug), [slug]);
   // phone-screen projects show each screen once; sites repeat their frames
   const count = frames.length >= 9 || preset === "fanDeck" ? frames.length : 28;
@@ -36,11 +68,14 @@ function Tiles({ slug, preset, accent, textures, pointer }) {
   const meshes = useRef([]);
   const { camera, size } = useThree();
   // lift the scene into the space above the title: shift the view down so the
-  // subject sits in the upper part of the frame
+  // subject sits in the upper part of the frame (none in the lab's box)
   useEffect(() => {
-    camera.setViewOffset(size.width, size.height, 0, size.height * 0.14, size.width, size.height);
+    // phones stack the text below the showcase, so the subject needs little lift
+    const by = size.width < 1024 ? Math.min(lift, 0.08) : lift;
+    if (!by) return;
+    camera.setViewOffset(size.width, size.height, 0, size.height * by, size.width, size.height);
     return () => camera.clearViewOffset();
-  }, [camera, size]);
+  }, [camera, size, lift]);
   const m = useMemo(() => new THREE.Matrix4(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
@@ -62,9 +97,12 @@ function Tiles({ slug, preset, accent, textures, pointer }) {
       });
       mesh.instanceMatrix.needsUpdate = true;
     });
+    // dist > 1 steps the camera back along its line of sight (the lab's box is
+    // smaller than a case study's opener)
+    const [lx, ly, lz] = pose.camera.look;
     const [cx, cy, cz] = pose.camera.pos;
-    camera.position.set(cx + pointer.current.x * 0.35, cy - pointer.current.y * 0.25, cz);
-    camera.lookAt(look.set(...pose.camera.look));
+    camera.position.set(lx + (cx - lx) * dist + pointer.current.x * 0.35, ly + (cy - ly) * dist - pointer.current.y * 0.25, lz + (cz - lz) * dist);
+    camera.lookAt(look.set(lx, ly, lz));
   });
 
   return groups.map(([atlas, ids], g) => (
@@ -101,24 +139,23 @@ function Group({ atlas, ids, items, textures, uniforms, refs, g }) {
 
 // The case study's opening showcase. Renders only while on screen; a lost
 // WebGL context hands back to the poster underneath.
-export default function ShowcaseCanvas({ slug, preset, accent, onLost }) {
+export default function ShowcaseCanvas({ slug, preset, accent, onLost, lift = 0.14, dist = 1 }) {
   const box = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
   const [visible, setVisible] = useState(true);
-  // only the atlases this project's frames live in
+  const [ready, setReady] = useState(false);
+  // only the atlases this project's frames live in; the canvas fades in once
+  // they have all arrived, so tiles never show blank
   const textures = useMemo(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    const loader = new THREE.TextureLoader();
     const used = new Set(manifest.tiles.filter((t) => t.slug === slug).map((t) => t.atlas));
-    return manifest.atlases.map((a, i) => {
-      if (!used.has(i)) return null;
-      const t = loader.load(coarse ? a.srcMobile : a.src);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.flipY = false;
-      t.anisotropy = 4;
-      return t;
-    });
+    let left = used.size;
+    const one = () => --left <= 0 && setReady(true);
+    if (!left) queueMicrotask(() => setReady(true));
+    return manifest.atlases.map((a, i) => (used.has(i) ? atlas(coarse ? a.srcMobile : a.src, one) : null));
   }, [slug]);
+  // free this renderer's copy on the GPU (and its hold on the texture); the
+  // image stays cached, and the next showcase uploads it again
   useEffect(() => () => textures.forEach((t) => t?.dispose()), [textures]);
 
   useEffect(() => {
@@ -133,7 +170,7 @@ export default function ShowcaseCanvas({ slug, preset, accent, onLost }) {
   }, []);
 
   return (
-    <div ref={box} aria-hidden="true" className="absolute inset-0">
+    <div ref={box} aria-hidden="true" className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
       <Canvas
         frameloop={visible ? "always" : "never"}
         dpr={[1, 1.5]}
@@ -149,7 +186,7 @@ export default function ShowcaseCanvas({ slug, preset, accent, onLost }) {
       >
         {/* a project without tiles keeps its poster */}
         {manifest.tiles.some((t) => t.slug === slug) && (
-          <Tiles slug={slug} preset={preset} accent={accent} textures={textures} pointer={pointer} />
+          <Tiles slug={slug} preset={preset} accent={accent} textures={textures} pointer={pointer} lift={lift} dist={dist} />
         )}
       </Canvas>
     </div>

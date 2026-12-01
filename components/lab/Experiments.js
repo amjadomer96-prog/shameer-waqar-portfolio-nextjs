@@ -49,8 +49,8 @@ export function PresetPlayground() {
           ))}
         </select>
       </div>
-      <div className="relative mt-6 h-[min(70svh,640px)] overflow-hidden rounded-[14px] ring-1 ring-ink/10">
-        <Showcase key={`${slug}-${preset}`} project={project} preset={preset} />
+      <div className="relative mt-6 h-[min(70svh,640px)] overflow-hidden rounded-[14px] bg-bg ring-1 ring-ink/10">
+        <Showcase key={`${slug}-${preset}`} project={project} preset={preset} lift={0} dist={1.3} />
       </div>
     </div>
   );
@@ -80,7 +80,32 @@ export function ImageTrail() {
     }, 1100);
     timers.current.add(id);
   };
+  // until someone moves over it, the trail draws itself along a slow loop, so
+  // the box is never an empty rectangle
+  const idleUntil = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer;
+    let t = 0;
+    const tick = () => {
+      const el = box.current;
+      if (el && performance.now() > idleUntil.current) {
+        t += 0.35;
+        const { width: w, height: h } = el.getBoundingClientRect();
+        drop(w / 2 + Math.sin(t) * w * 0.34, h / 2 + Math.sin(t * 1.7) * h * 0.28);
+      }
+    };
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = setInterval(tick, 260);
+    });
+    io.observe(box.current);
+    return () => (io.disconnect(), clearInterval(timer));
+    // drop only touches refs and state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const move = (e) => {
+    idleUntil.current = performance.now() + 2500;
     if (reduce.current || e.pointerType !== "mouse") return;
     const r = box.current.getBoundingClientRect();
     const x = e.clientX - r.left;
@@ -91,6 +116,7 @@ export function ImageTrail() {
     drop(x, y);
   };
   const tap = (e) => {
+    idleUntil.current = performance.now() + 2500;
     if (reduce.current) return;
     const r = box.current.getBoundingClientRect();
     for (let k = 0; k < 5; k++) drop(e.clientX - r.left + (Math.random() - 0.5) * 160, e.clientY - r.top + (Math.random() - 0.5) * 120);
@@ -106,8 +132,9 @@ export function ImageTrail() {
         // reduced motion: a still of what the trail leaves behind
         <img src={posterOf(PROJECTS[0])} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
       ) : (
-        <p className="pointer-events-none absolute inset-0 grid place-items-center font-display text-[clamp(1.4rem,3vw,2.4rem)] font-extrabold uppercase text-ink/15">
-          Move the pointer here
+        <p className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center font-display text-[clamp(1.4rem,3vw,2.4rem)] font-extrabold uppercase text-ink/15">
+          <span className="[@media(pointer:coarse)]:hidden">Move the pointer here</span>
+          <span className="hidden [@media(pointer:coarse)]:inline">Tap here</span>
         </p>
       )}
       {items.map((i) => (

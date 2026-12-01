@@ -275,3 +275,18 @@ main[data-view="index"] [data-segment] {
   .mosaic-cell { transition: none; }
   .trail-item { animation: none; opacity: 0; }
 }
+
+/* About: columns of the work drifting past each other (half the list is a
+   copy, so -50% loops seamlessly). Still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .wall-col { animation: wall-down 60s linear infinite; }
+  .wall-col-up { animation-name: wall-up; animation-duration: 75s; }
+}
+@keyframes wall-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+@keyframes wall-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}

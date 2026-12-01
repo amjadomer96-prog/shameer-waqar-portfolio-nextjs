@@ -1,86 +1,16 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { fieldProps } from "@/lib/field";
 import { ALSO_SHIPPED, PROJECTS } from "@/lib/projects";
-import { ABOUT, CAPABILITIES, EDUCATION, FAQ, ROLES } from "@/lib/profile";
+import { EDUCATION, FAQ, ROLES } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, PHONE_HREF, SOURCE_URL } from "@/lib/site";
 import Reveal from "@/components/motion/Reveal";
 import CopyEmail from "@/components/contact/CopyEmail";
 import Magnetic from "@/components/motion/Magnetic";
-import WorkIndex from "@/components/site/WorkIndex";
+import { TimelineLine } from "@/components/about/AboutParts";
 import Wordmark from "@/components/site/Wordmark";
 
-const H2 = "text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1] tracking-[-0.045em]";
-
-export function WorkIntro() {
-  return (
-    // a faint backdrop here, so the cloud never sits bright behind the index
-    <div id="work" className="wrap pb-20 pt-28 sm:pb-28 sm:pt-36" {...fieldProps({ shape: "wave", anchor: "back", alpha: 0.1 })}>
-      <Reveal>
-        <p className="label">Selected work</p>
-        <h2 className={`mt-4 max-w-[18ch] ${H2}`}>Four products, shown the way they&apos;re used.</h2>
-        <p className="mt-5 max-w-[50ch] text-[17px] leading-relaxed text-muted">
-          Every screen and recording is the real app or site. Scroll through
-          each one here, or open its case study for the brief, the build and
-          the stack.
-        </p>
-      </Reveal>
-      <WorkIndex />
-    </div>
-  );
-}
-
-export function About() {
-  return (
-    <section
-      id="about"
-      aria-labelledby="about-title"
-      className="relative border-t border-ink/10 py-28 sm:py-36"
-      {...fieldProps({ shape: "wave", anchor: "back", alpha: 0.13 })}
-    >
-      <div className="wrap">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-20">
-          <Reveal>
-            <p className="label">About</p>
-            <h2 id="about-title" className={`mt-4 max-w-[17ch] ${H2}`}>
-              {ABOUT.heading}
-            </h2>
-            <div className="mt-7 max-w-[60ch] space-y-4 text-[17px] leading-relaxed text-ink/80">
-              {ABOUT.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </Reveal>
-
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-10 self-end">
-            {ABOUT.facts.map((fact, i) => (
-              <Reveal key={fact.label} delay={0.06 * i} className="flex flex-col border-t border-ink/10 pt-4">
-                <dt className="order-2 mt-2 text-[14px] leading-snug text-muted">{fact.label}</dt>
-                <dd className="font-mono text-[clamp(2rem,3.6vw,3rem)] font-medium leading-none tracking-[-0.04em] tabular-nums">
-                  {fact.value}
-                </dd>
-              </Reveal>
-            ))}
-          </dl>
-        </div>
-
-        <h3 className="label mt-20">What I do</h3>
-        <ul className="mt-5 border-t border-ink/10">
-          {CAPABILITIES.map((c, i) => (
-            <Reveal
-              as="li"
-              key={c.title}
-              delay={0.05 * i}
-              className="grid gap-x-10 gap-y-2 border-b border-ink/10 py-7 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)]"
-            >
-              <p className="text-[1.3rem] font-semibold tracking-[-0.03em]">{c.title}</p>
-              <p className="max-w-[62ch] text-[16px] leading-relaxed text-ink/80">{c.line}</p>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+// the display face, like every other page heading on the site
+const H2 = "font-display text-[clamp(1.8rem,3.8vw,3.4rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.01em]";
 
 export function Path() {
   return (
@@ -102,22 +32,25 @@ export function Path() {
           <div>
             <h3 className="label">Experience</h3>
             <p className="sr-only">Most recent first.</p>
-            <ol className="mt-5">
-              {ROLES.map((r, i) => (
-                <Reveal as="li" key={r.title} delay={0.06 * i} className="border-t border-ink/10 py-6">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <p className="text-[1.3rem] font-semibold tracking-[-0.03em]">{r.title}</p>
-                    <p className="font-mono text-[13px] text-muted">{r.period}</p>
-                  </div>
-                  <p className="mt-1 text-[15px] text-accent">{r.org}</p>
-                  <ul className="plus-list mt-4 space-y-2.5 text-[15px] leading-relaxed text-ink/80">
-                    {r.lines.map((l) => (
-                      <li key={l}>{l}</li>
-                    ))}
-                  </ul>
-                </Reveal>
-              ))}
-            </ol>
+            <div className="relative mt-5 pl-6">
+              <TimelineLine />
+              <ol>
+                {ROLES.map((r, i) => (
+                  <Reveal as="li" key={r.title} delay={0.06 * i} className="border-t border-ink/10 py-6">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                      <p className="text-[1.3rem] font-semibold tracking-[-0.03em]">{r.title}</p>
+                      <p className="font-mono text-[13px] text-muted">{r.period}</p>
+                    </div>
+                    <p className="mt-1 text-[15px] text-accent">{r.org}</p>
+                    <ul className="plus-list mt-4 space-y-2.5 text-[15px] leading-relaxed text-ink/80">
+                      {r.lines.map((l) => (
+                        <li key={l}>{l}</li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                ))}
+              </ol>
+            </div>
           </div>
 
           <div>

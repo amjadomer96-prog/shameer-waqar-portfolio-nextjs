@@ -11,10 +11,12 @@ export const tileVertex = /* glsl */ `
   uniform float uLift;
   varying vec2 vUv;
   varying vec2 vLocal;
+  varying vec4 vRect;
   varying float vSeg;
   varying float vDepth;
   void main() {
     vLocal = uv;
+    vRect = aRect;
     // atlas rows run top-down and the texture is not flipped
     vUv = vec2(aRect.x + uv.x * aRect.z, aRect.y + (1.0 - uv.y) * aRect.w);
     vSeg = aSeg;
@@ -40,10 +42,16 @@ export const tileFragment = /* glsl */ `
   uniform float uFocus;
   varying vec2 vUv;
   varying vec2 vLocal;
+  varying vec4 vRect;
   varying float vSeg;
   varying float vDepth;
   void main() {
-    vec3 col = texture2D(uMap, vUv).rgb;
+    // seen from behind, a tile shows its image the right way round (never
+    // mirrored text) and a little darker, so the far side of a ring recedes
+    vec2 uv = vUv;
+    float back = gl_FrontFacing ? 0.0 : 1.0;
+    if (back > 0.5) uv.x = vRect.x + (1.0 - vLocal.x) * vRect.z;
+    vec3 col = texture2D(uMap, uv).rgb * mix(1.0, 0.55, back);
     // the current project at full strength, the others held back a little
     float on = 1.0 - smoothstep(0.0, 0.6, abs(vSeg - uActive));
     col *= mix(1.0, mix(0.5, 1.0, on), uFocus);

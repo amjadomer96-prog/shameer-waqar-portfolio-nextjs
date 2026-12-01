@@ -73,9 +73,9 @@ export default async function CaseStudy({ params }) {
           {/* the opener: the project's own frames in motion, the name over them */}
           <section id="top" aria-labelledby="case-title" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
             {/* phones: the showcase takes the top half and the text sits below it */}
-            <Showcase project={project} priority className="max-lg:bottom-auto max-lg:h-[50svh]" />
+            <Showcase project={project} priority lift={0.32} className="max-lg:bottom-auto max-lg:h-[50svh]" />
             {/* shade only under the text, so the work above stays at full strength */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-bg via-bg/80 to-transparent max-lg:h-[60%] max-lg:via-bg" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[74%] bg-[linear-gradient(to_top,rgb(var(--bg))_0%,rgb(var(--bg)/0.94)_50%,rgb(var(--bg)/0.6)_78%,transparent)] max-lg:h-[60%]" />
             <div className="relative z-10 mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-14 pt-32 max-lg:pt-[46svh]">
               <nav aria-label="Breadcrumb">
                 <ol className="label flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -101,7 +101,7 @@ export default async function CaseStudy({ params }) {
                 </ol>
               </nav>
               <h1 id="case-title" className="mt-5">
-                <span className="block font-display font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [overflow-wrap:anywhere]" style={{ fontSize: nameSize(project.name) }}>
+                <span className="block font-display font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgb(10_11_13/0.85)]" style={{ fontSize: nameSize(project.name) }}>
                   {project.name}
                 </span>{" "}
                 <span className="rise mt-5 block max-w-[30ch] text-[clamp(1.25rem,2.4vw,2rem)] font-medium leading-[1.15] tracking-[-0.03em] text-ink/85">

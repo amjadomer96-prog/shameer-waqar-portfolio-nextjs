@@ -191,3 +191,14 @@ test("pre-paint script applies the remembered view before the page shows", async
   assert.equal(await runEarly({ stored: "bogus" }), "tunnel");
   assert.equal(await runEarly({ blocked: true }), "tunnel");
 });
+
+test("every process step has a motion graphic made from media that exists", async () => {
+  const { STEPS, GRAPHICS } = await import("../lib/process.js");
+  assert.equal(STEPS.length, 6);
+  for (const s of STEPS) {
+    assert.ok(GRAPHICS.includes(s.graphic), `${s.title}: unknown graphic ${s.graphic}`);
+    assert.ok(s.media.length > 0, `${s.title}: no media`);
+    for (const m of s.media) assert.ok(fs.existsSync(new URL(`../public${m}`, import.meta.url)), `${s.title}: ${m} missing`);
+    for (const [, slug] of s.examples) if (slug) assert.ok(PROJECTS.some((p) => p.slug === slug), `${s.title}: ${slug}`);
+  }
+});

@@ -4,7 +4,9 @@ import JsonLd from "@/components/seo/JsonLd";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/PaletteLoader";
 import Skills3D from "@/components/site/Skills3D";
-import { About, Contact, Faq, Footer, Path } from "@/components/site/Sections";
+import { Contact, Faq, Footer, Path } from "@/components/site/Sections";
+import { AboutCapabilities, AboutHero, AboutStory } from "@/components/about/AboutParts";
+import Field from "@/components/field/Field";
 
 export const metadata = {
   title: ABOUT_TITLE,
@@ -18,11 +20,14 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd data={aboutJsonLd(FAQ)} />
+      {/* the particle field draws the skills globe and the faint waves behind sections */}
+      <Field />
       <div className="relative z-10">
         <Chrome />
-        <main id="main" className="pt-16">
-          <h1 className="sr-only">About Shameer Waqar</h1>
-          <About />
+        <main id="main">
+          <AboutHero />
+          <AboutStory />
+          <AboutCapabilities />
           <Skills3D />
           <Path />
           <Faq />
