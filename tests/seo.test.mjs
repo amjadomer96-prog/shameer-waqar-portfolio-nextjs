@@ -223,6 +223,9 @@ for (const p of PROJECTS) {
   test(`/work/${p.slug}: links home and to the next project`, async () => {
     const doc = await page(`/work/${p.slug}`);
     assert.match(doc, /href="\/"/, "no link back home");
+    assert.match(doc, /href="\/#index"/, "no link to the index of work");
+    const next = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length];
+    assert.ok(decode(doc).includes(`aria-label="Next case study: ${next.name}"`), "no next-project tunnel link");
     const others = PROJECTS.filter((o) => o.slug !== p.slug);
     assert.ok(others.some((o) => doc.includes(`href="/work/${o.slug}"`)), "no link to another case study");
   });

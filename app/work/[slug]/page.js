@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { PROJECTS } from "@/lib/projects";
-import { fieldProps, hexToTriplet } from "@/lib/field";
+import { hexToTriplet } from "@/lib/field";
 import { NAME, caseStudyJsonLd, caseStudyUrl, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
-import Field from "@/components/field/Field";
+import Showcase from "@/components/case/Showcase";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/CommandPalette";
 import { Contact, Footer } from "@/components/site/Sections";
@@ -39,6 +39,12 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Panchang is wide: size a name by its longest word so it never runs off screen
+const nameSize = (name) => {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  return `clamp(1.25rem, ${Math.min(10, 66 / longest).toFixed(2)}vw, 10rem)`;
+};
+
 const H2 = "text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1] tracking-[-0.045em]";
 
 export default async function CaseStudy({ params }) {
@@ -49,102 +55,86 @@ export default async function CaseStudy({ params }) {
   const index = PROJECTS.indexOf(project);
   const next = PROJECTS[(index + 1) % PROJECTS.length];
 
+  const ORIGIN = { client: "Client work", studio: "Legit Design Studio", concept: "Concept" };
   const facts = [
     ["Role", project.role],
+    ["For", ORIGIN[project.origin]],
     ["Year", <time dateTime={project.year}>{project.year}</time>],
-    ["Platform", project.platform],
   ];
 
   return (
     <>
       <JsonLd data={caseStudyJsonLd(project)} />
-      <Field />
       <div className="relative z-10" style={{ "--accent": hexToTriplet(project.accent) }}>
         <Chrome />
         <main id="main">
-          <section
-            id="top"
-            aria-labelledby="case-title"
-            className="relative pb-6 pt-28 sm:pt-36 lg:pt-40"
-            {...fieldProps({ shape: project.shape, accent: project.accent, anchor: "right", alpha: 0.6 })}
-          >
-            <div className="wrap">
-              <div className="max-w-[44rem]" data-field-clear="">
-                <nav aria-label="Breadcrumb">
-                  <ol className="label flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <li>
-                      <a href="/" className="inline-flex min-h-11 items-center hover:text-ink md:min-h-0">
-                        {NAME}
-                      </a>
-                    </li>
-                    <li aria-hidden="true" className="text-ink/25">
-                      /
-                    </li>
-                    <li>
-                      <a href="/#work" className="inline-flex min-h-11 items-center hover:text-ink md:min-h-0">
-                        Work
-                      </a>
-                    </li>
-                    <li aria-hidden="true" className="text-ink/25">
-                      /
-                    </li>
-                    <li aria-current="page" className="text-accent">
-                      {project.name}
-                    </li>
-                  </ol>
-                </nav>
-
-                <h1 id="case-title" className="mt-6 md:mt-8">
-                  <span className="rise block text-[clamp(3rem,8.4vw,6.6rem)] font-semibold leading-[0.92] tracking-[-0.055em]">
+          {/* the opener: the project's own frames in motion, the name over them */}
+          <section id="top" aria-labelledby="case-title" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
+            <Showcase project={project} priority />
+            {/* shade only under the text, so the work above stays at full strength */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-bg via-bg/80 to-transparent" />
+            <div className="relative z-10 mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-14 pt-32">
+              <nav aria-label="Breadcrumb">
+                <ol className="label flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <li>
+                    <a href="/" className="inline-flex min-h-11 items-center hover:text-ink md:min-h-0">
+                      {NAME}
+                    </a>
+                  </li>
+                  <li aria-hidden="true" className="text-ink/25">
+                    /
+                  </li>
+                  <li>
+                    <a href="/#index" className="inline-flex min-h-11 items-center hover:text-ink md:min-h-0">
+                      Work
+                    </a>
+                  </li>
+                  <li aria-hidden="true" className="text-ink/25">
+                    /
+                  </li>
+                  <li aria-current="page" className="text-accent">
                     {project.name}
-                  </span>{" "}
-                  <span
-                    className="rise mt-4 block max-w-[24ch] text-[clamp(1.4rem,2.8vw,2.2rem)] font-medium leading-[1.12] tracking-[-0.035em] text-muted"
-                    style={{ "--d": "0.12s" }}
-                  >
-                    {project.headline}
-                  </span>
-                </h1>
-                <p
-                  className="rise mt-8 max-w-[60ch] text-[17px] leading-relaxed text-ink/80 sm:text-lg"
-                  style={{ "--d": "0.24s" }}
-                >
-                  {project.intro}
-                </p>
-
-                <dl className="rise mt-12 grid border-t border-ink/10 sm:grid-cols-2" style={{ "--d": "0.36s" }}>
-                  {facts.map(([k, v]) => (
-                    <div key={k} className="border-b border-ink/10 py-4 sm:pr-8">
-                      <dt className="label">{k}</dt>
-                      <dd className="mt-2 text-[15px] leading-snug text-ink/85">{v}</dd>
-                    </div>
-                  ))}
-                  <div className="border-b border-ink/10 py-4">
-                    <dt className="label">Live</dt>
-                    <dd className="mt-2 text-[15px] leading-snug">
-                      {project.live ? (
-                        <a
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-accent hover:underline"
-                        >
-                          {project.domain}
-                          <ArrowUpRight size={14} aria-hidden="true" />
-                          <span className="sr-only">(opens in a new tab)</span>
-                        </a>
-                      ) : (
-                        <span className="text-muted">No public link</span>
-                      )}
-                    </dd>
+                  </li>
+                </ol>
+              </nav>
+              <h1 id="case-title" className="mt-5">
+                <span className="block font-display font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [overflow-wrap:anywhere]" style={{ fontSize: nameSize(project.name) }}>
+                  {project.name}
+                </span>{" "}
+                <span className="rise mt-5 block max-w-[30ch] text-[clamp(1.25rem,2.4vw,2rem)] font-medium leading-[1.15] tracking-[-0.03em] text-ink/85">
+                  {project.headline}
+                </span>
+              </h1>
+              <dl className="rise mt-10 grid gap-x-8 border-t border-ink/15 sm:grid-cols-2 lg:grid-cols-4" style={{ "--d": "0.15s" }}>
+                {facts.map(([k, v]) => (
+                  <div key={k} className="border-b border-ink/10 py-4 lg:border-b-0">
+                    <dt className="label">{k}</dt>
+                    <dd className="mt-2 text-[15px] leading-snug text-ink/85">{v}</dd>
                   </div>
-                </dl>
-              </div>
+                ))}
+                <div className="py-4">
+                  <dt className="label">Live</dt>
+                  <dd className="mt-2 text-[15px] leading-snug">
+                    {project.live ? (
+                      <a href={project.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-accent hover:underline">
+                        {project.domain}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      <span className="text-muted">{project.domain ?? "No public link"}</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
             </div>
           </section>
 
-          {/* the cloud settles into a faint backdrop behind the work and the text */}
-          <div {...fieldProps({ shape: "wave", accent: project.accent, anchor: "back", alpha: 0.1 })}>
+          <section aria-label="Introduction" className="border-t border-ink/10 py-16 sm:py-24">
+            <p className="wrap max-w-[62ch] text-[clamp(1.15rem,1.9vw,1.45rem)] leading-relaxed text-ink/85">{project.intro}</p>
+          </section>
+
+          <div>
             <CaseMedia project={project} />
 
             <section aria-label="Brief and result" className="border-t border-ink/10 py-20 sm:py-28">
@@ -175,21 +165,29 @@ export default async function CaseStudy({ params }) {
             </section>
 
             <section aria-labelledby="next-title" className="border-t border-ink/10" style={{ "--accent": hexToTriplet(next.accent) }}>
-              <a href={`/work/${next.slug}`} className="group wrap flex items-end justify-between gap-8 py-20 sm:py-28">
-                <span>
-                  <span id="next-title" className="label block">
-                    Next case study
+              <a
+                href={`/work/${next.slug}`}
+                aria-label={`Next case study: ${next.name}`}
+                className="group relative flex min-h-[78svh] flex-col justify-end overflow-hidden"
+              >
+                <Showcase project={next} preset="cardTunnel" />
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-bg/30" />
+                <span className="relative z-10 mx-auto flex w-full max-w-[1480px] items-end justify-between gap-8 px-[clamp(16px,3vw,40px)] pb-14">
+                  <span>
+                    <span id="next-title" className="label block">
+                      Next case study
+                    </span>
+                    <span className="mt-4 block font-display font-extrabold uppercase leading-[0.9] tracking-[-0.02em] transition-colors duration-200 group-hover:text-accent [overflow-wrap:anywhere]" style={{ fontSize: nameSize(next.name) }}>
+                      {next.name}
+                    </span>
+                    <span className="mt-3 block max-w-[48ch] text-[17px] text-ink/80">{next.headline}</span>
                   </span>
-                  <span className="mt-4 block text-[clamp(2.6rem,7vw,5.6rem)] font-semibold leading-[0.95] tracking-[-0.05em] transition-colors duration-200 group-hover:text-accent">
-                    {next.name}
-                  </span>
-                  <span className="mt-3 block text-[17px] text-muted">{next.headline}</span>
+                  <ArrowRight
+                    size={44}
+                    aria-hidden="true"
+                    className="mb-2 shrink-0 text-ink/70 transition-transform duration-200 ease-snap group-hover:translate-x-1.5 group-hover:text-accent"
+                  />
                 </span>
-                <ArrowRight
-                  size={44}
-                  aria-hidden="true"
-                  className="mb-2 shrink-0 text-muted transition-transform duration-200 ease-snap group-hover:translate-x-1.5 group-hover:text-accent"
-                />
               </a>
             </section>
           </div>

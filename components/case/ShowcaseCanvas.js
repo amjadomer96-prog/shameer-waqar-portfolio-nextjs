@@ -1,0 +1,150 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import manifest from "@/lib/corridor/manifest.json";
+import { presetPose } from "@/lib/corridor/presets";
+import { tileFragment, tileVertex } from "@/components/corridor/tileShader";
+
+const CANVAS = new THREE.Color("#0a0b0d");
+
+// One project's frames, arranged and moving by a preset.
+function Tiles({ slug, preset, accent, textures, pointer }) {
+  const frames = useMemo(() => manifest.tiles.filter((t) => t.slug === slug), [slug]);
+  // phone-screen projects show each screen once; sites repeat their frames
+  const count = frames.length >= 9 || preset === "fanDeck" ? frames.length : 28;
+  const items = useMemo(() => Array.from({ length: count }, (_, i) => frames[(i * 3) % frames.length]), [frames, count]);
+  const groups = useMemo(() => {
+    const by = new Map();
+    items.forEach((t, i) => by.set(t.atlas, [...(by.get(t.atlas) ?? []), i]));
+    return [...by.entries()];
+  }, [items]);
+  const uniforms = useMemo(
+    () => ({
+      uActive: { value: 0 },
+      uAccent: { value: new THREE.Color(accent) },
+      uFog: { value: CANVAS.clone() },
+      uFogNear: { value: 7 },
+      uFogFar: { value: 34 },
+      uFocus: { value: 1 },
+      uHover: { value: -1 },
+      uLift: { value: 0 },
+    }),
+    [accent]
+  );
+  const meshes = useRef([]);
+  const { camera, size } = useThree();
+  // lift the scene into the space above the title: shift the view down so the
+  // subject sits in the upper part of the frame
+  useEffect(() => {
+    camera.setViewOffset(size.width, size.height, 0, size.height * 0.14, size.width, size.height);
+    return () => camera.clearViewOffset();
+  }, [camera, size]);
+  const m = useMemo(() => new THREE.Matrix4(), []);
+  const v = useMemo(() => new THREE.Vector3(), []);
+  const q = useMemo(() => new THREE.Quaternion(), []);
+  const s = useMemo(() => new THREE.Vector3(), []);
+  const e = useMemo(() => new THREE.Euler(0, 0, 0, "YXZ"), []);
+  const look = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(({ clock }) => {
+    const pose = presetPose(preset, count, clock.elapsedTime);
+    groups.forEach(([, ids], g) => {
+      const mesh = meshes.current[g];
+      if (!mesh) return;
+      ids.forEach((i, j) => {
+        v.set(pose.pos[i * 3], pose.pos[i * 3 + 1], pose.pos[i * 3 + 2]);
+        q.setFromEuler(e.set(pose.rot[i * 3], pose.rot[i * 3 + 1], pose.rot[i * 3 + 2], "YXZ"));
+        s.setScalar(pose.scale[i]);
+        mesh.setMatrixAt(j, m.compose(v, q, s));
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+    const [cx, cy, cz] = pose.camera.pos;
+    camera.position.set(cx + pointer.current.x * 0.35, cy - pointer.current.y * 0.25, cz);
+    camera.lookAt(look.set(...pose.camera.look));
+  });
+
+  return groups.map(([atlas, ids], g) => (
+    <Group key={atlas} atlas={atlas} ids={ids} items={items} textures={textures} uniforms={uniforms} refs={meshes} g={g} />
+  ));
+}
+
+function Group({ atlas, ids, items, textures, uniforms, refs, g }) {
+  const geo = useMemo(() => {
+    const geom = new THREE.PlaneGeometry(1.6, 1);
+    const rect = new Float32Array(ids.length * 4);
+    ids.forEach((i, k) => {
+      const t = items[i];
+      rect.set([t.u, t.v, t.uw, t.vh], k * 4);
+    });
+    geom.setAttribute("aRect", new THREE.InstancedBufferAttribute(rect, 4));
+    geom.setAttribute("aSeg", new THREE.InstancedBufferAttribute(new Float32Array(ids.length), 1));
+    geom.setAttribute("aIdx", new THREE.InstancedBufferAttribute(new Float32Array(ids.length).fill(-10), 1));
+    return geom;
+  }, [ids, items]);
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: tileVertex,
+        fragmentShader: tileFragment,
+        side: THREE.DoubleSide,
+        uniforms: { ...uniforms, uMap: { value: textures[atlas] } },
+      }),
+    [uniforms, textures, atlas]
+  );
+  useEffect(() => () => (geo.dispose(), mat.dispose()), [geo, mat]);
+  return <instancedMesh ref={(r) => (refs.current[g] = r)} args={[geo, mat, ids.length]} frustumCulled={false} />;
+}
+
+// The case study's opening showcase. Renders only while on screen; a lost
+// WebGL context hands back to the poster underneath.
+export default function ShowcaseCanvas({ slug, preset, accent, onLost }) {
+  const box = useRef(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  const [visible, setVisible] = useState(true);
+  const textures = useMemo(() => {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const loader = new THREE.TextureLoader();
+    return manifest.atlases.map((a) => {
+      const t = loader.load(coarse ? a.srcMobile : a.src);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.flipY = false;
+      t.anisotropy = 4;
+      return t;
+    });
+  }, []);
+  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(box.current);
+    const move = (e) => {
+      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => (io.disconnect(), window.removeEventListener("pointermove", move));
+  }, []);
+
+  return (
+    <div ref={box} aria-hidden="true" className="absolute inset-0">
+      <Canvas
+        frameloop={visible ? "always" : "never"}
+        dpr={[1, 1.5]}
+        camera={{ fov: 45, near: 0.1, far: 80, position: [0, 0, 10] }}
+        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(CANVAS);
+          gl.domElement.addEventListener("webglcontextlost", (e) => {
+            e.preventDefault();
+            onLost?.();
+          });
+        }}
+      >
+        <Tiles slug={slug} preset={preset} accent={accent} textures={textures} pointer={pointer} />
+      </Canvas>
+    </div>
+  );
+}
