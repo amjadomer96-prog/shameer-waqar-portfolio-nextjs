@@ -106,3 +106,23 @@ test("every project says whether it is client, studio or concept work", () => {
   };
   for (const p of PROJECTS) assert.equal(p.origin, want[p.slug], `${p.slug} origin`);
 });
+
+// ---- case study showcases ----
+import { PRESETS, PRESET_FOR, presetPose } from "../lib/corridor/presets.js";
+
+test("every project has a showcase preset", () => {
+  for (const p of PROJECTS) assert.ok(PRESETS.includes(PRESET_FOR[p.slug]), `${p.slug} has no preset`);
+});
+
+test("every preset gives finite poses and a camera, at any time", () => {
+  for (const name of PRESETS) {
+    for (const t of [0, 1.7, 20]) {
+      const { pos, rot, scale, camera } = presetPose(name, 28, t);
+      assert.equal(pos.length, 28 * 3, `${name} pos`);
+      assert.equal(rot.length, 28 * 3, `${name} rot`);
+      assert.equal(scale.length, 28, `${name} scale`);
+      assert.ok(finite(pos) && finite(rot) && finite(scale), `${name} at ${t} is not finite`);
+      assert.ok([...camera.pos, ...camera.look].every(Number.isFinite), `${name} camera`);
+    }
+  }
+});
