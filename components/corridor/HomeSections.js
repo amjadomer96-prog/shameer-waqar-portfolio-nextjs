@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
-import { PROJECTS } from "@/lib/projects";
+import { VISIBLE_PROJECTS } from "@/lib/projects";
 import { hexToTriplet } from "@/lib/field";
 
 // What the corridor is made of, as plain markup: one screen per project, its
@@ -30,7 +30,7 @@ export function Intro() {
       </h1>
       <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">
         I&apos;m Shameer Waqar. I design and build websites, mobile apps, online stores, AI tools
-        and business software. {PROJECTS.length} projects line this corridor: scroll to walk through them,
+        and business software. {VISIBLE_PROJECTS.length} projects line this corridor: scroll to walk through them,
         or open the index.
       </p>
     </header>
@@ -38,7 +38,7 @@ export function Intro() {
 }
 
 export function Segments() {
-  return PROJECTS.map((p, i) => (
+  return VISIBLE_PROJECTS.map((p, i) => (
     <section
       key={p.slug}
       id={p.slug}
@@ -51,7 +51,7 @@ export function Segments() {
       <div className="max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
         <p className="inline-block rounded-full bg-bg/75 px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.18em] text-accent backdrop-blur-md">
           <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-          <span className="text-muted"> / {PROJECTS.length}</span>
+          <span className="text-muted"> / {VISIBLE_PROJECTS.length}</span>
           <span className="mx-3 text-ink/25" aria-hidden="true">
             ·
           </span>

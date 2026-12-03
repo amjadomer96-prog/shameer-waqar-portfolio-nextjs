@@ -16,7 +16,7 @@ import {
   Phone,
   X,
 } from "@phosphor-icons/react";
-import { PROJECTS } from "@/lib/projects";
+import { VISIBLE_PROJECTS } from "@/lib/projects";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE_HREF } from "@/lib/site";
 import { scrollToId } from "@/components/motion/SmoothScroll";
 
@@ -26,7 +26,7 @@ export { openPalette };
 const ITEMS = [
   { group: "Go to", label: "Top", href: "/#top", icon: Hash },
   { group: "Go to", label: "Index of all work", href: "/#index", icon: Hash },
-  ...PROJECTS.map((p) => ({ group: "Projects", label: p.name, hint: p.kind, href: `/#${p.slug}`, icon: FolderSimple })),
+  ...VISIBLE_PROJECTS.map((p) => ({ group: "Projects", label: p.name, hint: p.kind, href: `/#${p.slug}`, icon: FolderSimple })),
   { group: "Go to", label: "All work", href: "/work", icon: Hash },
   { group: "Go to", label: "Services", href: "/services", icon: Hash },
   { group: "Go to", label: "Lab", href: "/lab", icon: Hash },
@@ -37,7 +37,7 @@ const ITEMS = [
   { group: "Go to", label: "Experience and education", href: "/about#path", icon: Hash },
   { group: "Go to", label: "Questions", href: "/about#faq", icon: Hash },
   { group: "Go to", label: "Contact", href: "/contact", icon: Hash },
-  ...PROJECTS.map((p) => ({
+  ...VISIBLE_PROJECTS.map((p) => ({
     group: "Case studies",
     label: `${p.name} case study`,
     hint: p.headline,
@@ -49,7 +49,7 @@ const ITEMS = [
   { group: "Actions", label: "Call", href: PHONE_HREF, icon: Phone },
   { group: "Links", label: "GitHub", href: GITHUB_URL, external: true, icon: GithubLogo },
   { group: "Links", label: "LinkedIn", href: LINKEDIN_URL, external: true, icon: LinkedinLogo },
-  ...PROJECTS.filter((p) => p.live).map((p) => ({
+  ...VISIBLE_PROJECTS.filter((p) => p.live).map((p) => ({
     group: "Links",
     label: `${p.name} live site`,
     hint: p.domain,

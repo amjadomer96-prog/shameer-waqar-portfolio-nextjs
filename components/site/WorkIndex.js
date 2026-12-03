@@ -11,7 +11,6 @@ import { useReduced } from "@/components/motion/useReduced";
 
 // One picture per project for the hover preview, cropped to the card.
 const PREVIEW = {
-  ifund: { src: PROJECTS.find((p) => p.slug === "ifund").screens[3].src, shape: "aspect-[4/5]", pos: "object-top" },
   "lds-library": { src: "/work/lds-library/poster.webp", shape: "aspect-[16/10]", pos: "object-left-top" },
   amariya: { src: "/work/amariya/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
   "boost-drink": { src: "/work/boost-drink/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
