@@ -1,4 +1,4 @@
-import { ALSO_SHIPPED, PROJECTS } from "@/lib/projects";
+import { ALSO_SHIPPED, VISIBLE_PROJECTS } from "@/lib/projects";
 import { ABOUT, EDUCATION, FAQ, ROLES, SKILL_GROUPS } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, caseStudyUrl } from "@/lib/seo";
@@ -18,7 +18,7 @@ export function GET() {
     "",
     "## Case studies",
     "",
-    ...PROJECTS.map((p) => `- [${p.name}](${caseStudyUrl(p.slug)}): ${p.headline}. ${p.summary}`),
+    ...VISIBLE_PROJECTS.map((p) => `- [${p.name}](${caseStudyUrl(p.slug)}): ${p.headline}. ${p.summary}`),
     "",
     "## Pages",
     "",

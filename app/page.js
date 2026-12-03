@@ -1,4 +1,4 @@
-import { PROJECTS } from "@/lib/projects";
+import { VISIBLE_PROJECTS } from "@/lib/projects";
 import { SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
@@ -39,7 +39,7 @@ export default function Home() {
                 id="index-title"
                 className="mt-4 font-display text-[clamp(2rem,5vw,4.2rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.01em]"
               >
-                All {PROJECTS.length} projects
+                All {VISIBLE_PROJECTS.length} projects
               </h2>
               <WorkIndex />
             </div>

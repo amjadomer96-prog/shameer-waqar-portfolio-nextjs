@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PROJECTS } from "@/lib/projects";
+import { VISIBLE_PROJECTS } from "@/lib/projects";
 import { scrollToId } from "@/components/motion/SmoothScroll";
 
 // Side index for the work section: shows which project you're in and lets
@@ -12,13 +12,13 @@ export default function ProjectRail() {
   const [shown, setShown] = useState([]);
 
   useEffect(() => {
-    const els = PROJECTS.map((p) => document.getElementById(p.slug)).filter(Boolean);
-    setShown(PROJECTS.filter((p) => els.some((el) => el.id === p.slug)));
+    const els = VISIBLE_PROJECTS.map((p) => document.getElementById(p.slug)).filter(Boolean);
+    setShown(VISIBLE_PROJECTS.filter((p) => els.some((el) => el.id === p.slug)));
     const inView = new Set();
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => (e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id)));
-        const first = PROJECTS.find((p) => inView.has(p.slug));
+        const first = VISIBLE_PROJECTS.find((p) => inView.has(p.slug));
         setActive(first ? first.slug : null);
       },
       // a section is "current" while it crosses the middle of the screen
