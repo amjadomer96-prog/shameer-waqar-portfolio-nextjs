@@ -1,49 +1,28 @@
-import { PROJECTS } from "@/lib/projects";
-
-// Who I am, as the file a developer would write. k keyword, f name, s string.
+// Who I am, as a developer would write it: a small card that overlaps the
+// photo. k keyword, f name, s string.
 const LINES = [
-  [["k", "export const "], ["t", "shameer = {"]],
+  [["k", "const "], ["t", "shameer = {"]],
   [["t", "  role: "], ["s", '"Full Stack Developer"'], ["t", ","]],
-  [["t", "  base: "], ["s", '"Karachi, UTC+5"'], ["t", ","]],
-  [["t", "  builds: ["]],
-  [["s", '    "websites"'], ["t", ", "], ["s", '"mobile apps"'], ["t", ","]],
-  [["s", '    "stores"'], ["t", ", "], ["s", '"AI agents"'], ["t", ","]],
-  [["s", '    "business software"'], ["t", ","]],
-  [["t", "  ],"]],
-  [["t", "  projects: "], ["n", String(PROJECTS.length)], ["t", ","]],
   [["t", "  available: "], ["k", "true"], ["t", ","]],
   [["t", "};"]],
-  [],
   [["k", "await "], ["f", "shameer"], ["t", "."], ["f", "build"], ["t", "(yourIdea);"]],
 ];
-const INK = { k: "text-accent", f: "text-code", s: "text-[#f3c98b]", n: "text-code", t: "text-ink/85" };
+const INK = { k: "text-accent", f: "text-code", s: "text-[#f3c98b]", t: "text-ink/85" };
 
-export default function CodeCard() {
+export default function CodeCard({ className = "" }) {
   return (
-    <figure aria-label="A short summary of Shameer Waqar written as code" className="browser">
-      <div className="browser-bar font-mono text-[12px] text-muted">
-        <span className="rounded-t-[6px] text-ink">shameer.ts</span>
-        <span className="ml-auto inline-flex items-center gap-2">
-          <i className="h-2 w-2 rounded-full bg-code" aria-hidden="true" />
-          no errors
-        </span>
-      </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[clamp(12px,1.05vw,15px)] leading-[1.85] sm:p-7">
-        <code>
-          {LINES.map((line, i) => (
-            <span key={i} className="code-line block" style={{ "--i": i }}>
-              <span aria-hidden="true" className="mr-5 inline-block w-5 select-none text-right text-muted">
-                {i + 1}
+    <pre aria-label="Shameer Waqar, full stack developer, is available for new projects" role="img" className={`browser overflow-hidden p-4 font-mono text-[12px] leading-[1.75] sm:p-5 sm:text-[13px] ${className}`}>
+      <code>
+        {LINES.map((line, i) => (
+          <span key={i} className="code-line block" style={{ "--i": i + 5 }}>
+            {line.map(([kind, text], n) => (
+              <span key={n} className={INK[kind]}>
+                {text}
               </span>
-              {line.map(([kind, text], n) => (
-                <span key={n} className={INK[kind]}>
-                  {text}
-                </span>
-              ))}
-            </span>
-          ))}
-        </code>
-      </pre>
-    </figure>
+            ))}
+          </span>
+        ))}
+      </code>
+    </pre>
   );
 }

@@ -7,6 +7,7 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import { ABOUT, CAPABILITIES, EDUCATION, ROLES } from "@/lib/profile";
 import { ENGAGEMENT } from "@/lib/services";
 import { PROJECTS } from "@/lib/projects";
+import { Scene } from "@/components/gl/GL";
 import CodeCard from "@/components/about/CodeCard";
 import { useReduced } from "@/components/motion/useReduced";
 
@@ -51,30 +52,26 @@ export function AboutHero() {
   const still = useReduced();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const drift = useTransform(scrollYProgress, (v) => `translateY(${v * 10}%) scale(${1.04 + v * 0.04})`);
+  const drift = useTransform(scrollYProgress, (v) => `translateY(${v * 6}%) scale(${1.04 + v * 0.05})`);
   return (
     <header ref={ref} className="relative overflow-hidden pb-20 pt-32 sm:pt-40">
       <div className="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20">
         <div className="order-2">
-          {ABOUT.photo ? (
-            <motion.figure
-              initial={still ? false : { opacity: 0, transform: "translateY(24px) scale(0.97)" }}
-              animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
-              transition={{ duration: 0.9, ease: OUT }}
-              className="relative mx-auto aspect-[4/5] w-full max-w-[min(460px,62vw)] overflow-hidden lg:max-w-[460px] rounded-[24px] bg-surface ring-1 ring-ink/10"
-            >
-              <motion.span style={still ? undefined : { transform: drift }} className="absolute inset-0 block">
-                <Image src={ABOUT.photo} alt={ABOUT.photoAlt} fill priority sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
+          <motion.div
+            initial={still ? false : { opacity: 0, transform: "translateY(24px) scale(0.97)" }}
+            animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
+            transition={{ duration: 0.9, ease: OUT }}
+            className="relative mx-auto w-full max-w-[520px] pb-16"
+          >
+            <div className="relative aspect-[1/1.08] overflow-hidden rounded-[28px] bg-surface">
+              {/* the blob, alive behind the cut-out */}
+              <Scene name="blob" className="absolute -inset-[14%] -top-[24%]" />
+              <motion.span style={still ? undefined : { transform: drift }} className="absolute inset-x-0 bottom-0 block aspect-square origin-bottom">
+                <Image src="/images/shameer-cutout.webp" alt="Shameer Waqar, smiling, in sunglasses and a cream shirt" fill priority sizes="(min-width: 1024px) 520px, 92vw" className="object-contain object-bottom" />
               </motion.span>
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/80 to-transparent" />
-              <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-bg/85 px-3.5 py-2 text-[13px] backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[#7fe0b0]" aria-hidden="true" />
-                Available for new projects
-              </figcaption>
-            </motion.figure>
-          ) : (
-            <CodeCard />
-          )}
+            </div>
+            <CodeCard className="absolute bottom-0 left-3 lg:-left-12" />
+          </motion.div>
         </div>
         <div>
           <p className="label">About</p>
