@@ -218,3 +218,8 @@ test("the portfolio's stated project count matches the projects", async () => {
   const fact = ABOUT.facts.find((f) => /projects in this portfolio/.test(f.label));
   assert.equal(Number(fact.value), PROJECTS.length);
 });
+
+test("the corridor's tiles are exactly the visible projects (hidden ones leave no frames)", () => {
+  const slugs = new Set(manifest().tiles.map((t) => t.slug));
+  assert.deepEqual([...slugs].sort(), PROJECTS.map((p) => p.slug).sort());
+});

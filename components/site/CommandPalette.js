@@ -34,7 +34,7 @@ const ITEMS = [
   { group: "Go to", label: "Archive", href: "/archive", icon: Hash },
   { group: "Go to", label: "About", href: "/about", icon: Hash },
   { group: "Go to", label: "Skills", href: "/about#skills", icon: Hash },
-  { group: "Go to", label: "Experience and education", href: "/about#path", icon: Hash },
+  { group: "Go to", label: "Experience and education", href: "/about#experience", icon: Hash },
   { group: "Go to", label: "Questions", href: "/about#faq", icon: Hash },
   { group: "Go to", label: "Contact", href: "/contact", icon: Hash },
   ...VISIBLE_PROJECTS.map((p) => ({

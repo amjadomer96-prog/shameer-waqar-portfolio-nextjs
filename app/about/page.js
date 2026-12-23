@@ -4,8 +4,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/PaletteLoader";
 import Skills3D from "@/components/site/Skills3D";
-import { Contact, Faq, Footer, Path } from "@/components/site/Sections";
-import { AboutCapabilities, AboutHero, AboutStory } from "@/components/about/AboutParts";
+import { Contact, Faq, Footer } from "@/components/site/Sections";
+import { AboutChapters, AboutHero } from "@/components/about/AboutParts";
 import Field from "@/components/field/Field";
 
 export const metadata = {
@@ -26,10 +26,8 @@ export default function AboutPage() {
         <Chrome />
         <main id="main">
           <AboutHero />
-          <AboutStory />
-          <AboutCapabilities />
+          <AboutChapters />
           <Skills3D />
-          <Path />
           <Faq />
           <Contact />
         </main>

@@ -103,7 +103,7 @@ function DesignGraphic({ step, progress, still }) {
           className={`absolute h-[78%] w-auto rounded-[18px] shadow-[0_30px_60px_-25px_rgb(0_0_0/0.95)] ring-1 ring-ink/10 ${i === 1 ? "z-10" : ""}`}
         />
       ))}
-      <p className="absolute bottom-4 left-5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">iFund · designed by Ubaid, built by me</p>
+      <p className="absolute bottom-4 left-5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">SafaLife · screens from the app</p>
     </Frame>
   );
 }

@@ -1,106 +1,15 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { fieldProps } from "@/lib/field";
-import { ALSO_SHIPPED, PROJECTS } from "@/lib/projects";
-import { EDUCATION, FAQ, ROLES } from "@/lib/profile";
+import { PROJECTS } from "@/lib/projects";
+import { FAQ } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, PHONE_HREF, SOURCE_URL } from "@/lib/site";
 import Reveal from "@/components/motion/Reveal";
 import CopyEmail from "@/components/contact/CopyEmail";
 import Magnetic from "@/components/motion/Magnetic";
-import { TimelineLine } from "@/components/about/AboutParts";
 import Wordmark from "@/components/site/Wordmark";
 
 // the display face, like every other page heading on the site
 const H2 = "font-display text-[clamp(1.8rem,3.8vw,3.4rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.01em]";
-
-export function Path() {
-  return (
-    <section
-      id="path"
-      aria-labelledby="path-title"
-      className="relative border-t border-ink/10 py-28 sm:py-36"
-      {...fieldProps({ shape: "wave", anchor: "back", alpha: 0.12 })}
-    >
-      <div className="wrap">
-        <Reveal>
-          <p className="label">Experience</p>
-          <h2 id="path-title" className={`mt-4 max-w-[18ch] ${H2}`}>
-            Where the work happens
-          </h2>
-        </Reveal>
-
-        <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20">
-          <div>
-            <h3 className="label">Experience</h3>
-            <p className="sr-only">Most recent first.</p>
-            <div className="relative mt-5 pl-6">
-              <TimelineLine />
-              <ol>
-                {ROLES.map((r, i) => (
-                  <Reveal as="li" key={r.title} delay={0.06 * i} className="border-t border-ink/10 py-6">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <p className="text-[1.3rem] font-semibold tracking-[-0.03em]">{r.title}</p>
-                      <p className="font-mono text-[13px] text-muted">{r.period}</p>
-                    </div>
-                    <p className="mt-1 text-[15px] text-accent">{r.org}</p>
-                    <ul className="plus-list mt-4 space-y-2.5 text-[15px] leading-relaxed text-ink/80">
-                      {r.lines.map((l) => (
-                        <li key={l}>{l}</li>
-                      ))}
-                    </ul>
-                  </Reveal>
-                ))}
-              </ol>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="label">Education</h3>
-            <ol className="mt-5">
-              {EDUCATION.map((e, i) => (
-                <Reveal
-                  as="li"
-                  key={e.title}
-                  delay={0.05 * i}
-                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ink/10 py-4"
-                >
-                  <div>
-                    <p className="text-[16px] font-medium tracking-[-0.01em]">{e.title}</p>
-                    <p className="mt-0.5 text-[14px] text-muted">{e.org}</p>
-                  </div>
-                  <p className="font-mono text-[13px] text-muted">{e.period}</p>
-                </Reveal>
-              ))}
-            </ol>
-
-            <h3 className="label mt-12">Also shipped</h3>
-            <ul className="mt-5">
-              {ALSO_SHIPPED.map((a) => (
-                <li key={a.name} className="border-t border-ink/10">
-                  <a
-                    href={a.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-start justify-between gap-6 py-4 transition-colors duration-150 hover:text-accent"
-                  >
-                    <span>
-                      <span className="block text-[16px] font-medium tracking-[-0.01em]">{a.name}</span>
-                      <span className="mt-0.5 block text-[14px] text-muted">{a.line}</span>
-                    </span>
-                    <ArrowUpRight
-                      size={16}
-                      aria-hidden="true"
-                      className="mt-1 shrink-0 transition-transform duration-150 ease-snap group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function Faq() {
   return (
