@@ -30,6 +30,12 @@ const FOG_FAR = { tunnel: 26, sphere: 42, spiral: 46 };
 const state = { progress: 0, active: 0, view: "tunnel", morph: { t: 1 }, pointer: { x: 0, y: 0 }, busy: false };
 
 // The corridor's scroll range: from the first project's screen to the index.
+// the scenes in front of the corridor right now (components/gl/flag)
+const onStage = () => {
+  const { story, finish } = document.documentElement.dataset;
+  return [story, finish].filter(Boolean);
+};
+
 function measure() {
   const first = document.querySelector('[data-segment="0"]');
   if (!first) return null;
@@ -254,8 +260,10 @@ function Scene({ textures, view }) {
     // 120 frames, measured after a 1.5 s warm-up (texture uploads and shader
     // compiles make the first frames long on every device)
     const f = frames.current;
-    f.start ??= performance.now();
-    if (!f.slow && f.n < 120 && performance.now() - f.start > 1500 && dt < 0.25) {
+    // while the opening story is on stage two canvases share the time: wait
+    if (onStage().length) f.start = undefined;
+    else f.start ??= performance.now();
+    if (f.start && !f.slow && f.n < 120 && performance.now() - f.start > 1500 && dt < 0.25) {
       f.n++;
       f.dts.push(dt);
       if (f.n === 120) {
@@ -314,8 +322,11 @@ function Scene({ textures, view }) {
     const sy = -state.pointer.y * 0.08;
     let tx, ty, tz, lx, ly, lz;
     if (state.view === "tunnel") {
-      // before the first project the camera waits at the mouth of the corridor
-      tz = Math.min(DEPTH * 0.35, -state.progress * length + DEPTH * 0.65);
+      // before the first project the camera drifts just inside the mouth, so the
+      // walls already fill the laptop's screen when the story flies through it
+      const at = state.progress * COUNT;
+      // and after the last one it falls back, as the view leaves the screen
+      tz = DEPTH * (at > COUNT - 0.5 ? 1.15 - COUNT + (at - COUNT + 0.5) * 1.5 : at > 0.5 ? 0.65 - at : 0.15 + Math.min(2, 0.5 - at) * 0.015);
       [tx, ty] = [sx, sy];
       [lx, ly, lz] = [sx * 0.5, sy * 0.5, tz - 10];
     } else if (state.view === "sphere") {
@@ -357,7 +368,8 @@ function Driver({ run }) {
   useEffect(() => {
     const tick = ({ timestamp }) => {
       // R3F derives the frame's delta from what we pass, so pass seconds
-      if (run.current && !document.hidden) advance(timestamp / 1000);
+      // nothing to draw while the opening story covers the whole screen
+      if (run.current && !document.hidden && !onStage().includes("covers")) advance(timestamp / 1000);
     };
     frame.render(tick, true);
     return () => cancelFrame(tick);

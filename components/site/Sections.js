@@ -59,7 +59,7 @@ export function Contact() {
       aria-labelledby="contact-title"
       className="relative isolate overflow-hidden border-t border-ink/10 py-28 sm:py-40"
     >
-      <Scene name="blob" className="absolute inset-y-0 right-0 -z-10 w-[58%] max-lg:hidden" />
+      <Scene name="laptop" className="absolute inset-y-0 right-0 -z-10 w-[47%] max-lg:hidden" />
       <div className="wrap">
         <div className="max-w-[40rem]">
           <Reveal>

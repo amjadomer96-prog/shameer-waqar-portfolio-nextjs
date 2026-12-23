@@ -294,3 +294,59 @@ main[data-view="index"] [data-segment] {
   padding-bottom: 0.18em;
   margin-bottom: -0.18em;
 }
+
+/* the view switcher waits until the opening story has reached the corridor */
+.view-switcher {
+  transition: opacity 0.4s, visibility 0.4s;
+}
+html[data-story] .view-switcher,
+html[data-finish] .view-switcher {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* scenes of the story (components/corridor/Act). Plain sections by default;
+   with scripts and motion, a pinned stage whose words follow --p, 0 to 1 */
+.act-words {
+  display: grid;
+  gap: 4rem 2.5rem;
+}
+@media (min-width: 1024px) {
+  .act-words {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .beat:not([data-pic]) {
+    grid-column: 1 / -1;
+  }
+  .beat[data-pic] > h3 {
+    font-size: 2.2rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[data-js] .act:not(.flat) {
+    height: var(--long);
+  }
+  main[data-js] .act:not(.flat) .act-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    padding: 0;
+  }
+  main[data-js] .act:not(.flat) .beat {
+    position: absolute;
+    margin: 0;
+    bottom: 10svh;
+    opacity: clamp(0, min((var(--p, 0) - var(--from)) * 18, (var(--to) - var(--p, 0)) * 18), 1);
+  }
+  main[data-js] .act:not(.flat) .beat:focus-within {
+    opacity: 1;
+  }
+  main[data-js] .act:not(.flat) .beat > h3 {
+    font-size: clamp(2.2rem, 5vw, 4.8rem);
+  }
+  main[data-js] .act:not(.flat) .beat-pic {
+    display: none;
+  }
+}

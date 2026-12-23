@@ -16,27 +16,6 @@ const nameSize = (name) => {
   return `clamp(1.25rem, ${Math.min(8, 100 / longest).toFixed(2)}vw, 7.5rem)`;
 };
 
-export function Intro() {
-  return (
-    <header id="top" className="pointer-events-none relative isolate flex min-h-[100svh] flex-col justify-end px-[clamp(16px,3vw,40px)] pb-[12vh] pt-28">
-      {/* a shade under the words, so they read over the brightest tiles */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(var(--bg))_0%,rgb(var(--bg)/0.88)_30%,rgb(var(--bg)/0.35)_62%,transparent_82%),linear-gradient(to_right,rgb(var(--bg)/0.55),transparent_70%)]"
-      />
-      <p className="label rise">Full stack developer · Karachi</p>
-      <h1 className="mt-5 max-w-[14ch] font-display tracking-[-0.03em] text-[clamp(2.6rem,7.4vw,7rem)] font-semibold leading-[1.02] [text-shadow:0_4px_40px_rgb(12_17_15/0.8)]">
-        Walk through the work
-      </h1>
-      <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">
-        I&apos;m Shameer Waqar. I design and build websites, mobile apps, online stores, AI tools
-        and business software. {VISIBLE_PROJECTS.length} projects line this corridor: scroll to walk through them,
-        or open the index.
-      </p>
-    </header>
-  );
-}
-
 export function Segments() {
   return VISIBLE_PROJECTS.map((p, i) => (
     <section

@@ -13,12 +13,21 @@ export function startStage(canvas, setup, { still = false } = {}) {
   const part = setup({ scene, camera, renderer });
   let on = true;
   let last = 0;
+  let ratio = Math.min(window.devicePixelRatio, 1.5);
+  let slow = 0;
   const draw = ({ timestamp }) => {
     if (!on || document.hidden) return;
     const dt = Math.min(0.05, (timestamp - last) / 1000);
+    // a device that keeps missing frames gets fewer pixels, not a worse scene
+    slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 45 && ratio > 0.7) {
+      slow = 0;
+      ratio *= 0.75;
+      renderer.setPixelRatio(ratio);
+    }
     last = timestamp;
     part.frame?.(dt, timestamp / 1000);
-    renderer.render(scene, camera);
+    if (canvas.style.visibility !== "hidden") renderer.render(scene, camera);
   };
   const size = () => {
     const { clientWidth: w, clientHeight: h } = canvas.parentElement;
@@ -34,7 +43,10 @@ export function startStage(canvas, setup, { still = false } = {}) {
   };
   const ro = new ResizeObserver(size);
   ro.observe(canvas.parentElement);
-  const io = new IntersectionObserver(([e]) => (on = e.isIntersecting));
+  const io = new IntersectionObserver(([e]) => {
+    on = e.isIntersecting;
+    if (!on) part.away?.();
+  });
   io.observe(canvas);
   size();
   if (!still) frame.render(draw, true);

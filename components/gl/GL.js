@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { whenEngaged } from "@/lib/whenEngaged";
 
-const SCENES = { stars: () => import("./stars"), layers: () => import("./layers"), blob: () => import("./blob") };
+const SCENES = { stars: () => import("./stars"), layers: () => import("./layers"), laptop: () => import("./laptop"), keyboard: () => import("./keyboard"), rain: () => import("./rain") };
 
 // A decorative three.js scene that fills its parent. Loads on the visitor's
 // first move (or after a few seconds); reduced motion gets one still frame.

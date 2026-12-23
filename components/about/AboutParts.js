@@ -64,8 +64,8 @@ export function AboutHero() {
             className="relative mx-auto w-full max-w-[520px] pb-16"
           >
             <div className="relative aspect-[1/1.08] overflow-hidden rounded-[28px] bg-surface">
-              {/* the blob, alive behind the cut-out */}
-              <Scene name="blob" className="absolute -inset-[14%] -top-[24%]" />
+              {/* code, falling behind the cut-out */}
+              <Scene name="rain" className="absolute inset-0" />
               <motion.span style={still ? undefined : { transform: drift }} className="absolute inset-x-0 bottom-0 block aspect-square origin-bottom">
                 <Image src="/images/shameer-cutout.webp" alt="Shameer Waqar, smiling, in sunglasses and a cream shirt" fill priority sizes="(min-width: 1024px) 520px, 92vw" className="object-contain object-bottom" />
               </motion.span>
