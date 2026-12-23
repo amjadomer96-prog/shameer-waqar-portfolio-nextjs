@@ -6,7 +6,6 @@ import { Scene } from "@/components/gl/GL";
 import Reveal from "@/components/motion/Reveal";
 import CopyEmail from "@/components/contact/CopyEmail";
 import Magnetic from "@/components/motion/Magnetic";
-import Wordmark from "@/components/site/Wordmark";
 
 // the display face, like every other page heading on the site
 const H2 = "font-display tracking-[-0.03em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
@@ -119,7 +118,7 @@ export function Footer() {
   return (
     // the contact cloud fades to a trace here, so it never sits behind the links
     <footer
-      className="relative overflow-hidden border-t border-ink/10 pt-12"
+      className="relative overflow-hidden border-t border-ink/10 pb-12 pt-12"
     >
       <div className="wrap grid gap-10 text-[14px] text-muted sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-20">
         <div className="sm:col-span-2 md:col-span-1">
@@ -165,7 +164,6 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <Wordmark />
     </footer>
   );
 }

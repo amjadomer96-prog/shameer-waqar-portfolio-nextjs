@@ -170,33 +170,6 @@ dialog.palette::backdrop {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The footer name: as wide as the content column, letters turning up in 3D. */
-.wordmark {
-  display: flex;
-  justify-content: space-between;
-  overflow: hidden;
-  padding-top: 0.06em;
-  padding-bottom: 0.14em;
-  /* the name is about 7em wide; this keeps it inside the column at every width */
-  font-size: clamp(2.4rem, 12.4vw, 9.6rem);
-  font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.055em;
-  color: rgb(var(--ink));
-  perspective: 900px;
-}
-.wordmark span {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  transition:
-    transform 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 40ms),
-    opacity 0.7s ease-out calc(var(--i) * 40ms);
-}
-.wordmark[data-armed]:not([data-shown]) span {
-  transform: translateY(70%) rotateX(-80deg);
-  opacity: 0;
-}
-
 /* Page to page: the old page steps back and dims while the new one rises over
    it in six columns, left to right. The top bar stays where it is. Browsers
    without view transitions still get the title's own reveal. */
