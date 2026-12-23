@@ -4,12 +4,15 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { PROJECTS } from "@/lib/projects";
+import { tileFragment, tileVertex } from "./tileShader";
 
 // The current project's walkthrough, playing on the middle row of both walls
 // of its stretch of corridor. One <video>, reused for every project; nothing
-// plays on phones, off screen, in a hidden tab or outside the tunnel view.
-export default function VideoWall({ inst, half, state }) {
+// plays on phones, off screen, in a hidden tab or outside the tunnel view. It
+// uses the tiles' own material, so it folds, lifts and reflects with them.
+export default function VideoWall({ inst, half, state, uniforms, tints }) {
   const mesh = useRef();
+  const mirror = useRef();
   // per project: the instances on the walls' middle row
   const rows = useMemo(
     () =>
@@ -37,11 +40,31 @@ export default function VideoWall({ inst, half, state }) {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, [video]);
-  const material = useMemo(
-    () => new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: false }),
-    [texture]
+  const alpha = useMemo(() => ({ value: 0 }), []);
+  const [material, wet] = useMemo(
+    () =>
+      [0, 1].map(
+        (uMirror) =>
+          new THREE.ShaderMaterial({
+            vertexShader: tileVertex,
+            fragmentShader: tileFragment,
+            side: THREE.DoubleSide,
+            transparent: true,
+            uniforms: { ...uniforms, uMap: { value: texture }, uMirror: { value: uMirror }, uVideo: { value: 1 }, uAlpha: alpha },
+          })
+      ),
+    [texture, uniforms, alpha]
   );
-  const geo = useMemo(() => new THREE.PlaneGeometry(1.6, 1), []);
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1.6, 1);
+    // the whole picture; a video's rows run the other way from the atlas's
+    g.setAttribute("aRect", new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: max }, () => [0, 1, 1, -1]).flat()), 4));
+    for (const [name, size] of [["aSeg", 1], ["aIdx", 1], ["aTint", 3]]) g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(max * size), size));
+    return g;
+  }, [max]);
+  useEffect(() => {
+    if (mirror.current) mirror.current.instanceMatrix = mesh.current.instanceMatrix;
+  }, []);
   useEffect(
     () => () => {
       video.pause();
@@ -49,9 +72,10 @@ export default function VideoWall({ inst, half, state }) {
       video.load();
       texture.dispose();
       material.dispose();
+      wet.dispose();
       geo.dispose();
     },
-    [video, texture, material, geo]
+    [video, texture, material, wet, geo]
   );
 
   const shown = useRef(-1);
@@ -85,7 +109,7 @@ export default function VideoWall({ inst, half, state }) {
     const want = !coarse && state.view === "tunnel" && state.morph.t === 1 && !document.hidden && project.video ? state.active : -1;
     if (want !== shown.current) {
       shown.current = want;
-      material.opacity = 0;
+      alpha.value = 0;
       if (want < 0) video.pause();
       else {
         video.replaceChildren();
@@ -107,16 +131,25 @@ export default function VideoWall({ inst, half, state }) {
           n.set(0, 0, 1).applyQuaternion(q);
           p.set(t.pos[i * 3], t.pos[i * 3 + 1], t.pos[i * 3 + 2]).addScaledVector(n, 0.012);
           mesh.current.setMatrixAt(j, m.compose(p, q, one));
+          geo.attributes.aSeg.setX(j, want);
+          geo.attributes.aIdx.setX(j, i);
+          tints[want].toArray(geo.attributes.aTint.array, j * 3);
         });
-        mesh.current.count = row.length;
+        for (const name of ["aSeg", "aIdx", "aTint"]) geo.attributes[name].needsUpdate = true;
+        mesh.current.count = mirror.current.count = row.length;
         mesh.current.instanceMatrix.needsUpdate = true;
       }
     }
     // fade in once frames are actually arriving
     const target = shown.current >= 0 && video.readyState >= 2 ? 1 : 0;
-    material.opacity += (target - material.opacity) * (1 - Math.exp(-dt * 4));
-    if (mesh.current) mesh.current.visible = material.opacity > 0.01;
+    alpha.value += (target - alpha.value) * (1 - Math.exp(-dt * 4));
+    if (mesh.current) mesh.current.visible = mirror.current.visible = alpha.value > 0.01;
   });
 
-  return <instancedMesh ref={mesh} args={[geo, material, max]} frustumCulled={false} raycast={() => null} />;
+  return (
+    <>
+      <instancedMesh ref={mirror} args={[geo, wet, max]} frustumCulled={false} raycast={() => null} />
+      <instancedMesh ref={mesh} args={[geo, material, max]} frustumCulled={false} raycast={() => null} />
+    </>
+  );
 }

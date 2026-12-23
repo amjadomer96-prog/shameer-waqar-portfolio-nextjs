@@ -25,30 +25,24 @@ export function Segments() {
       data-accent={p.accent}
       aria-labelledby={`${p.slug}-name`}
       style={{ "--accent": hexToTriplet(p.accent) }}
-      className="pointer-events-none relative grid min-h-[100svh] place-items-center px-[clamp(16px,3vw,40px)] text-center"
+      className="pointer-events-none relative grid min-h-[100svh] overflow-x-clip place-items-center px-[clamp(16px,3vw,40px)] text-center"
     >
-      <div className="max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
-        <p className="inline-block rounded-full bg-bg/75 px-3 py-1.5 text-[13px] text-accent backdrop-blur-md">
-          <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-          <span className="text-muted"> / {VISIBLE_PROJECTS.length}</span>
-          <span className="mx-3 text-ink/25" aria-hidden="true">
-            ·
-          </span>
-          {ORIGIN[p.origin] ?? ""} {p.year}
-        </p>
+      <div className="segment-title max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
         <h2
           id={`${p.slug}-name`}
           style={{ fontSize: nameSize(p.name) }}
-          className="mt-4 font-display tracking-[-0.03em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(12_17_15/0.65)]"
+          className="font-display tracking-[-0.03em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(12_17_15/0.8)]"
         >
           {p.name}
         </h2>
-        <p className="mx-auto mt-5 max-w-[40ch] text-[16px] leading-snug sm:text-[18px]">
-          <span className="rounded-md bg-bg/70 px-2 py-0.5 text-ink/90 [box-decoration-break:clone] backdrop-blur-md">{p.headline}</span>
+        <p className="mx-auto mt-5 max-w-[36ch] text-[16px] leading-snug text-ink sm:text-[19px]">{p.headline}</p>
+        <p className="mt-2 text-[15px] text-accent">
+          {ORIGIN[p.origin] ? `${ORIGIN[p.origin]}, ` : ""}
+          {p.year}
         </p>
         <a
           href={`/work/${p.slug}`}
-          className="mt-8 inline-flex h-11 items-center gap-2 rounded-full border border-ink/20 bg-bg/60 px-5 text-[14px] backdrop-blur-md transition-colors duration-150 hover:border-accent hover:text-accent"
+          className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-medium text-bg transition-colors duration-150 hover:bg-accent"
         >
           Open the case study
           <ArrowUpRight size={14} aria-hidden="true" />

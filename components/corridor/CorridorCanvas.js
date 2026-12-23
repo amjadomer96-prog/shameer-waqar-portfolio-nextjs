@@ -11,7 +11,7 @@ import { buildInstances, tunnelLength } from "@/lib/corridor/layout";
 import { segmentAt } from "@/lib/corridor/scroll";
 import { PROJECTS } from "@/lib/projects";
 import { hexToTriplet } from "@/lib/field";
-import { tileFragment, tileVertex } from "./tileShader";
+import { gateFragment, gateVertex, tileFragment, tileVertex } from "./tileShader";
 import VideoWall from "./VideoWall";
 
 const DEPTH = 9;
@@ -23,7 +23,10 @@ const ACCENTS = PROJECTS.map((p) => new THREE.Color(p.accent));
 
 const INST = buildInstances(manifest.tiles, { half: HALF, depthPerProject: DEPTH });
 const VIEWS = ["tunnel", "sphere", "spiral"];
-const FOG_FAR = { tunnel: 26, sphere: 42, spiral: 46 };
+const FOG_FAR = { tunnel: 19, sphere: 42, spiral: 46 };
+
+// in the tunnel the floor is a mirror: its own tiles are not drawn, so not picked
+const onFloor = (i) => state.view === "tunnel" && INST.tunnel.pos[i * 3 + 1] < 0.01 - HALF;
 
 // Shared between the scene and the page: where the scroll is, which project
 // is current, and the view being shown.
@@ -61,6 +64,7 @@ const onControl = (e) => !!e.nativeEvent?.target?.closest?.("a, button, input, [
 // Every instance whose frame lives in one atlas, as a single instanced mesh.
 function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
   const mesh = useRef();
+  const mirror = useRef();
   const mine = useMemo(() => {
     const out = [];
     for (let i = 0; i < INST.count; i++) if (tiles[INST.tile[i]].atlas === index) out.push(i);
@@ -71,35 +75,42 @@ function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
     const rect = new Float32Array(mine.length * 4);
     const seg = new Float32Array(mine.length);
     const idx = new Float32Array(mine.length);
+    const tint = new Float32Array(mine.length * 3);
     mine.forEach((i, k) => {
       const t = tiles[INST.tile[i]];
       rect.set([t.u, t.v, t.uw, t.vh], k * 4);
       seg[k] = INST.seg[i];
       idx[k] = i;
+      ACCENTS[INST.seg[i]].toArray(tint, k * 3);
     });
     g.setAttribute("aRect", new THREE.InstancedBufferAttribute(rect, 4));
     g.setAttribute("aSeg", new THREE.InstancedBufferAttribute(seg, 1));
     g.setAttribute("aIdx", new THREE.InstancedBufferAttribute(idx, 1));
+    g.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 3));
     return g;
   }, [mine, tiles]);
-  const mat = useMemo(
-    () =>
+  const [mat, wet] = useMemo(
+    () => [0, 1].map((uMirror) =>
       new THREE.ShaderMaterial({
         vertexShader: tileVertex,
         fragmentShader: tileFragment,
         side: THREE.DoubleSide,
-        uniforms: { ...uniforms, uMap: { value: textures[index] } },
-      }),
+        uniforms: { ...uniforms, uMap: { value: textures[index] }, uMirror: { value: uMirror }, uVideo: { value: 0 }, uAlpha: { value: 1 } },
+      })),
     [uniforms, textures, index]
   );
-  useEffect(() => () => (geo.dispose(), mat.dispose()), [geo, mat]);
+  useEffect(() => () => (geo.dispose(), mat.dispose(), wet.dispose()), [geo, mat, wet]);
   // instances move between layouts; a fixed, generous bound keeps raycasts from
   // being culled by a sphere cached from an earlier layout
   useEffect(() => {
     if (mesh.current) mesh.current.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
+    // the reflection moves with the tiles it reflects
+    if (mirror.current) mirror.current.instanceMatrix = mesh.current.instanceMatrix;
   }, []);
 
   return (
+    <>
+    <instancedMesh ref={mirror} args={[geo, wet, mine.length]} frustumCulled={false} raycast={() => null} />
     <instancedMesh
       ref={mesh}
       args={[geo, mat, mine.length]}
@@ -112,7 +123,31 @@ function AtlasTiles({ index, tiles, textures, uniforms, onPick }) {
       }}
       onPointerOut={() => onPick("hover", -1)}
     />
+    </>
   );
+}
+
+// A frame of light where each project begins, and its reflection.
+function Gates({ uniforms }) {
+  const meshes = useRef([]);
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(HALF * 2 - 0.02, HALF * 2 - 0.02);
+    g.setAttribute("aTint", new THREE.InstancedBufferAttribute(new Float32Array(ACCENTS.flatMap((c) => c.toArray())), 3));
+    return g;
+  }, []);
+  const mats = useMemo(
+    () => [0, 1].map((uMirror) => new THREE.ShaderMaterial({ vertexShader: gateVertex, fragmentShader: gateFragment, uniforms: { ...uniforms, uMirror: { value: uMirror } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
+    [uniforms]
+  );
+  useEffect(() => {
+    const m = new THREE.Matrix4();
+    meshes.current.forEach((o) => {
+      for (let i = 0; i < COUNT; i++) o.setMatrixAt(i, m.makeTranslation(0, 0, -i * DEPTH));
+      o.instanceMatrix.needsUpdate = true;
+    });
+    return () => (geo.dispose(), mats.forEach((x) => x.dispose()));
+  }, [geo, mats]);
+  return mats.map((mat, i) => <instancedMesh key={i} ref={(o) => o && (meshes.current[i] = o)} args={[geo, mat, COUNT]} frustumCulled={false} raycast={() => null} />);
 }
 
 function Scene({ textures, view }) {
@@ -136,10 +171,10 @@ function Scene({ textures, view }) {
   const uniforms = useMemo(
     () => ({
       uActive: { value: 0 },
-      uAccent: { value: ACCENTS[0].clone() },
       uFog: { value: CANVAS.clone() },
       uFogNear: { value: 3 },
-      uFogFar: { value: 26 },
+      uFogFar: { value: FOG_FAR.tunnel },
+      uSpeed: { value: 0 },
       uFocus: { value: 1 },
       uHover: { value: -1 },
       uLift: { value: 0 },
@@ -227,6 +262,7 @@ function Scene({ textures, view }) {
     [camera]
   );
   const onPick = (pick.current = (kind, i) => {
+    if (i >= 0 && onFloor(i)) i = -1;
     if (kind === "hover") {
       if (hover.current.id === i) return;
       hover.current.id = i;
@@ -286,7 +322,6 @@ function Scene({ textures, view }) {
     }
     const k = 1 - Math.exp(-dt * 6);
     uniforms.uActive.value += (state.active - uniforms.uActive.value) * k;
-    uniforms.uAccent.value.lerp(ACCENTS[state.active], k);
     uniforms.uFocus.value += ((state.view === "tunnel" ? 1 : 0) - uniforms.uFocus.value) * k;
     uniforms.uFogFar.value += (FOG_FAR[state.view] - uniforms.uFogFar.value) * k;
 
@@ -321,6 +356,7 @@ function Scene({ textures, view }) {
     const sx = state.pointer.x * 0.12;
     const sy = -state.pointer.y * 0.08;
     let tx, ty, tz, lx, ly, lz;
+    let speed = 0;
     if (state.view === "tunnel") {
       // before the first project the camera drifts just inside the mouth, so the
       // walls already fill the laptop's screen when the story flies through it
@@ -344,11 +380,21 @@ function Scene({ textures, view }) {
       [lx, ly, lz] = [0, ty - 1.5, 0];
     }
     const c = 1 - Math.exp(-dt * 5);
+    if (state.view === "tunnel") speed = Math.max(-1, Math.min(1, (tz - camera.position.z) / 4));
     camera.position.x += (tx - camera.position.x) * c;
     camera.position.y += (ty - camera.position.y) * c;
     camera.position.z += (tz - camera.position.z) * c;
     look.set(lx, ly, lz);
     camera.lookAt(look);
+    // speed opens the lens a little and leans the view into the pointer's side
+    uniforms.uSpeed.value += (speed - uniforms.uSpeed.value) * k;
+    const fast = Math.abs(uniforms.uSpeed.value);
+    if (state.view === "tunnel") camera.rotateZ(-state.pointer.x * 0.02 * (1 + fast * 2));
+    const fov = 62 + fast * 13;
+    if (Math.abs(camera.fov - fov) > 0.02) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   });
 
   return (
@@ -356,7 +402,8 @@ function Scene({ textures, view }) {
       {manifest.atlases.map((a, i) => (
         <AtlasTiles key={a.src} index={i} tiles={tiles} textures={textures} uniforms={uniforms} onPick={onPick} />
       ))}
-      <VideoWall inst={INST} half={HALF} state={state} />
+      <VideoWall inst={INST} half={HALF} state={state} uniforms={uniforms} tints={ACCENTS} />
+      <Gates uniforms={uniforms} />
     </>
   );
 }

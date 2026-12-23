@@ -249,6 +249,32 @@ main[data-view="index"] [data-segment] {
   display: none;
 }
 
+/* a project's title: it stands in its own pool of shade, comes out of the
+   distance and passes you as the corridor moves */
+.segment-title {
+  position: relative;
+}
+.segment-title::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45% -28%;
+  background: radial-gradient(closest-side, rgb(12 17 15 / 0.94), rgb(12 17 15 / 0.82) 45%, rgb(12 17 15 / 0));
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .segment-title {
+      animation: title-pass linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes title-pass {
+  0%, 12% { opacity: 0; transform: translateY(-34svh) scale(0.42); }
+  42%, 58% { opacity: 1; transform: none; }
+  84%, 100% { opacity: 0; transform: translateY(22svh) scale(1.7); }
+}
+
 /* Lab: the image trail and the mosaic wipe */
 .trail-item {
   animation: trail 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
