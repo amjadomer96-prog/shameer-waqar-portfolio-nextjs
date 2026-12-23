@@ -70,7 +70,7 @@ function HoverLabel() {
   return (
     <p
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display text-[clamp(1.6rem,4vw,3.2rem)] font-extrabold uppercase leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(10_11_13/0.9)] ${
+      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display tracking-[-0.035em] text-[clamp(1.6rem,4vw,3.2rem)] font-semibold leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(12_17_15/0.9)] ${
         p ? "opacity-100" : "opacity-0"
       }`}
     >

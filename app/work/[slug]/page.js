@@ -41,10 +41,10 @@ export async function generateMetadata({ params }) {
   };
 }
 
-// Panchang is wide: size a name by its longest word so it never runs off screen
+// Long words need room: size a name by its longest word so it never runs off screen
 const nameSize = (name) => {
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
-  return `clamp(1.25rem, ${Math.min(10, 66 / longest).toFixed(2)}vw, 10rem)`;
+  return `clamp(1.25rem, ${Math.min(8, 100 / longest).toFixed(2)}vw, 7.5rem)`;
 };
 
 const H2 = "text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1] tracking-[-0.045em]";
@@ -101,7 +101,7 @@ export default async function CaseStudy({ params }) {
                 </ol>
               </nav>
               <h1 id="case-title" className="mt-5">
-                <span className="block font-display font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgb(10_11_13/0.85)]" style={{ fontSize: nameSize(project.name) }}>
+                <span className="block font-display tracking-[-0.035em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgb(12_17_15/0.85)]" style={{ fontSize: nameSize(project.name) }}>
                   {project.name}
                 </span>{" "}
                 <span className="rise mt-5 block max-w-[30ch] text-[clamp(1.25rem,2.4vw,2rem)] font-medium leading-[1.15] tracking-[-0.03em] text-ink/85">
@@ -181,7 +181,7 @@ export default async function CaseStudy({ params }) {
                     <span id="next-title" className="label block">
                       Next case study
                     </span>
-                    <span className="mt-4 block font-display font-extrabold uppercase leading-[0.9] tracking-[-0.02em] transition-colors duration-200 group-hover:text-accent [overflow-wrap:anywhere]" style={{ fontSize: nameSize(next.name) }}>
+                    <span className="mt-4 block font-display tracking-[-0.035em] font-semibold leading-[1.02] transition-colors duration-200 group-hover:text-accent [overflow-wrap:anywhere]" style={{ fontSize: nameSize(next.name) }}>
                       {next.name}
                     </span>
                     <span className="mt-3 block max-w-[48ch] text-[17px] text-ink/80">{next.headline}</span>

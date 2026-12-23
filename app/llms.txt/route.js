@@ -31,7 +31,7 @@ export function GET() {
     "",
     "## Studio",
     "",
-    "With the product designer Ubaid Qureshi I run Ubaid & Shameer, a design and development studio: https://www.designdev.net (services: https://www.designdev.net/services).",
+    "I run Design&Dev, a design and development studio: https://www.designdev.net (services: https://www.designdev.net/services).",
     "",
     "## Experience",
     "",

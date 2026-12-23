@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { SKILL_GROUPS } from "@/lib/profile";
-import { fieldProps } from "@/lib/field";
 import { useReduced } from "@/components/motion/useReduced";
 
 const G = SKILL_GROUPS.length;
@@ -28,8 +27,7 @@ const TILTS = SKILL_GROUPS.map((_, g) => {
 /*
   Skills as a globe. Every label is placed in 3D and projected each frame, so
   nearer skills are larger and brighter. The globe spins on its own, tilts to
-  the active group as the page scrolls, and can be dragged. The particle field
-  draws the sphere and its orbits behind the labels (data-field-at).
+  the active group as the page scrolls, and can be dragged.
 */
 export default function Skills3D() {
   const ref = useRef(null);
@@ -185,10 +183,9 @@ export default function Skills3D() {
       data-pin=""
       aria-labelledby="skills-title"
       className="relative border-t border-ink/10"
-      {...fieldProps({ shape: "globe", anchor: "center", alpha: 0.34 })}
     >
       <div ref={ref} className="h-[330vh]">
-        <div data-field-frame="" className="sticky top-0 h-[100dvh] overflow-hidden">
+        <div className="sticky top-0 h-[100dvh] overflow-hidden">
           <div className="wrap grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-4 pb-8 pt-20 short:grid-cols-2 short:grid-rows-[auto_minmax(0,1fr)] short:gap-x-8 short:pb-4 short:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-1 lg:items-center lg:gap-12 lg:pb-0 lg:pt-14">
             <div>
               {heading}
@@ -235,7 +232,6 @@ export default function Skills3D() {
             <div className="flex min-h-0 items-center justify-center short:col-start-2 short:row-span-2 short:row-start-1">
               <div
                 ref={stage}
-                data-field-at=""
                 aria-hidden="true"
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}

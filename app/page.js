@@ -37,7 +37,7 @@ export default function Home() {
               <p className="label">Index</p>
               <h2
                 id="index-title"
-                className="mt-4 font-display text-[clamp(2rem,5vw,4.2rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.01em]"
+                className="mt-4 font-display tracking-[-0.035em] text-[clamp(2rem,5vw,4.2rem)] font-semibold leading-[1.02]"
               >
                 All {VISIBLE_PROJECTS.length} projects
               </h2>

@@ -1,8 +1,8 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Instrument_Sans, Geist, Geist_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import { Backdrop, Cursor } from "@/components/gl/GL";
 import { MotionProvider } from "@/components/motion/useReduced";
 import { SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, HOME_TITLE, NAME, social } from "@/lib/seo";
@@ -13,12 +13,10 @@ const geist = Geist({
   display: "swap",
 });
 
-// Display face for project names and page titles (Panchang, Fontshare, self-hosted).
-const panchang = localFont({
-  src: [
-    { path: "./fonts/panchang-700.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/panchang-800.woff2", weight: "800", style: "normal" },
-  ],
+// Display face for project names and page titles.
+const display = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["600"],
   variable: "--font-display",
   display: "swap",
 });
@@ -46,12 +44,12 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0A0B0D",
+  themeColor: "#0C110F",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${panchang.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${display.variable}`}>
       <body>
         {/* without JavaScript nothing animates in, so show everything */}
         <noscript>
@@ -64,7 +62,9 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         <SmoothScroll />
+        <Backdrop />
         <MotionProvider>{children}</MotionProvider>
+        <Cursor />
       </body>
     </html>
   );

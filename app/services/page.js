@@ -8,6 +8,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/PaletteLoader";
 import PageHead from "@/components/site/PageHead";
+import { Scene } from "@/components/gl/GL";
 import Reveal from "@/components/motion/Reveal";
 import { Contact, Footer } from "@/components/site/Sections";
 
@@ -20,7 +21,7 @@ export const metadata = {
   ...social({ title: page.title, description: page.description, url: pageUrl("services") }),
 };
 
-const H2 = "font-display text-[clamp(1.8rem,3.8vw,3.4rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.01em]";
+const H2 = "font-display tracking-[-0.035em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
 
 // One service: what it is, what it covers, and the shipped work behind it.
 function Service({ s, i }) {
@@ -33,7 +34,7 @@ function Service({ s, i }) {
     >
       <span className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</span>
       <div>
-        <h3 className="font-display text-[clamp(1.4rem,2.4vw,2.1rem)] font-extrabold uppercase leading-[0.95]">{s.title}</h3>
+        <h3 className="font-display tracking-[-0.035em] text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-[1.02]">{s.title}</h3>
         <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">{s.line}</p>
         <ul className="mt-6 flex flex-wrap gap-2">
           {s.covers.map((c) => (
@@ -82,10 +83,11 @@ export default function ServicesPage() {
       <JsonLd data={servicesJsonLd(SERVICES, SERVICES_FAQ, pageUrl("services"))} />
       <Chrome />
       <main id="main">
+        <div className="relative isolate">
         <PageHead
           label="Services"
           title="Design, development and AI, under one roof"
-          lede="I design and build websites, mobile apps, online stores, AI tools and the software businesses run on. You work with me from the first call to launch, with the designer Ubaid Qureshi on larger projects."
+          lede="I design and build websites, mobile apps, online stores, AI tools and the software businesses run on. You work with me from the first call to launch, with a dedicated designer on larger projects."
         >
           <nav aria-label="Services on this page" className="mt-10 flex flex-wrap gap-2">
             {SERVICES.map((s) => (
@@ -99,6 +101,8 @@ export default function ServicesPage() {
             ))}
           </nav>
         </PageHead>
+          <Scene name="layers" className="h-[340px] lg:absolute lg:right-0 lg:top-0 lg:-z-10 lg:h-[86%] lg:w-[43%]" />
+        </div>
 
         <section aria-labelledby="services-title" className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-16">
           <h2 id="services-title" className="sr-only">
@@ -120,7 +124,7 @@ export default function ServicesPage() {
             <ol className="mt-14 grid gap-px overflow-hidden rounded-[16px] bg-ink/10 ring-1 ring-ink/10 sm:grid-cols-2 lg:grid-cols-3">
               {ENGAGEMENT.map(([t, d], i) => (
                 <Reveal as="li" key={t} delay={0.05 * i} className="bg-bg p-7 sm:p-9">
-                  <span className="font-display text-[2.4rem] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.2px_rgb(var(--accent))]">
+                  <span className="font-display tracking-[-0.035em] text-[2.4rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1.2px_rgb(var(--accent))]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="mt-5 text-[1.25rem] font-semibold tracking-[-0.02em]">{t}</h3>

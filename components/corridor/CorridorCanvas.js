@@ -16,7 +16,7 @@ import VideoWall from "./VideoWall";
 
 const DEPTH = 9;
 const HALF = 1.6;
-const CANVAS = new THREE.Color("#0a0b0d");
+const CANVAS = new THREE.Color("#0c110f");
 const COUNT = PROJECTS.length;
 const SLUGS = PROJECTS.map((p) => p.slug);
 const ACCENTS = PROJECTS.map((p) => new THREE.Color(p.accent));

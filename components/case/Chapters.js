@@ -4,10 +4,10 @@ import AutoVideo from "@/components/showcase/AutoVideo";
 // A product case study told in chapters: each one a heading, a short lede,
 // the facts, then the screens. Used for Amariya.
 
-// Panchang is wide; size each heading by its longest word so words never split
+// Long words need room; size each heading by its longest word so words never split
 const headSize = (t) => {
   const longest = Math.max(...t.split(/\s+/).map((w) => w.length));
-  return `clamp(1.3rem, ${Math.min(3.1, 30 / longest).toFixed(2)}vw, 2.9rem)`;
+  return `clamp(1.3rem, ${Math.min(3.1, 44 / longest).toFixed(2)}vw, 2.9rem)`;
 };
 
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.16em] text-muted";
@@ -41,7 +41,7 @@ function Flow({ steps }) {
     <ol className="relative mt-12 grid gap-px overflow-hidden rounded-[14px] bg-ink/10 ring-1 ring-ink/10 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li key={s.label} className="relative bg-bg p-6">
-          <span className="font-display text-[13px] font-extrabold text-accent">{String(i + 1).padStart(2, "0")}</span>
+          <span className="font-display tracking-[-0.035em] text-[13px] font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
           <h3 className="mt-3 text-[17px] font-semibold tracking-[-0.02em]">{s.label}</h3>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">{s.detail}</p>
           {i < steps.length - 1 && (
@@ -64,7 +64,7 @@ export default function Chapters({ chapters }) {
             <p className={LABEL}>
               Chapter {String(n + 1).padStart(2, "0")} / {String(chapters.length).padStart(2, "0")}
             </p>
-            <h2 id={`${c.id}-title`} style={{ fontSize: headSize(c.title) }} className="mt-4 font-display font-extrabold uppercase leading-[0.95] tracking-[-0.01em]">
+            <h2 id={`${c.id}-title`} style={{ fontSize: headSize(c.title) }} className="mt-4 font-display tracking-[-0.035em] font-semibold leading-[1.02]">
               {c.title}
             </h2>
             <p className="mt-5 max-w-[46ch] text-[18px] leading-relaxed text-ink/85">{c.lede}</p>

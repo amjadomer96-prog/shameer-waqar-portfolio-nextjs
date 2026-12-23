@@ -292,9 +292,9 @@ test("/services describes every service as structured data", async () => {
 });
 
 test("the copy never leads with an intern timeline or 'from Figma' framing", async () => {
-  for (const path of ["/", "/about", "/services", "/contact", "/process", ...PROJECTS.map((p) => `/work/${p.slug}`)]) {
+  for (const path of ["/", "/about", "/services", "/contact", "/process", "/work", "/archive", "/llms.txt", ...PROJECTS.map((p) => `/work/${p.slug}`)]) {
     const text = (await page(path)).replace(/<[^>]+>/g, " ");
-    for (const bad of [/\bintern\b/i, /February 2026/, /September 2026/, /from (the |its )?Figma (file|design)s?/i, /Figma file/i, /to (the )?release build/i]) {
+    for (const bad of [/\bintern\b/i, /February 2026/, /September 2026/, /from (the |its )?Figma (file|design)s?/i, /Figma file/i, /to (the )?release build/i, /ubaid/i]) {
       assert.ok(!bad.test(text), `${path} still says ${bad}`);
     }
   }

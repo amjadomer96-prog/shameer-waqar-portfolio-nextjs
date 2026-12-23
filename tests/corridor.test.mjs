@@ -82,10 +82,10 @@ test("chooseView picks the safe view first, then the visitor's choice", () => {
   const base = { reduce: false, webgl: true, slowFps: false, query: null, stored: null };
   assert.equal(chooseView({ ...base, reduce: true, query: "sphere" }), "index");
   assert.equal(chooseView({ ...base, webgl: false }), "index");
-  assert.equal(chooseView({ ...base, query: "sphere" }), "sphere");
+  assert.equal(chooseView({ ...base, query: "tunnel", slowFps: true }), "tunnel");
   assert.equal(chooseView({ ...base, slowFps: true }), "index");
   assert.equal(chooseView({ ...base, slowFps: true, query: "tunnel" }), "tunnel");
-  assert.equal(chooseView({ ...base, stored: "spiral" }), "spiral");
+  assert.equal(chooseView({ ...base, stored: "index" }), "index");
   assert.equal(chooseView({ ...base, query: "junk" }), "tunnel");
 });
 
@@ -186,8 +186,8 @@ const runEarly = async ({ search = "", stored = null, reduce = false, blocked = 
 };
 
 test("pre-paint script applies the remembered view before the page shows", async () => {
-  assert.equal(await runEarly({ stored: "sphere" }), "sphere");
-  assert.equal(await runEarly({ search: "?view=spiral", stored: "sphere" }), "spiral");
+  assert.equal(await runEarly({ stored: "index" }), "index");
+  assert.equal(await runEarly({ search: "?view=tunnel", stored: "index" }), "tunnel");
   assert.equal(await runEarly({ reduce: true, stored: "sphere" }), "index");
   assert.equal(await runEarly({ stored: "bogus" }), "tunnel");
   assert.equal(await runEarly({ blocked: true }), "tunnel");
@@ -222,4 +222,17 @@ test("the portfolio's stated project count matches the projects", async () => {
 test("the corridor's tiles are exactly the visible projects (hidden ones leave no frames)", () => {
   const slugs = new Set(manifest().tiles.map((t) => t.slug));
   assert.deepEqual([...slugs].sort(), PROJECTS.map((p) => p.slug).sort());
+});
+
+test("the contact terminal answers its commands and never throws on odd input", async () => {
+  const { run, HELP } = await import("../lib/terminal.js");
+  const data = { projects: PROJECTS, services: ["Design"], skills: ["Web: React"], email: "a@b.c" };
+  assert.equal(run("help", data).lines.length, HELP.length);
+  assert.equal(run("  OPEN krave ", data).href, "/work/krave");
+  assert.equal(run("open", data).href, undefined);
+  assert.equal(run("open ifund", data).href, undefined);
+  assert.equal(run("email", data).href, "mailto:a@b.c");
+  assert.equal(run("clear", data).clear, true);
+  assert.deepEqual(run("   ", data).lines, []);
+  assert.match(run("<script>", data).lines[0], /not a command/);
 });

@@ -7,7 +7,7 @@ import manifest from "@/lib/corridor/manifest.json";
 import { presetPose } from "@/lib/corridor/presets";
 import { tileFragment, tileVertex } from "@/components/corridor/tileShader";
 
-const CANVAS = new THREE.Color("#0a0b0d");
+const CANVAS = new THREE.Color("#0c110f");
 
 // Atlases are shared by every showcase on the site, so switching project or
 // preset (the lab) reuses what is already loaded instead of fetching again.

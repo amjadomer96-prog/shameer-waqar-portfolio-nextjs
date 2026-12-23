@@ -1,8 +1,8 @@
-// Panchang is wide: size the title by its longest word so it never runs off a
+// Long words need room: size the title by its longest word so it never runs off a
 // phone screen ("DEVELOPMENT" needs much less than "LAB").
 const titleSize = (t) => {
   const longest = Math.max(...t.split(/\s+/).map((w) => w.length));
-  return `clamp(1.8rem, ${Math.min(7, 80 / longest).toFixed(2)}vw, 6.4rem)`;
+  return `clamp(1.8rem, ${Math.min(6, 96 / longest).toFixed(2)}vw, 5.4rem)`;
 };
 
 // The top of an inner page: a small label, the title in the display face and
@@ -11,7 +11,7 @@ export default function PageHead({ label, title, lede, children }) {
   return (
     <header className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-14 pt-36 sm:pt-44">
       <p className="label">{label}</p>
-      <h1 style={{ fontSize: titleSize(title) }} className="mt-5 max-w-[16ch] font-display font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
+      <h1 style={{ fontSize: titleSize(title) }} className="title-in mt-5 max-w-[16ch] font-display tracking-[-0.035em] font-semibold leading-[1.02]">
         {title}
       </h1>
       {lede && <p className="rise mt-6 max-w-[56ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed text-ink/80">{lede}</p>}

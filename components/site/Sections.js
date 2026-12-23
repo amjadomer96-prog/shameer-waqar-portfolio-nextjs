@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
-import { fieldProps } from "@/lib/field";
 import { PROJECTS } from "@/lib/projects";
 import { FAQ } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, PHONE_HREF, SOURCE_URL } from "@/lib/site";
@@ -9,7 +8,7 @@ import Magnetic from "@/components/motion/Magnetic";
 import Wordmark from "@/components/site/Wordmark";
 
 // the display face, like every other page heading on the site
-const H2 = "font-display text-[clamp(1.8rem,3.8vw,3.4rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.01em]";
+const H2 = "font-display tracking-[-0.035em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
 
 export function Faq() {
   return (
@@ -17,7 +16,6 @@ export function Faq() {
       id="faq"
       aria-labelledby="faq-title"
       className="relative border-t border-ink/10 py-28 sm:py-36"
-      {...fieldProps({ shape: "wave", anchor: "back", alpha: 0.1 })}
     >
       <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-20">
         <Reveal className="lg:sticky lg:top-24 lg:self-start">
@@ -60,23 +58,22 @@ export function Contact() {
       id="contact"
       aria-labelledby="contact-title"
       className="relative border-t border-ink/10 py-28 sm:py-40"
-      {...fieldProps({ shape: "monogram", anchor: "right", alpha: 0.85 })}
     >
       <div className="wrap">
-        <div className="max-w-[40rem]" data-field-clear="">
+        <div className="max-w-[40rem]">
           <Reveal>
             <p className="label">Contact</p>
             <h2
               id="contact-title"
-              className="mt-4 font-display text-[clamp(2.2rem,5.6vw,4.6rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.01em]"
+              className="mt-4 font-display tracking-[-0.035em] text-[clamp(2.2rem,5.6vw,4.6rem)] font-semibold leading-[1.02]"
             >
               Have a project in mind?
             </h2>
             <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/80 sm:text-lg">
               Tell me what you need: a website, an app, an online store, an AI
               tool or software for your team. I&apos;ll reply with questions, a
-              plan and a quote. Based in Karachi, working with clients
-              everywhere.
+              plan and a quote. Based in Karachi, working with clients in the
+              USA, UK, Europe, Canada and Australia.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Magnetic>
@@ -121,7 +118,6 @@ export function Footer() {
     // the contact cloud fades to a trace here, so it never sits behind the links
     <footer
       className="relative overflow-hidden border-t border-ink/10 pt-12"
-      {...fieldProps({ shape: "monogram", anchor: "right", alpha: 0.06 })}
     >
       <div className="wrap grid gap-10 text-[14px] text-muted sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-20">
         <div className="sm:col-span-2 md:col-span-1">

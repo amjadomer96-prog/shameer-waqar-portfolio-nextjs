@@ -132,7 +132,7 @@ export function ImageTrail() {
         // reduced motion: a still of what the trail leaves behind
         <img src={posterOf(PROJECTS[0])} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
       ) : (
-        <p className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center font-display text-[clamp(1.4rem,3vw,2.4rem)] font-extrabold uppercase text-ink/15">
+        <p className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center font-display tracking-[-0.035em] text-[clamp(1.4rem,3vw,2.4rem)] font-semibold text-ink/15">
           <span className="[@media(pointer:coarse)]:hidden">Move the pointer here</span>
           <span className="hidden [@media(pointer:coarse)]:inline">Tap here</span>
         </p>

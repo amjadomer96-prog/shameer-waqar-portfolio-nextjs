@@ -4,12 +4,10 @@ import { useRef } from "react";
 
 const OPTIONS = [
   { id: "tunnel", label: "Tunnel" },
-  { id: "sphere", label: "Sphere" },
-  { id: "spiral", label: "Spiral" },
   { id: "index", label: "Index" },
 ];
 
-// The four ways to see the same work. A radio group: arrow keys move and
+// The two ways to see the same work. A radio group: arrow keys move and
 // select, like any native one. When 3D can't run, only Index is offered.
 export default function ViewSwitcher({ view, onChange, note }) {
   const group = useRef(null);

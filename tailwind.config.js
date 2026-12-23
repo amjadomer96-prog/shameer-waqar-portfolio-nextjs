@@ -19,6 +19,7 @@ module.exports = {
         ink: token("ink"),
         muted: token("muted"),
         accent: token("accent"),
+        code: token("code"),
       },
       fontFamily: {
         sans: ["var(--font-geist)", "system-ui", "sans-serif"],

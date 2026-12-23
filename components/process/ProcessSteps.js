@@ -162,7 +162,7 @@ function Count({ to, still }) {
 // 04: the suite running: real test names from this site, each ticking green.
 function TestGraphic({ step, progress, still }) {
   return (
-    <Frame progress={progress} still={still} className="bg-[#07080a]">
+    <Frame progress={progress} still={still} className="bg-[#090d0b]">
       <div className="absolute inset-0 flex flex-col p-5 font-mono text-[12px] leading-relaxed sm:p-7 sm:text-[13px]">
         <p className="text-muted">
           $ npm run test:unit <span className="text-ink/60"># this portfolio&apos;s own suite</span>
@@ -178,7 +178,7 @@ function TestGraphic({ step, progress, still }) {
               transition={{ duration: 0.3, delay: 0.3 + i * 0.28, ease: OUT }}
               className="flex gap-2.5"
             >
-              <Check size={15} weight="bold" className="mt-[3px] shrink-0 text-[#3ddc97]" aria-hidden="true" />
+              <Check size={15} weight="bold" className="mt-[3px] shrink-0 text-[#7fe0b0]" aria-hidden="true" />
               <span className="text-ink/85">{t}</span>
             </motion.li>
           ))}
@@ -187,9 +187,9 @@ function TestGraphic({ step, progress, still }) {
           <p className="text-muted">
             Separately, Amariya&apos;s
             <br />
-            booking suite, <span className="text-[#3ddc97]">passing</span>
+            booking suite, <span className="text-[#7fe0b0]">passing</span>
           </p>
-          <p className="font-display text-[clamp(2.6rem,5vw,4rem)] font-extrabold leading-none text-ink">
+          <p className="font-display tracking-[-0.035em] text-[clamp(2.6rem,5vw,4rem)] font-semibold leading-none text-ink">
             <Count to={47} still={still} />
             <span className="ml-2 font-mono text-[12px] font-normal text-muted">tests</span>
           </p>
@@ -233,7 +233,7 @@ function ShipGraphic({ step, progress, still }) {
             <li
               key={s}
               className={`rounded-full px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] backdrop-blur-md transition-colors duration-300 ${
-                i <= stage ? (i === 2 ? "bg-[#3ddc97] text-bg" : "bg-ink text-bg") : "bg-bg/80 text-muted"
+                i <= stage ? (i === 2 ? "bg-[#7fe0b0] text-bg" : "bg-ink text-bg") : "bg-bg/80 text-muted"
               }`}
             >
               {s}
@@ -275,7 +275,7 @@ function HandoverGraphic({ step, progress, still }) {
         </ul>
         <span
           className={`mt-4 flex h-10 items-center justify-center rounded-full text-[14px] font-medium transition-[background-color,color] duration-300 ${
-            done >= 4 ? "bg-[#3ddc97] text-bg" : "bg-ink text-bg"
+            done >= 4 ? "bg-[#7fe0b0] text-bg" : "bg-ink text-bg"
           }`}
         >
           {done >= 4 ? "Published" : "Publish"}
@@ -300,7 +300,7 @@ function Step({ step, i, still }) {
           <motion.span
             aria-hidden="true"
             style={still ? undefined : { transform: numTransform }}
-            className="block font-display text-[clamp(4.5rem,11vw,10rem)] font-extrabold leading-[0.8] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--accent))]"
+            className="block font-display tracking-[-0.035em] text-[clamp(4.5rem,11vw,10rem)] font-semibold leading-[1.02] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--accent))]"
           >
             {pad(i + 1)}
           </motion.span>
@@ -311,7 +311,7 @@ function Step({ step, i, still }) {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.6, ease: OUT }}
           >
-            <h2 className="mt-6 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-extrabold uppercase leading-[0.95]">
+            <h2 className="mt-6 font-display tracking-[-0.035em] text-[clamp(1.8rem,3.4vw,3rem)] font-semibold leading-[1.02]">
               <span className="sr-only">Step {i + 1}: </span>
               {step.title}
             </h2>

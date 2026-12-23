@@ -9,11 +9,11 @@ import { hexToTriplet } from "@/lib/field";
 
 const ORIGIN = { client: "Client", studio: "Studio", own: "Own product", concept: "Concept" };
 
-// Panchang is wide: size each name by its longest word so it never runs off
+// Long words need room: size each name by its longest word so it never runs off
 // the screen ("COMMUNICATION" needs much less than "KRAVE").
 const nameSize = (name) => {
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
-  return `clamp(1.25rem, ${Math.min(9, 66 / longest).toFixed(2)}vw, 9rem)`;
+  return `clamp(1.25rem, ${Math.min(8, 100 / longest).toFixed(2)}vw, 7.5rem)`;
 };
 
 export function Intro() {
@@ -25,7 +25,7 @@ export function Intro() {
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(var(--bg))_0%,rgb(var(--bg)/0.88)_30%,rgb(var(--bg)/0.35)_62%,transparent_82%),linear-gradient(to_right,rgb(var(--bg)/0.55),transparent_70%)]"
       />
       <p className="label rise">Full stack developer · Karachi</p>
-      <h1 className="mt-5 max-w-[14ch] font-display text-[clamp(2.6rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] [text-shadow:0_4px_40px_rgb(10_11_13/0.8)]">
+      <h1 className="mt-5 max-w-[14ch] font-display tracking-[-0.035em] text-[clamp(2.6rem,7.4vw,7rem)] font-semibold leading-[1.02] [text-shadow:0_4px_40px_rgb(12_17_15/0.8)]">
         Walk through the work
       </h1>
       <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">
@@ -60,7 +60,7 @@ export function Segments() {
         <h2
           id={`${p.slug}-name`}
           style={{ fontSize: nameSize(p.name) }}
-          className="mt-4 font-display font-extrabold uppercase leading-[0.88] tracking-[-0.02em] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(10_11_13/0.65)]"
+          className="mt-4 font-display tracking-[-0.035em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(12_17_15/0.65)]"
         >
           {p.name}
         </h2>

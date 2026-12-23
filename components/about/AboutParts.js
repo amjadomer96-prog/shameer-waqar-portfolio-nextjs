@@ -7,8 +7,8 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import { ABOUT, CAPABILITIES, EDUCATION, ROLES } from "@/lib/profile";
 import { ENGAGEMENT } from "@/lib/services";
 import { PROJECTS } from "@/lib/projects";
+import CodeCard from "@/components/about/CodeCard";
 import { useReduced } from "@/components/motion/useReduced";
-import { fieldProps } from "@/lib/field";
 
 const OUT = [0.23, 1, 0.32, 1];
 
@@ -43,8 +43,8 @@ function Words({ text, still }) {
 const AT_A_GLANCE = [
   ["Role", "Full Stack Developer, Legit Design Studio"],
   ["Based in", "Karachi, Pakistan (UTC+5)"],
-  ["Works with", "Clients in Pakistan and abroad"],
-  ["Studio", "Ubaid & Shameer, for larger projects"],
+  ["Works with", "USA, UK, Europe, Canada, Australia"],
+  ["Studio", "Design&Dev, for larger projects"],
 ];
 
 export function AboutHero() {
@@ -56,25 +56,29 @@ export function AboutHero() {
     <header ref={ref} className="relative overflow-hidden pb-20 pt-32 sm:pt-40">
       <div className="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20">
         <div className="lg:order-2">
-          <motion.figure
-            initial={still ? false : { opacity: 0, transform: "translateY(24px) scale(0.97)" }}
-            animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
-            transition={{ duration: 0.9, ease: OUT }}
-            className="relative mx-auto aspect-[4/5] w-full max-w-[min(460px,62vw)] overflow-hidden lg:max-w-[460px] rounded-[24px] bg-surface ring-1 ring-ink/10"
-          >
-            <motion.span style={still ? undefined : { transform: drift }} className="absolute inset-0 block">
-              <Image src={ABOUT.photo} alt={ABOUT.photoAlt} fill priority sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
-            </motion.span>
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/80 to-transparent" />
-            <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-bg/85 px-3.5 py-2 text-[13px] backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#35d6a0]" aria-hidden="true" />
-              Available for new projects
-            </figcaption>
-          </motion.figure>
+          {ABOUT.photo ? (
+            <motion.figure
+              initial={still ? false : { opacity: 0, transform: "translateY(24px) scale(0.97)" }}
+              animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
+              transition={{ duration: 0.9, ease: OUT }}
+              className="relative mx-auto aspect-[4/5] w-full max-w-[min(460px,62vw)] overflow-hidden lg:max-w-[460px] rounded-[24px] bg-surface ring-1 ring-ink/10"
+            >
+              <motion.span style={still ? undefined : { transform: drift }} className="absolute inset-0 block">
+                <Image src={ABOUT.photo} alt={ABOUT.photoAlt} fill priority sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
+              </motion.span>
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/80 to-transparent" />
+              <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-bg/85 px-3.5 py-2 text-[13px] backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-[#7fe0b0]" aria-hidden="true" />
+                Available for new projects
+              </figcaption>
+            </motion.figure>
+          ) : (
+            <CodeCard />
+          )}
         </div>
         <div>
           <p className="label">About</p>
-          <h1 className="mt-5 max-w-[12ch] font-display text-[clamp(2.4rem,5.6vw,5.4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em]">
+          <h1 className="mt-5 max-w-[12ch] font-display tracking-[-0.035em] text-[clamp(2.4rem,5.6vw,5.4rem)] font-semibold leading-[1.02]">
             <Words text={ABOUT.heading} still={still} />
           </h1>
           <motion.p
@@ -126,7 +130,7 @@ function Stat({ value, label, i, still }) {
   return (
     <div className="flex flex-col-reverse justify-end border-t border-ink/15 pt-5">
       <dt className="mt-3 max-w-[20ch] text-[15px] leading-snug text-muted">{label}</dt>
-      <dd className="whitespace-nowrap font-display text-[clamp(1.9rem,2.4vw,2.6rem)] font-extrabold leading-none tracking-[-0.02em]">
+      <dd className="whitespace-nowrap font-display tracking-[-0.035em] text-[clamp(1.9rem,2.4vw,2.6rem)] font-semibold leading-none">
         {pre && <span className="text-accent">{pre}</span>}
         <span ref={el} className="tabular-nums">
           {num ?? ""}
@@ -192,7 +196,7 @@ function Build({ local }) {
               </span>
               <span>
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">{project?.name}</span>
-                <span className="mt-2 flex items-start justify-between gap-2 font-display text-[clamp(0.95rem,1.2vw,1.15rem)] font-extrabold uppercase leading-[1] transition-colors duration-150 group-hover:text-accent">
+                <span className="mt-2 flex items-start justify-between gap-2 font-display tracking-[-0.035em] text-[clamp(0.95rem,1.2vw,1.15rem)] font-semibold leading-[1.02] transition-colors duration-150 group-hover:text-accent">
                   {c.title}
                   <ArrowUpRight size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
                 </span>
@@ -212,7 +216,7 @@ function How({ local }) {
       {ENGAGEMENT.map(([t, d], i) => (
         <li key={t} className="bg-bg p-6 lg:p-7">
           <Rise local={local} at={0.04 + i * 0.09}>
-            <span className="font-display text-[2.2rem] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.2px_rgb(var(--accent))]">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-display tracking-[-0.035em] text-[2.2rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1.2px_rgb(var(--accent))]">{String(i + 1).padStart(2, "0")}</span>
             <h3 className="mt-4 text-[1.15rem] font-semibold tracking-[-0.02em]">{t}</h3>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">{d}</p>
           </Rise>
@@ -228,7 +232,7 @@ function Experience({ local }) {
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
       <Rise local={local} at={0.05}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ink/15 pt-5">
-          <h3 className="font-display text-[clamp(1.3rem,2vw,1.8rem)] font-extrabold uppercase">{role.title}</h3>
+          <h3 className="font-display tracking-[-0.035em] text-[clamp(1.3rem,2vw,1.8rem)] font-semibold ">{role.title}</h3>
           <p className="font-mono text-[13px] text-muted">{role.period}</p>
         </div>
         <p className="mt-1 text-[15px] text-accent">{role.org}</p>
@@ -291,12 +295,12 @@ function Panel({ c, i, progress, still }) {
 function ChapterHead({ c, i }) {
   return (
     <div className="flex items-end gap-6">
-      <span aria-hidden="true" className="font-display text-[clamp(3rem,6vw,5.5rem)] font-extrabold leading-[0.8] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--accent))]">
+      <span aria-hidden="true" className="font-display tracking-[-0.035em] text-[clamp(3rem,6vw,5.5rem)] font-semibold leading-[1.02] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--accent))]">
         {String(i + 1).padStart(2, "0")}
       </span>
       <div>
         <p className="label">{c.label}</p>
-        <h2 className="mt-3 max-w-[24ch] font-display text-[clamp(1.4rem,2.4vw,2.3rem)] font-extrabold uppercase leading-[0.95]">{c.title}</h2>
+        <h2 className="mt-3 max-w-[24ch] font-display tracking-[-0.035em] text-[clamp(1.4rem,2.4vw,2.3rem)] font-semibold leading-[1.02]">{c.title}</h2>
       </div>
     </div>
   );
@@ -345,12 +349,12 @@ export function AboutChapters() {
         {CHAPTERS.map((c, i) => (
           <section key={c.id} id={c.id} aria-labelledby={`${c.id}-title`} className="wrap scroll-mt-24 border-b border-ink/10 py-20 sm:py-28">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
-              <span aria-hidden="true" className="font-display text-[clamp(3rem,12vw,5rem)] font-extrabold leading-[0.8] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--accent))]">
+              <span aria-hidden="true" className="font-display tracking-[-0.035em] text-[clamp(3rem,12vw,5rem)] font-semibold leading-[1.02] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--accent))]">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div>
                 <p className="label">{c.label}</p>
-                <h2 id={`${c.id}-title`} className="mt-3 max-w-[22ch] font-display text-[clamp(1.5rem,6vw,2.4rem)] font-extrabold uppercase leading-[0.95]">
+                <h2 id={`${c.id}-title`} className="mt-3 max-w-[22ch] font-display tracking-[-0.035em] text-[clamp(1.5rem,6vw,2.4rem)] font-semibold leading-[1.02]">
                   {c.title}
                 </h2>
               </div>
@@ -372,15 +376,12 @@ export function AboutChapters() {
 function Pinned({ still }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  // fieldProps sets its own style (the accent), so merge the height into it
-  const field = fieldProps({ shape: "wave", anchor: "back", alpha: 0.06 });
   return (
     <section
       ref={ref}
       aria-label="About, in four chapters"
-      className="relative border-t border-ink/10 bg-bg"
-      {...field}
-      style={{ ...field.style, height: `${N * 100}svh` }}
+      className="relative border-t border-ink/10"
+      style={{ height: `${N * 100}svh` }}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div className="wrap grid h-full grid-cols-[180px_minmax(0,1fr)] gap-14 pb-10 pt-24">

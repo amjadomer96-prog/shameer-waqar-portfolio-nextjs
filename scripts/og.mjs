@@ -12,9 +12,9 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public/og");
 const font = fs.readFileSync(path.join(ROOT, "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf"));
 
-const BG = "#0A0B0D";
-const INK = "#EDECE8";
-const MUTED = "#9297A0";
+const BG = "#0C110F";
+const INK = "#F1EEE4";
+const MUTED = "#98A39B";
 
 // screens are embedded as data URIs, resized first to keep the render light
 async function img(src, width) {
@@ -59,14 +59,14 @@ function browser(src, domain, { left, top, width, height }) {
         flexDirection: "column",
         borderRadius: 16,
         overflow: "hidden",
-        background: "#111317",
+        background: "#131A17",
         border: "1px solid rgba(237,236,232,0.12)",
         boxShadow: "0 50px 100px rgba(0,0,0,0.7)",
       },
     },
     h(
       "div",
-      { style: { display: "flex", alignItems: "center", gap: 8, height: 36, padding: "0 14px", background: "#191c21", color: MUTED, fontSize: 15 } },
+      { style: { display: "flex", alignItems: "center", gap: 8, height: 36, padding: "0 14px", background: "#1B2420", color: MUTED, fontSize: 15 } },
       h("div", { style: { width: 10, height: 10, borderRadius: 5, background: "rgba(237,236,232,0.16)" } }),
       h("div", { style: { width: 10, height: 10, borderRadius: 5, background: "rgba(237,236,232,0.16)" } }),
       h("div", { style: { width: 10, height: 10, borderRadius: 5, background: "rgba(237,236,232,0.16)" } }),
