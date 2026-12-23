@@ -8,7 +8,7 @@ const vtt = (cues) => `WEBVTT\n\n${cues.map(([a, b, t]) => `${stamp(a)} --> ${st
 for (const p of PROJECTS) {
   fs.writeFileSync(
     `public/work/${p.slug}/teaser.vtt`,
-    vtt([[0, 1.2, `[No sound] The name ${p.name} in large type.`], [1.2, 4.2, `Screens of ${p.name} move past in 3D: ${p.kind}.`], [4.2, 6, "A tilted wall of its screens."]])
+    vtt([[0, 1.5, `[No sound] Close on a screen showing ${p.name}.`], [1.5, 4.1, `The view pulls back to the whole device, with the name ${p.name} in solid letters: ${p.kind}.`], [4.1, 6.8, "More of its screens fly out of the display and hang around it."], [6.8, 8, "They fold back in, and the view returns to the screen."]])
   );
 }
 fs.writeFileSync("public/reel.vtt", vtt(PROJECTS.map((p, i) => [i * 1.9, (i + 1) * 1.9, `${i ? "" : "[No sound] "}${p.name}: ${p.kind}.`])));

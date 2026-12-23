@@ -38,10 +38,9 @@ export default function Home() {
           <World />
           <section id="index" aria-labelledby="index-title" className="relative bg-bg pb-24 pt-28 sm:pt-36">
             <div className="wrap">
-              <p className="label">Index</p>
               <h2
                 id="index-title"
-                className="mt-4 font-display tracking-[-0.03em] text-[clamp(2rem,5vw,4.2rem)] font-semibold leading-[1.02]"
+                className="font-display tracking-[-0.03em] text-[clamp(2rem,5vw,4.2rem)] font-semibold leading-[1.02]"
               >
                 All {VISIBLE_PROJECTS.length} projects
               </h2>

@@ -349,6 +349,13 @@ html[data-finish] .view-switcher {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  main[data-js] .intro {
+    height: 460svh;
+  }
+  main[data-js] .intro-stage {
+    position: sticky;
+    top: 0;
+  }
   main[data-js] .act:not(.flat) {
     height: var(--long);
   }

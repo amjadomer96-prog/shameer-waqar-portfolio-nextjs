@@ -38,8 +38,8 @@ export default function Intro({ count }) {
     };
   }, []);
   return (
-    <header ref={section} id="top" className="pointer-events-none relative motion-safe:h-[460svh]">
-      <div className="relative isolate h-[100svh] min-h-[560px] overflow-hidden motion-safe:sticky motion-safe:top-0">
+    <header ref={section} id="top" className="pointer-events-none intro relative">
+      <div className="relative isolate h-[100svh] min-h-[560px] overflow-hidden intro-stage">
         <div aria-hidden="true" className={`absolute inset-0 -z-10 bg-bg transition-opacity duration-700 ${live ? "opacity-0" : ""}`} />
         <img
           src={PHOTO}

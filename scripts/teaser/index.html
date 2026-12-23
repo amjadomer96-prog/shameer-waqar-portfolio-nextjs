@@ -1,111 +1,13 @@
 <!doctype html>
 <meta charset="utf-8" />
-<!-- A six second loop for one project, drawn by a GSAP timeline that render.mjs
-     steps through frame by frame. window.setup(data) builds it; window.seek(t)
-     moves it. -->
-<style>
-  @font-face { font-family: Switzer; src: url("../../app/fonts/switzer-variable.woff2"); font-weight: 100 900; }
-  * { box-sizing: border-box; margin: 0; }
-  body { width: 960px; height: 600px; overflow: hidden; background: #0c110f; font-family: Switzer; color: #f1eee4; }
-  .abs, .fill { position: absolute; }
-  .fill { inset: 0; }
-  #field { background: var(--a); color: var(--on); overflow: hidden; }
-  .row { position: absolute; left: 0; white-space: nowrap; font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
-  .row span { display: inline-block; padding-right: 0.32em; }
-  .ghost { opacity: 0.2; }
-  #name { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; overflow: hidden; }
-  #name i { font-style: normal; display: inline-block; white-space: pre; }
-  #stage { background: radial-gradient(90% 90% at 70% 20%, color-mix(in srgb, var(--a) 26%, #0c110f), #0c110f 70%); perspective: 1300px; overflow: hidden; }
-  #rig { position: absolute; inset: 0; transform-style: preserve-3d; }
-  .panel { position: absolute; left: 50%; top: 50%; width: 640px; height: 400px; margin: -200px 0 0 -320px; border-radius: 14px; overflow: hidden; background: #131a17; box-shadow: 0 60px 90px -40px rgb(0 0 0 / 0.8); backface-visibility: hidden; }
-  .panel img, .cell img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
-  #cap { left: 36px; bottom: 30px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
-  #cap small { display: block; font-size: 17px; font-weight: 400; letter-spacing: 0; opacity: 0.72; }
-  #grid { left: -120px; top: -260px; width: 1200px; height: 1100px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; transform: rotate(-11deg); }
-  .col { display: grid; gap: 18px; align-content: start; }
-  .cell { height: 176px; border-radius: 10px; overflow: hidden; background: #131a17; }
-  #wipe div { position: absolute; bottom: 0; height: 100%; width: 16.8%; background: var(--a); transform-origin: 50% 100%; }
-</style>
-<div id="stage" class="fill"><div id="rig"></div></div>
-<div id="wall" class="fill" style="background:#0c110f;overflow:hidden"><div id="grid" class="abs"></div></div>
-<div id="cap" class="abs"></div>
-<div id="field" class="fill"></div>
-<div id="wipe" class="fill"></div>
-<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
-<script>
-  const $ = (q) => document.querySelector(q);
-  const el = (html, into) => { into.insertAdjacentHTML("beforeend", html); return into.lastElementChild; };
-  let live = [], frames = [], tl;
-  const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; });
-
-  window.setup = async ({ name, kind, accent, variant, stills, rec }) => {
-    const n = parseInt(accent.slice(1), 16);
-    const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-    document.documentElement.style.setProperty("--a", accent);
-    document.documentElement.style.setProperty("--on", lum > 0.5 ? "#0c110f" : "#f1eee4");
-    frames = await Promise.all(rec.map(load));
-    await Promise.all(stills.map(load));
-    await document.fonts.load("600 40px Switzer");
-    const s = (i) => stills[i % stills.length];
-    // the opening: the name, over rows of itself
-    const size = Math.min(170, 860 / (name.length * 0.54));
-    const rows = [0, 1, 2, 3, 4].filter((r) => r !== 2).map((r) =>
-      el(`<div class="row ghost" style="font-size:${size}px;top:${300 + (r - 2) * size * 1.02 - size / 2}px">${`<span>${name}</span>`.repeat(8)}</div>`, $("#field")));
-    const title = el(`<div id="name" style="font-size:${size}px;top:${300 - size * 0.55}px">${[...name].map((c) => `<i>${c}</i>`).join("")}</div>`, $("#field"));
-    $("#cap").innerHTML = `${name}<small>${kind}</small>`;
-    for (let i = 0; i < 6; i++) el(`<div style="left:${(i * 100) / 6}%"></div>`, $("#wipe"));
-    const rig = $("#rig");
-    const panel = (src) => el(`<div class="panel"><img src="${src}"></div>`, rig);
-    const main = panel(s(0));
-    live = [main.firstChild];
-    const cols = [0, 1, 2, 3].map((c) => {
-      const col = el('<div class="col"></div>', $("#grid"));
-      for (let r = 0; r < 6; r++) el(`<div class="cell"><img src="${s(c * 2 + r + 1)}"></div>`, col);
-      return col;
-    });
-
-    tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-    // 0.0 name arrives, rows run past each other
-    rows.forEach((r, i) => tl.fromTo(r, { x: i % 2 ? -900 : -200 }, { x: i % 2 ? -400 : -700, duration: 1.7 }, 0));
-    tl.fromTo(rows, { opacity: 0 }, { opacity: 0.2, duration: 0.3 }, 0.12);
-    tl.fromTo(title.children, { yPercent: 115 }, { yPercent: 0, duration: 0.6, ease: "power4.out", stagger: 0.3 / name.length }, 0.08);
-    tl.to("#field", { clipPath: "inset(0 0 100% 0)", duration: 0.6, ease: "power4.inOut" }, 1.15).set("#field", { clipPath: "inset(0 0 100% 0)" }, 1.8);
-    tl.set("#field", { clipPath: "inset(0 0 0% 0)" }, 0);
-    // 1.2 the screens, one of three moves
-    if (variant === 0) {
-      const back = [1, 2].map((i) => panel(s(i)));
-      gsap.set(back[0], { x: -190, y: -120, z: -260, opacity: 0.55 });
-      gsap.set(back[1], { x: 230, y: 130, z: -420, opacity: 0.4 });
-      tl.fromTo(rig, { rotationX: 52, rotationZ: -26, rotationY: 8, scale: 1.5, y: 60 }, { rotationX: 20, rotationZ: -9, rotationY: -8, scale: 1.02, y: -10, duration: 2.1, ease: "power3.out" }, 1.15);
-      tl.to(rig, { rotationX: 6, rotationZ: 0, rotationY: 6, scale: 1.12, duration: 1.4, ease: "power2.inOut" }, 3.1);
-    } else if (variant === 1) {
-      const n = 6;
-      for (let i = 1; i < n; i++) panel(s(i));
-      [...rig.children].forEach((p, i) => gsap.set(p, { rotationY: (i * 360) / n, transformOrigin: "50% 50% -590px", scale: 0.92 }));
-      tl.fromTo(rig, { rotationY: -200, z: -900, rotationX: -16 }, { rotationY: -14, z: 40, rotationX: -5, duration: 2.5, ease: "power3.out", transformOrigin: "50% 50% -590px" }, 1.1);
-      tl.to(rig, { rotationY: 10, z: 130, rotationX: 0, duration: 1.0, ease: "power1.inOut" }, 3.5);
-    } else {
-      const far = [1, 2, 3, 4].map((i) => panel(s(i)));
-      far.forEach((p, i) => gsap.set(p, { x: (i % 2 ? 1 : -1) * (270 + i * 30), y: (i < 2 ? -1 : 1) * 110, z: 250 + i * 330, rotationY: (i % 2 ? -1 : 1) * 24 }));
-      tl.fromTo(rig, { z: -1750, rotationZ: 7 }, { z: -60, rotationZ: 0, duration: 2.7, ease: "power2.out" }, 1.05);
-      far.forEach((p, i) => tl.to(p, { opacity: 0, duration: 0.25 }, 1.5 + (4 - i) * 0.17));
-      tl.to(rig, { z: 130, rotationX: 4, rotationY: -5, duration: 1.0, ease: "power1.inOut" }, 3.5);
-    }
-    tl.fromTo("#cap", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.1);
-    // 4.35 a wall of its screens
-    tl.fromTo("#wall", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.55, ease: "power4.inOut" }, 4.2);
-    cols.forEach((c, i) => tl.fromTo(c, { y: i % 2 ? -260 : 120 }, { y: i % 2 ? 60 : -210, duration: 1.8, ease: "power1.out" }, 4.2));
-    tl.to("#cap", { opacity: 0, duration: 0.2 }, 4.15);
-    // 5.35 back to the colour it opened on, so the loop has no seam
-    tl.fromTo("#wipe div", { scaleY: 0 }, { scaleY: 1, duration: 0.42, ease: "power3.inOut", stagger: 0.035 }, 5.36);
-    tl.set({}, {}, 6);
-  };
-  window.seek = async (t) => {
-    if (frames.length) {
-      const f = frames[Math.max(0, Math.min(frames.length - 1, Math.floor((t - 1.2) * 24)))];
-      live.forEach((i) => (i.src !== f.src) && (i.src = f.src));
-      await Promise.all(live.map((i) => i.decode().catch(() => {})));
-    }
-    tl.seek(t);
-  };
+<!-- The stage render.mjs photographs frame by frame. See film.js. -->
+<style>body { margin: 0; background: #0c110f; } canvas { display: block; width: 960px; height: 600px; }</style>
+<canvas id="film"></canvas>
+<script type="importmap">
+  { "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/examples/": "/node_modules/three/examples/",
+    "motion/react": "data:text/javascript,export const frame={},cancelFrame=()=>{}"
+  } }
 </script>
+<script type="module" src="/scripts/teaser/film.js"></script>
