@@ -27,7 +27,7 @@ function Clock() {
     return () => clearInterval(id);
   }, []);
   return (
-    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+    <span className="text-[13px] text-muted">
       Karachi <span className="tabular-nums text-ink">{now ?? "--:--"}</span>
       <span className="mx-2 text-ink/25" aria-hidden="true">
         /
@@ -53,7 +53,7 @@ export default function Chrome() {
       <div className="mx-auto flex h-16 max-w-[1480px] items-center justify-between gap-3 px-[clamp(16px,3vw,40px)]">
         <a
           href="/"
-          className="pointer-events-auto -ml-2 flex h-11 items-center gap-2 whitespace-nowrap px-2 font-display tracking-[-0.035em] text-[13px] font-semibold tracking-[0.02em]"
+          className="pointer-events-auto -ml-2 flex h-11 items-center gap-2 whitespace-nowrap px-2 font-display tracking-[-0.03em] text-[13px] font-semibold tracking-[0.02em]"
         >
           <span className="text-accent" aria-hidden="true">
             +

@@ -18,7 +18,7 @@ const PRESET_NAMES = {
   gridDive: "Grid dive",
 };
 const select =
-  "h-11 rounded-full border border-ink/15 bg-bg px-4 font-mono text-[12px] uppercase tracking-[0.1em] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "h-11 rounded-full border border-ink/15 bg-bg px-4 text-[13px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 // 1. Any project's frames in any of the nine showcase presets.
 export function PresetPlayground() {
@@ -132,7 +132,7 @@ export function ImageTrail() {
         // reduced motion: a still of what the trail leaves behind
         <img src={posterOf(PROJECTS[0])} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
       ) : (
-        <p className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center font-display tracking-[-0.035em] text-[clamp(1.4rem,3vw,2.4rem)] font-semibold text-ink/15">
+        <p className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center font-display tracking-[-0.03em] text-[clamp(1.4rem,3vw,2.4rem)] font-semibold text-ink/15">
           <span className="[@media(pointer:coarse)]:hidden">Move the pointer here</span>
           <span className="hidden [@media(pointer:coarse)]:inline">Tap here</span>
         </p>

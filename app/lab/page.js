@@ -27,7 +27,7 @@ function Experiment({ n, title, how, children }) {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)]">
         <div>
           <p className="label">Experiment {String(n).padStart(2, "0")}</p>
-          <h2 id={`lab-${n}`} style={{ fontSize: headSize(title) }} className="mt-4 font-display tracking-[-0.035em] font-semibold leading-[1.02]">
+          <h2 id={`lab-${n}`} style={{ fontSize: headSize(title) }} className="mt-4 font-display tracking-[-0.03em] font-semibold leading-[1.02]">
             {title}
           </h2>
           <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-muted">{how}</p>

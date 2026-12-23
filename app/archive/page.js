@@ -41,7 +41,7 @@ export default function ArchivePage() {
                 className="group grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-8 sm:grid-cols-[4rem_minmax(0,0.5fr)_minmax(0,1fr)]"
               >
                 <span className="font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
-                <span style={{ fontSize: nameSize(s.name) }} className="font-display tracking-[-0.035em] font-semibold leading-none group-hover:text-accent">
+                <span style={{ fontSize: nameSize(s.name) }} className="font-display tracking-[-0.03em] font-semibold leading-none group-hover:text-accent">
                   {s.name}
                 </span>
                 <span className="col-start-2 max-w-[56ch] text-[15px] leading-relaxed text-muted sm:col-start-3">

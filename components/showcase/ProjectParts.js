@@ -18,7 +18,7 @@ export function ProjectHeader({ project, className = "", size = "lg" }) {
       </p>
       <h2
         id={`${project.slug}-title`}
-        className={`mt-3 font-semibold leading-[0.95] tracking-[-0.045em] ${scale}`}
+        className={`mt-3 font-semibold leading-[0.95] tracking-[-0.035em] ${scale}`}
       >
         {project.name}
       </h2>

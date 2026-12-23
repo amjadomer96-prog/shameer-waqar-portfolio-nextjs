@@ -1,23 +1,19 @@
-import { Instrument_Sans, Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import TextMotion from "@/components/motion/TextMotion";
 import { Backdrop, Cursor } from "@/components/gl/GL";
 import { MotionProvider } from "@/components/motion/useReduced";
 import { SITE_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, HOME_TITLE, NAME, social } from "@/lib/seo";
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
-
-// Display face for project names and page titles.
-const display = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["600"],
-  variable: "--font-display",
+// One family for everything but code (Switzer, Fontshare, self-hosted).
+const switzer = localFont({
+  src: "./fonts/switzer-variable.woff2",
+  weight: "100 900",
+  variable: "--font-switzer",
   display: "swap",
 });
 
@@ -49,7 +45,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${display.variable}`}>
+    <html lang="en" className={`${switzer.variable} ${geistMono.variable}`}>
       <body>
         {/* without JavaScript nothing animates in, so show everything */}
         <noscript>
@@ -65,6 +61,7 @@ export default function RootLayout({ children }) {
         <Backdrop />
         <MotionProvider>{children}</MotionProvider>
         <Cursor />
+        <TextMotion />
       </body>
     </html>
   );

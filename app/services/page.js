@@ -9,6 +9,7 @@ import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/PaletteLoader";
 import PageHead from "@/components/site/PageHead";
 import { Scene } from "@/components/gl/GL";
+import VelocityRows from "@/components/motion/VelocityRows";
 import Reveal from "@/components/motion/Reveal";
 import { Contact, Footer } from "@/components/site/Sections";
 
@@ -21,7 +22,7 @@ export const metadata = {
   ...social({ title: page.title, description: page.description, url: pageUrl("services") }),
 };
 
-const H2 = "font-display tracking-[-0.035em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
+const H2 = "font-display tracking-[-0.03em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
 
 // One service: what it is, what it covers, and the shipped work behind it.
 function Service({ s, i }) {
@@ -34,7 +35,7 @@ function Service({ s, i }) {
     >
       <span className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</span>
       <div>
-        <h3 className="font-display tracking-[-0.035em] text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-[1.02]">{s.title}</h3>
+        <h3 className="font-display tracking-[-0.03em] text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-[1.02]">{s.title}</h3>
         <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">{s.line}</p>
         <ul className="mt-6 flex flex-wrap gap-2">
           {s.covers.map((c) => (
@@ -115,6 +116,8 @@ export default function ServicesPage() {
           </ol>
         </section>
 
+        <VelocityRows rows={[["Websites", "Mobile apps", "AI agents"], ["Online stores", "3D", "Business software"]]} />
+
         <section aria-labelledby="how-title" className="border-t border-ink/10 py-24 sm:py-32">
           <div className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)]">
             <p className="label">How we work together</p>
@@ -124,7 +127,7 @@ export default function ServicesPage() {
             <ol className="mt-14 grid gap-px overflow-hidden rounded-[16px] bg-ink/10 ring-1 ring-ink/10 sm:grid-cols-2 lg:grid-cols-3">
               {ENGAGEMENT.map(([t, d], i) => (
                 <Reveal as="li" key={t} delay={0.05 * i} className="bg-bg p-7 sm:p-9">
-                  <span className="font-display tracking-[-0.035em] text-[2.4rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1.2px_rgb(var(--accent))]">
+                  <span className="font-display tracking-[-0.03em] text-[2.4rem] font-semibold leading-none text-accent">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="mt-5 text-[1.25rem] font-semibold tracking-[-0.02em]">{t}</h3>

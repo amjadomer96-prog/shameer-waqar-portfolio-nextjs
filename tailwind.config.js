@@ -22,9 +22,9 @@ module.exports = {
         code: token("code"),
       },
       fontFamily: {
-        sans: ["var(--font-geist)", "system-ui", "sans-serif"],
+        sans: ["var(--font-switzer)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-        display: ["var(--font-display)", "var(--font-geist)", "sans-serif"],
+        display: ["var(--font-switzer)", "system-ui", "sans-serif"],
       },
       maxWidth: {
         wrap: "1240px",

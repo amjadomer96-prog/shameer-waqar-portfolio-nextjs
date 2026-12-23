@@ -49,7 +49,7 @@ function Loader({ progress, done }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed bottom-6 left-[clamp(16px,3vw,40px)] z-nav rounded-full bg-bg/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted backdrop-blur-md transition-opacity duration-500 ${
+      className={`pointer-events-none fixed bottom-6 left-[clamp(16px,3vw,40px)] z-nav rounded-full bg-bg/70 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md transition-opacity duration-500 ${
         done ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -70,7 +70,7 @@ function HoverLabel() {
   return (
     <p
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display tracking-[-0.035em] text-[clamp(1.6rem,4vw,3.2rem)] font-semibold leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(12_17_15/0.9)] ${
+      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display tracking-[-0.03em] text-[clamp(1.6rem,4vw,3.2rem)] font-semibold leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(12_17_15/0.9)] ${
         p ? "opacity-100" : "opacity-0"
       }`}
     >

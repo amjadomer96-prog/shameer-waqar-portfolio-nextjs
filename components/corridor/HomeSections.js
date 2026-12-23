@@ -25,7 +25,7 @@ export function Intro() {
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(var(--bg))_0%,rgb(var(--bg)/0.88)_30%,rgb(var(--bg)/0.35)_62%,transparent_82%),linear-gradient(to_right,rgb(var(--bg)/0.55),transparent_70%)]"
       />
       <p className="label rise">Full stack developer · Karachi</p>
-      <h1 className="mt-5 max-w-[14ch] font-display tracking-[-0.035em] text-[clamp(2.6rem,7.4vw,7rem)] font-semibold leading-[1.02] [text-shadow:0_4px_40px_rgb(12_17_15/0.8)]">
+      <h1 className="mt-5 max-w-[14ch] font-display tracking-[-0.03em] text-[clamp(2.6rem,7.4vw,7rem)] font-semibold leading-[1.02] [text-shadow:0_4px_40px_rgb(12_17_15/0.8)]">
         Walk through the work
       </h1>
       <p className="rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">
@@ -49,7 +49,7 @@ export function Segments() {
       className="pointer-events-none relative grid min-h-[100svh] place-items-center px-[clamp(16px,3vw,40px)] text-center"
     >
       <div className="max-w-[min(92vw,1100px)] [&_a]:pointer-events-auto">
-        <p className="inline-block rounded-full bg-bg/75 px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.18em] text-accent backdrop-blur-md">
+        <p className="inline-block rounded-full bg-bg/75 px-3 py-1.5 text-[13px] text-accent backdrop-blur-md">
           <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
           <span className="text-muted"> / {VISIBLE_PROJECTS.length}</span>
           <span className="mx-3 text-ink/25" aria-hidden="true">
@@ -60,7 +60,7 @@ export function Segments() {
         <h2
           id={`${p.slug}-name`}
           style={{ fontSize: nameSize(p.name) }}
-          className="mt-4 font-display tracking-[-0.035em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(12_17_15/0.65)]"
+          className="mt-4 font-display tracking-[-0.03em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_2px_30px_rgb(12_17_15/0.65)]"
         >
           {p.name}
         </h2>

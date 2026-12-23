@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { whenEngaged } from "@/lib/whenEngaged";
 
-const SCENES = { stars: () => import("./stars"), layers: () => import("./layers") };
+const SCENES = { stars: () => import("./stars"), layers: () => import("./layers"), blob: () => import("./blob") };
 
 // A decorative three.js scene that fills its parent. Loads on the visitor's
 // first move (or after a few seconds); reduced motion gets one still frame.
@@ -15,8 +15,9 @@ export function Scene({ name, className = "" }) {
   useEffect(() => {
     let stop;
     let gone = false;
+    let cancel;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cancel = whenEngaged(async () => {
+    const begin = async () => {
       const { default: start } = await SCENES[name]();
       if (gone || !ref.current) return;
       try {
@@ -25,9 +26,20 @@ export function Scene({ name, className = "" }) {
       } catch {
         // no WebGL: the page simply has no backdrop
       }
-    }, 2500);
+    };
+    // scenes far down the page are only built as they come near
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        cancel = whenEngaged(begin, 2500);
+      },
+      { rootMargin: "40% 0px" }
+    );
+    io.observe(ref.current);
     return () => {
       gone = true;
+      io.disconnect();
       cancel?.();
       stop?.();
     };

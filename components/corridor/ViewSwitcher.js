@@ -26,7 +26,7 @@ export default function ViewSwitcher({ view, onChange, note }) {
   return (
     <div className="fixed bottom-5 right-[clamp(16px,3vw,40px)] z-nav flex flex-col items-end gap-2">
       {note && (
-        <p className="rounded-full bg-bg/80 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted backdrop-blur-md">
+        <p className="rounded-full bg-bg/80 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md">
           {note}
         </p>
       )}
@@ -48,7 +48,7 @@ export default function ViewSwitcher({ view, onChange, note }) {
               tabIndex={on ? 0 : -1}
               data-view={o.id}
               onClick={() => onChange(o.id)}
-              className={`h-9 rounded-full px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-150 ${
+              className={`h-9 rounded-full px-3.5 text-[13px] transition-colors duration-150 ${
                 on ? "bg-ink text-bg" : "text-muted hover:text-ink"
               }`}
             >

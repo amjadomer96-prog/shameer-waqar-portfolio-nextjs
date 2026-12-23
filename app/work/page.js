@@ -35,7 +35,7 @@ export default function WorkPage() {
             {ALSO_SHIPPED.map((s) => (
               <li key={s.name}>
                 <a href={s.href} target="_blank" rel="noopener noreferrer" className="group block">
-                  <span className="font-display tracking-[-0.035em] text-[1.25rem] font-semibold group-hover:text-accent">{s.name}</span>
+                  <span className="font-display tracking-[-0.03em] text-[1.25rem] font-semibold group-hover:text-accent">{s.name}</span>
                   <span className="mt-1 block max-w-[52ch] text-[15px] text-muted">{s.line}</span>
                 </a>
               </li>

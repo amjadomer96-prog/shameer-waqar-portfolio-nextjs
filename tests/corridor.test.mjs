@@ -236,3 +236,15 @@ test("the contact terminal answers its commands and never throws on odd input", 
   assert.deepEqual(run("   ", data).lines, []);
   assert.match(run("<script>", data).lines[0], /not a command/);
 });
+
+test("every visible project has its motion teaser, and none is heavy", async () => {
+  const { teaserOf } = await import("../lib/projects.js");
+  for (const p of PROJECTS) {
+    const { src, poster } = teaserOf(p);
+    for (const [f, max] of [[src, 1600], [src.replace(".mp4", ".webm"), 1000], [poster, 120]]) {
+      const file = new URL(`../public${f}`, import.meta.url);
+      assert.ok(fs.existsSync(file), `${f} missing`);
+      assert.ok(fs.statSync(file).size / 1024 < max, `${f} is ${Math.round(fs.statSync(file).size / 1024)} KB`);
+    }
+  }
+});

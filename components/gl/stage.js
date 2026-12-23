@@ -48,5 +48,7 @@ export function startStage(canvas, setup, { still = false } = {}) {
       [].concat(o.material ?? []).forEach((m) => m.dispose());
     });
     renderer.dispose();
+    // browsers allow only so many live contexts; hand this one back now
+    renderer.forceContextLoss();
   };
 }

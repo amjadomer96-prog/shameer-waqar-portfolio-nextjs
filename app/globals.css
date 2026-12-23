@@ -32,7 +32,7 @@
   body {
     background: rgb(var(--bg));
     color: rgb(var(--ink));
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-switzer), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -73,15 +73,9 @@
     padding-right: var(--gx);
   }
 
-  /* small mono label used for section and project metadata */
+  /* a quiet label for section and project metadata */
   .label {
-    @apply font-mono text-[12px] uppercase leading-none tracking-[0.14em] text-muted;
-  }
-
-  /* section labels read as code comments; the slashes are not spoken */
-  p.label::before {
-    content: "// " / "";
-    @apply text-accent;
+    @apply text-[14px] leading-[1.3] text-muted;
   }
 
   .btn {
@@ -320,4 +314,10 @@ main[data-view="index"] [data-segment] {
 @keyframes code-in {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
+}
+
+/* room for letter tails inside the headings' line masks (TextMotion) */
+.split-line-mask {
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
 }

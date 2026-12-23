@@ -150,7 +150,7 @@ export default function Skills3D() {
   const heading = (
     <>
       <p className="label">Skills</p>
-      <h2 id="skills-title" className="mt-4 max-w-[14ch] text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1] tracking-[-0.045em]">
+      <h2 id="skills-title" className="mt-4 max-w-[14ch] text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1] tracking-[-0.035em]">
         The stack I build with.
       </h2>
     </>

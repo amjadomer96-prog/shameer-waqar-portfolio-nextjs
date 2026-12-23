@@ -1,24 +1,29 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { motion, useSpring, useTransform, useVelocity } from "motion/react";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import { PROJECTS } from "@/lib/projects";
+import { PROJECTS, teaserOf } from "@/lib/projects";
 import { hexToTriplet } from "@/lib/field";
 import Reveal from "@/components/motion/Reveal";
 import { useReduced } from "@/components/motion/useReduced";
 
-// One picture per project for the hover preview, cropped to the card.
-const PREVIEW = {
-  "lds-library": { src: "/work/lds-library/poster.webp", shape: "aspect-[16/10]", pos: "object-left-top" },
-  amariya: { src: "/work/amariya/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
-  "boost-drink": { src: "/work/boost-drink/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
-  revocalize: { src: "/work/revocalize/poster.webp", shape: "aspect-[16/10]", pos: "object-center" },
-  safalife: { src: "/images/shot-salah.jpg", shape: "aspect-[4/5]", pos: "object-top" },
-};
-
 const FOLLOW = { stiffness: 220, damping: 26, mass: 0.6 };
+
+function Preview({ p, on }) {
+  const ref = useRef(null);
+  const { src, poster } = teaserOf(p);
+  useEffect(() => {
+    if (on) ref.current.play().catch(() => {});
+    else ref.current.pause();
+  }, [on]);
+  return (
+    <video ref={ref} muted loop playsInline preload="auto" poster={poster} className="h-full w-full object-cover">
+      <source src={src.replace(/\.mp4$/, ".webm")} type="video/webm" />
+      <source src={src} type="video/mp4" />
+    </video>
+  );
+}
 
 /*
   The work as an index: one row per project, each a link to its case study.
@@ -68,18 +73,13 @@ export default function WorkIndex() {
           animate={{ opacity: active === null ? 0 : 1, scale: active === null ? 0.86 : 1 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="relative w-[300px] overflow-hidden rounded-[14px] bg-surface shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] ring-1 ring-ink/10">
-            {PROJECTS.map((p, i) => {
-              const v = PREVIEW[p.slug] ?? { src: p.poster, shape: "aspect-[16/10]", pos: "object-top" };
-              return (
-                <div
-                  key={p.slug}
-                  className={`${v.shape} ${i === active ? "relative opacity-100" : "absolute inset-0 opacity-0"} transition-opacity duration-200`}
-                >
-                  {seen.has(i) && <Image src={v.src} alt="" fill sizes="300px" quality={90} className={`object-cover ${v.pos}`} />}
-                </div>
-              );
-            })}
+          <div className="relative w-[380px] overflow-hidden rounded-[14px] bg-surface shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] ring-1 ring-ink/10">
+            {/* the hovered project's teaser; the still shows until it plays */}
+            {PROJECTS.map((p, i) => (
+              <div key={p.slug} className={`aspect-[16/10] ${i === active ? "relative opacity-100" : "absolute inset-0 opacity-0"} transition-opacity duration-200`}>
+                {seen.has(i) && <Preview p={p} on={i === active} />}
+              </div>
+            ))}
           </div>
         </motion.div>
       </div>

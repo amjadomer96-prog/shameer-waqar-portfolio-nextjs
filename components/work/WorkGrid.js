@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
 import { hexToTriplet } from "@/lib/field";
+import { teaserOf } from "@/lib/projects";
 import { whenEngaged } from "@/lib/whenEngaged";
 
 const ORIGINS = [
@@ -17,7 +18,7 @@ const TYPES = ["Web", "App", "Desktop", "3D", "Store", "AI", "Internal"];
 const ORIGIN_LABEL = { client: "Client", studio: "Legit Design Studio", own: "Own product", concept: "Concept" };
 const LAYOUTS = [
   ["reel", "Reel"],
-  ["wall", "Video wall"],
+  ["wall", "Motion wall"],
   ["list", "List"],
 ];
 const posterOf = (p) => p.poster ?? p.screens?.[3]?.src ?? p.deck?.[0]?.src;
@@ -90,8 +91,8 @@ function Reel({ projects, shows, paused }) {
   );
 }
 
-// A tile that plays its recording while on screen; a label slides in on hover.
-function Tile({ p, i, paused }) {
+// A tile that plays its teaser while on screen; a label slides in on hover.
+function Tile({ p, paused }) {
   const video = useRef(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -110,14 +111,10 @@ function Tile({ p, i, paused }) {
   }, [paused]);
   return (
     <a href={`/work/${p.slug}`} data-cursor="Open" className="group relative block overflow-hidden rounded-[14px] bg-surface ring-1 ring-ink/10">
-      {p.video ? (
-        <video ref={video} muted loop playsInline preload="none" poster={posterOf(p)} aria-hidden="true" className={`w-full object-cover transition-transform duration-700 ease-land group-hover:scale-[1.04] ${["aspect-[16/10]", "aspect-[4/3]", "aspect-[16/11]"][i % 3]}`}>
-          {seen && <source src={webm(p.video)} type="video/webm" />}
-          {seen && <source src={p.video} type="video/mp4" />}
-        </video>
-      ) : (
-        <Image src={posterOf(p)} alt="" width={880} height={660} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 46vw, 92vw" className="aspect-[4/3] w-full object-cover object-top transition-transform duration-700 ease-land group-hover:scale-[1.04]" />
-      )}
+      <video ref={video} muted loop playsInline preload="none" poster={teaserOf(p).poster} aria-hidden="true" className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-land group-hover:scale-[1.04]">
+        {seen && <source src={webm(teaserOf(p).src)} type="video/webm" />}
+        {seen && <source src={teaserOf(p).src} type="video/mp4" />}
+      </video>
       <span className="absolute right-3 top-3 flex items-center gap-2 rounded-[8px] bg-bg/90 px-3 py-2 text-[13px] transition-[opacity,transform] duration-200 ease-snap [@media(hover:hover)]:translate-x-3 [@media(hover:hover)]:opacity-0 group-hover:!translate-x-0 group-hover:!opacity-100 group-focus-visible:!translate-x-0 group-focus-visible:!opacity-100">
         <span className="font-medium text-ink">{p.name}</span>
         <span className="text-muted">{p.types.join(" · ")}</span>
@@ -182,10 +179,10 @@ export default function WorkGrid({ projects }) {
 
       {layout === "reel" && <Reel projects={projects} shows={shows} paused={paused} />}
       {layout === "wall" && (
-        <ul className="mt-6 gap-5 sm:columns-2 lg:columns-3">
-          {projects.map((p, i) => (
-            <li key={p.slug} data-work-item="" hidden={!shows(p)} className="mb-5 break-inside-avoid">
-              <Tile p={p} i={i} paused={paused} />
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((p) => (
+            <li key={p.slug} data-work-item="" hidden={!shows(p)}>
+              <Tile p={p} paused={paused} />
             </li>
           ))}
         </ul>
@@ -197,7 +194,7 @@ export default function WorkGrid({ projects }) {
               <a href={`/work/${p.slug}`} className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-ink/10 py-5">
                 <span className="font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
                 <span>
-                  <span className="block font-display text-[clamp(1.4rem,3.4vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.035em] transition-colors duration-150 group-hover:text-accent">{p.name}</span>
+                  <span className="block font-display text-[clamp(1.4rem,3.4vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.03em] transition-colors duration-150 group-hover:text-accent">{p.name}</span>
                   <span className="mt-2 block text-[14px] text-muted">
                     {p.kind} · {ORIGIN_LABEL[p.origin]}
                   </span>

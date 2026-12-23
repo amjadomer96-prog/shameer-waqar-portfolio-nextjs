@@ -31,10 +31,10 @@ export default function stars(canvas, opts) {
               vec3 p = position;
               // nearer points travel further; wrapped so the field never runs out
               p.y = mod(p.y + uScroll * (1.0 + p.z * 0.08) + 8.0, 16.0) - 8.0;
-              vA = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * (0.4 + aSeed) + aSeed * 40.0), 2.0);
+              vA = 0.2 + 0.5 * pow(0.5 + 0.5 * sin(uTime * (0.4 + aSeed) + aSeed * 40.0), 2.0);
               vWarm = step(0.86, aSeed);
               vec4 mv = modelViewMatrix * vec4(p, 1.0);
-              gl_PointSize = (1.4 + 2.6 * fract(aSeed * 7.0)) * uPx * 16.0 / -mv.z;
+              gl_PointSize = (1.4 + 2.6 * fract(aSeed * 7.0)) * uPx * 12.0 / -mv.z;
               gl_Position = projectionMatrix * mv;
             }`,
           fragmentShader: `

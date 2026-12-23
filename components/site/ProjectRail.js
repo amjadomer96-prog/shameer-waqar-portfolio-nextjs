@@ -51,7 +51,7 @@ export default function ProjectRail() {
                 className="group flex min-h-6 items-center justify-end gap-3"
               >
                 <span
-                  className="rounded-full bg-bg/90 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.12em] text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  className="rounded-full bg-bg/90 px-2 py-1 text-[13px] text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                   style={{ color: on ? p.accent : undefined }}
                 >
                   {p.name}

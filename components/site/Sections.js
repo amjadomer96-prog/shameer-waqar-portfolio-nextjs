@@ -2,13 +2,14 @@ import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { PROJECTS } from "@/lib/projects";
 import { FAQ } from "@/lib/profile";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, PHONE_HREF, SOURCE_URL } from "@/lib/site";
+import { Scene } from "@/components/gl/GL";
 import Reveal from "@/components/motion/Reveal";
 import CopyEmail from "@/components/contact/CopyEmail";
 import Magnetic from "@/components/motion/Magnetic";
 import Wordmark from "@/components/site/Wordmark";
 
 // the display face, like every other page heading on the site
-const H2 = "font-display tracking-[-0.035em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
+const H2 = "font-display tracking-[-0.03em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
 
 export function Faq() {
   return (
@@ -57,15 +58,16 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative border-t border-ink/10 py-28 sm:py-40"
+      className="relative isolate overflow-hidden border-t border-ink/10 py-28 sm:py-40"
     >
+      <Scene name="blob" className="absolute inset-y-0 right-0 -z-10 w-[58%] max-lg:hidden" />
       <div className="wrap">
         <div className="max-w-[40rem]">
           <Reveal>
             <p className="label">Contact</p>
             <h2
               id="contact-title"
-              className="mt-4 font-display tracking-[-0.035em] text-[clamp(2.2rem,5.6vw,4.6rem)] font-semibold leading-[1.02]"
+              className="mt-4 font-display tracking-[-0.03em] text-[clamp(2.2rem,5.6vw,4.6rem)] font-semibold leading-[1.02]"
             >
               Have a project in mind?
             </h2>
