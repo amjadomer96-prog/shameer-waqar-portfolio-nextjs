@@ -5,7 +5,6 @@
 // Needs ffmpeg (FFMPEG=path), playwright-core (PLAYWRIGHT=path to it) and Chrome
 // with a real graphics card.
 import fs from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
@@ -34,21 +33,19 @@ const run = (a, stdin) =>
     p.on("close", (c) => (c ? no(new Error(`ffmpeg ${c}`)) : ok()));
   });
 
-// a small file server: the page needs modules, public/ and the extracted frames
+// The page needs modules, public/ and the extracted frames. They are handed to
+// it in-process (no server, no open port), and only from these folders.
 const ROOT = process.cwd();
 const TMP = path.join(os.tmpdir(), `films-${process.pid}`);
+const HOST = "http://films.test";
+const OPEN = ["scripts/teaser", "components/gl", "node_modules/three", "public"].map((d) => path.join(ROOT, d) + path.sep).concat(TMP + path.sep);
 const TYPES = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".jpg": "image/jpeg", ".webp": "image/webp" };
-const server = http.createServer((req, res) => {
-  const p = decodeURIComponent(req.url.split("?")[0]);
+const serve = (route) => {
+  const p = decodeURIComponent(new URL(route.request().url()).pathname);
   const tries = p.startsWith("/tmp/") ? [path.join(TMP, p.slice(5))] : [path.join(ROOT, p), path.join(ROOT, `${p}.js`), pub(p)];
-  const f = tries.find((x) => fs.existsSync(x) && fs.statSync(x).isFile());
-  if (p === "/favicon.ico") return res.writeHead(204).end();
-  if (!f) return res.writeHead(404).end();
-  res.writeHead(200, { "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" });
-  fs.createReadStream(f).pipe(res);
-});
-await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-const HOST = `http://127.0.0.1:${server.address().port}`;
+  const f = tries.find((x) => OPEN.some((d) => x.startsWith(d)) && fs.existsSync(x) && fs.statSync(x).isFile());
+  return f ? route.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] ?? "application/octet-stream" }) : route.fulfill({ status: 404 });
+};
 
 async function make(browser, p) {
   const tmp = path.join(TMP, p.slug);
@@ -74,6 +71,7 @@ async function make(browser, p) {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1.5 });
   page.on("pageerror", (e) => console.error(p.slug, e.message));
   page.on("console", (m) => m.type() === "error" && console.error(p.slug, m.text()));
+  await page.route(`${HOST}/**`, serve);
   await page.goto(`${HOST}/scripts/teaser/index.html`);
   await page.waitForFunction(() => window.ready);
   await page.evaluate((d) => window.setup(d), { name: p.name, accent: p.accent, variant: PROJECTS.indexOf(p) % 3, machine: MACHINE[p.slug] ?? "laptop", face: FACE[p.slug], stills, rec });
@@ -104,5 +102,4 @@ const todo = PROJECTS.filter((p) => !only.length || only.includes(p.slug));
 // two at a time: enough to keep the encoder busy without swamping the machine
 await Promise.all([0, 1].map(async () => { while (todo.length) await make(browser, todo.shift()); }));
 await browser.close();
-server.close();
 fs.rmSync(TMP, { recursive: true, force: true });
