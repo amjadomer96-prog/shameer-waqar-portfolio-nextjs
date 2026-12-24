@@ -1,7 +1,8 @@
 import * as THREE from "three";
+import { isLight } from "@/lib/scheme";
 
-// Light like a product photograph: a dark room with softboxes, for metal, glaze
-// and glass to reflect. With shadows, the lamps that ask for them cast them;
+// Light like a product photograph: a room with softboxes, for metal, glaze and
+// glass to reflect; dark, or pale by day on the light page. With shadows, the lamps that ask for them cast them;
 // they are drawn once, since nothing on the desk moves (set
 // renderer.shadowMap.needsUpdate after moving something). Returns a cleaner.
 export function studio(scene, renderer, strength = 0.7, shadows = false) {
@@ -14,7 +15,7 @@ export function studio(scene, renderer, strength = 0.7, shadows = false) {
   }
   const room = new THREE.Scene();
   const box = new THREE.BoxGeometry(1, 1, 1);
-  const wall = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: "#1b1f1e", side: THREE.BackSide }));
+  const wall = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: isLight() ? "#c3cbc6" : "#1b1f1e", side: THREE.BackSide }));
   wall.scale.set(20, 12, 20);
   room.add(wall);
   const lamp = (color, power, w, h, d, x, y, z) => {

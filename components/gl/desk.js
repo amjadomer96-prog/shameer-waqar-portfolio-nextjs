@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { gloss } from "./studio";
+import { isLight } from "@/lib/scheme";
 
 export const DESK = -1.02; // height of the table top
 
@@ -47,7 +48,9 @@ function wood() {
     return t;
   };
   // walnut, scanned: Poly Haven, CC0
-  return new THREE.MeshStandardMaterial({ color: "#8d8580", map: load("wood", true), normalMap: load("wood-normal"), normalScale: new THREE.Vector2(0.7, 0.7), roughnessMap: load("wood-rough"), roughness: 1.05, envMapIntensity: 0.55 });
+  // by day the same grain, bleached, so dark words can lie across it
+  const color = isLight() ? new THREE.Color().setRGB(2.5, 3.35, 4.3) : "#8d8580";
+  return new THREE.MeshStandardMaterial({ color, map: load("wood", true), normalMap: load("wood-normal"), normalScale: new THREE.Vector2(0.7, 0.7), roughnessMap: load("wood-rough"), roughness: 1.05, envMapIntensity: 0.55 });
 }
 
 function makeMug() {
@@ -212,7 +215,7 @@ export function makeDesk(scene) {
   books.position.set(-0.98, DESK, 0.1);
   const shade = contact(1.36, 0.94, 0, 0.32, 0.1, 0.9); // under the laptop
   shade.position.y = DESK + 0.002;
-  const lamp = new THREE.SpotLight("#ffd0a8", 34, 10, 0.72, 0.9);
+  const lamp = new THREE.SpotLight(isLight() ? "#fff1e2" : "#ffd0a8", 34, 10, 0.72, 0.9);
   lamp.position.set(2.4, 2.9, 1.7);
   lamp.target.position.set(0, DESK, 0.6);
   lamp.castShadow = true;
@@ -222,7 +225,8 @@ export function makeDesk(scene) {
   lamp.shadow.normalBias = 0.006;
   lamp.shadow.camera.near = 1;
   lamp.shadow.camera.far = 8;
-  const rim = new THREE.PointLight("#7fe0b0", 2.2, 7);
+  const day = isLight();
+  const rim = new THREE.PointLight(day ? "#ffffff" : "#7fe0b0", 2.2, 7);
   rim.position.set(-2.4, 0.9, -1.2);
   // across the lid, so the aluminium has a light and a dark end
   const sheen = new THREE.PointLight("#fff3e6", 5, 9);

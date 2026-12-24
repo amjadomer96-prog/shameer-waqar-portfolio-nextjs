@@ -25,11 +25,10 @@ export default function ContactPage() {
       <Chrome />
       <main id="main">
         <PageHead
-          label="Contact"
           title="Let's build it"
           lede="Websites, mobile apps, online stores, AI automation and custom software. I work remotely from Karachi on Pakistan time (UTC+5), with clients in the USA, UK, Europe, Canada and Australia."
         />
-        <div className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-20">
+        <div className="mx-auto w-full max-w-wrap px-[var(--gx)] pb-20">
           <Terminal
             data={{
               projects: PROJECTS.map(({ slug, name }) => ({ slug, name })),

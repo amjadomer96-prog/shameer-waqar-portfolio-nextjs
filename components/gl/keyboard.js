@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { STEPS } from "@/lib/process";
 import { startStage } from "./stage";
 import { studio } from "./studio";
+import { isLight } from "@/lib/scheme";
 
 const ROWS = ["1234567890", "QWERTYUIOP", "ASDFGHJKL;", "ZXCVBNM,./"];
 const SHIFT = [0, 0.32, 0.5, 0.85];
@@ -32,10 +33,11 @@ export default function keyboard(canvas, opts) {
       scene.add(board);
       const cap = new RoundedBoxGeometry(0.88, 0.42, 0.88, 4, 0.12);
       const bar = new RoundedBoxGeometry(5.6, 0.42, 0.88, 4, 0.12);
-      const rest = new THREE.Color("#26322d");
-      const lit = new THREE.Color("#ff8a4c");
-      const pale = new THREE.Color("#f1eee4");
-      const night = new THREE.Color("#0c110f");
+      const day = isLight();
+      const rest = new THREE.Color(day ? "#eef1ec" : "#26322d");
+      const lit = new THREE.Color(day ? "#f0641f" : "#ff8a4c");
+      const pale = new THREE.Color(day ? "#1b2822" : "#f1eee4");
+      const night = new THREE.Color(day ? "#ffffff" : "#0c110f");
       const keys = new Map();
       const add = (ch, geo, x, z) => {
         const top = new THREE.MeshStandardMaterial({ color: rest, roughness: 0.42, metalness: 0.15, emissive: lit, emissiveIntensity: 0 });
@@ -58,12 +60,12 @@ export default function keyboard(canvas, opts) {
       };
       ROWS.forEach((row, r) => [...row].forEach((ch, i) => add(ch, cap, i - 4.9 + SHIFT[r], r - 2)));
       add(" ", bar, 0.1, 2);
-      const plate = new THREE.Mesh(new RoundedBoxGeometry(11.6, 0.3, 5.7, 4, 0.14), new THREE.MeshStandardMaterial({ color: "#141b18", roughness: 0.4, metalness: 0.6 }));
+      const plate = new THREE.Mesh(new RoundedBoxGeometry(11.6, 0.3, 5.7, 4, 0.14), new THREE.MeshStandardMaterial({ color: day ? "#b9c2bc" : "#141b18", roughness: 0.4, metalness: 0.6 }));
       plate.position.y = -0.36;
       board.add(plate);
       const key = new THREE.DirectionalLight("#ffe2c8", 1.9);
       key.position.set(-4, 7, 3);
-      const side = new THREE.PointLight("#7fe0b0", 40, 20);
+      const side = new THREE.PointLight(day ? "#ffffff" : "#7fe0b0", 40, 20);
       side.position.set(7, 3, -5);
       scene.add(key, side);
       camera.fov = 30;

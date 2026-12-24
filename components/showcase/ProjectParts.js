@@ -33,9 +33,9 @@ export function ProjectDetails({ project, caseStudy = true }) {
   return (
     <div className="wrap relative grid gap-12 pb-28 pt-14 sm:pb-36 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.9fr)] lg:gap-16">
       <Reveal className="lg:sticky lg:top-24 lg:self-start">
-        <p className="label">Role</p>
+        <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Role</h3>
         <p className="mt-3 text-[17px] leading-snug">{project.role}</p>
-        <p className="label mt-8">Built with</p>
+        <h3 className="mt-8 text-[17px] font-semibold tracking-[-0.02em]">Built with</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           {project.stack.map((s) => (
             <span key={s} className="chip">

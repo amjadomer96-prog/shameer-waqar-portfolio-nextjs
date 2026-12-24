@@ -19,9 +19,8 @@ export function Faq() {
     >
       <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-20">
         <Reveal className="lg:sticky lg:top-24 lg:self-start">
-          <p className="label">Questions</p>
-          <h2 id="faq-title" className={`mt-4 max-w-[12ch] ${H2}`}>
-            Before you get in touch.
+          <h2 id="faq-title" className={`max-w-[14ch] ${H2}`}>
+            Before you get in touch
           </h2>
           <p className="mt-5 max-w-[30ch] text-[16px] leading-relaxed text-muted">
             Something I haven&apos;t covered?
@@ -63,10 +62,9 @@ export function Contact() {
       <div className="wrap">
         <div className="max-w-[40rem]">
           <Reveal>
-            <p className="label">Contact</p>
             <h2
               id="contact-title"
-              className="mt-4 font-display tracking-[-0.03em] text-[clamp(2.2rem,5.6vw,4.6rem)] font-semibold leading-[1.02]"
+              className="font-display tracking-[-0.03em] text-[clamp(2.2rem,5.6vw,4.6rem)] font-semibold leading-[1.02]"
             >
               Have a project in mind?
             </h2>
@@ -120,20 +118,17 @@ export function Footer() {
     <footer
       className="relative overflow-hidden border-t border-ink/10 pb-12 pt-12"
     >
-      <div className="wrap grid gap-10 text-[14px] text-muted sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-20">
+      <div className="wrap grid gap-10 text-[14px] text-muted sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] md:gap-16">
         <div className="sm:col-span-2 md:col-span-1">
           <a href="/" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-ink md:min-h-8">
-            <span className="font-mono text-accent" aria-hidden="true">
-              +
-            </span>
             Shameer Waqar
           </a>
           <p className="mt-2 max-w-[36ch] leading-relaxed">Full stack developer: websites, apps, AI and business software.</p>
           <p className="mt-1 max-w-[36ch] leading-relaxed">&copy; 2026 Shameer Waqar. Designed and built in Karachi.</p>
         </div>
         <nav aria-label="Case studies">
-          <p className="label">Case studies</p>
-          <ul className="mt-3">
+          <p className="text-[15px] font-medium text-ink">Case studies</p>
+          <ul className="mt-3 grid grid-cols-2 gap-x-8 lg:grid-cols-3">
             {PROJECTS.map((p) => (
               <li key={p.slug}>
                 <a href={`/work/${p.slug}`} className={FOOTER_LINK}>
@@ -144,7 +139,7 @@ export function Footer() {
           </ul>
         </nav>
         <nav aria-label="Elsewhere">
-          <p className="label">Elsewhere</p>
+          <p className="text-[15px] font-medium text-ink">Elsewhere</p>
           <ul className="mt-3">
             <li>
               <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>

@@ -74,8 +74,7 @@ export function AboutHero() {
           </motion.div>
         </div>
         <div>
-          <p className="label">About</p>
-          <h1 className="mt-5 max-w-[12ch] font-display tracking-[-0.03em] text-[clamp(2.4rem,5.6vw,5.4rem)] font-semibold leading-[1.02]">
+          <h1 className="max-w-[12ch] font-display tracking-[-0.03em] text-[clamp(2.4rem,5.6vw,5.4rem)] font-semibold leading-[1.02]">
             <Words text={ABOUT.heading} still={still} />
           </h1>
           <motion.p
@@ -213,8 +212,7 @@ function How({ local }) {
       {ENGAGEMENT.map(([t, d], i) => (
         <li key={t} className="bg-bg p-6 lg:p-7">
           <Rise local={local} at={0.04 + i * 0.09}>
-            <span className="font-display tracking-[-0.03em] text-[2.2rem] font-semibold leading-none text-accent">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="mt-4 text-[1.15rem] font-semibold tracking-[-0.02em]">{t}</h3>
+            <h3 className="font-display tracking-[-0.03em] text-[1.3rem] font-semibold">{t}</h3>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">{d}</p>
           </Rise>
         </li>
@@ -230,7 +228,7 @@ function Experience({ local }) {
       <Rise local={local} at={0.05}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ink/15 pt-5">
           <h3 className="font-display tracking-[-0.03em] text-[clamp(1.3rem,2vw,1.8rem)] font-semibold ">{role.title}</h3>
-          <p className="font-mono text-[13px] text-muted">{role.period}</p>
+          <p className="tabular-nums text-[14px] text-muted">{role.period}</p>
         </div>
         <p className="mt-1 text-[15px] text-accent">{role.org}</p>
         <ul className="plus-list mt-5 space-y-3 text-[15px] leading-relaxed text-ink/80">
@@ -246,7 +244,7 @@ function Experience({ local }) {
             <li key={e.title} className="border-b border-ink/10 py-4">
               <p className="text-[16px] font-medium">{e.title}</p>
               <p className="mt-0.5 flex justify-between gap-4 text-[14px] text-muted">
-                {e.org} <span className="font-mono text-[13px]">{e.period}</span>
+                {e.org} <span className="tabular-nums text-[14px]">{e.period}</span>
               </p>
             </li>
           ))}
@@ -281,7 +279,7 @@ function Panel({ c, i, progress, still }) {
   const Body = c.Body;
   return (
     <motion.div style={{ opacity, transform, visibility }} className="absolute inset-0 flex flex-col justify-center">
-      <ChapterHead c={c} i={i} />
+      <ChapterHead c={c} />
       <div className="mt-8">
         <Body local={first ? undefined : local} still={still} />
       </div>
@@ -289,17 +287,9 @@ function Panel({ c, i, progress, still }) {
   );
 }
 
-function ChapterHead({ c, i }) {
+function ChapterHead({ c }) {
   return (
-    <div className="flex items-end gap-6">
-      <span aria-hidden="true" className="font-display tracking-[-0.03em] text-[clamp(3rem,6vw,5.5rem)] font-semibold leading-[1.02] text-accent">
-        {String(i + 1).padStart(2, "0")}
-      </span>
-      <div>
-        <p className="label">{c.label}</p>
-        <h2 className="mt-3 max-w-[24ch] font-display tracking-[-0.03em] text-[clamp(1.4rem,2.4vw,2.3rem)] font-semibold leading-[1.02]">{c.title}</h2>
-      </div>
-    </div>
+    <h2 className="font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{c.title}</h2>
   );
 }
 
@@ -317,8 +307,8 @@ function Rail({ progress }) {
       <ol className="space-y-4">
         {CHAPTERS.map((c, i) => (
           <li key={c.id}>
-            <a href={`#${c.id}`} className={`block text-[13px] transition-colors duration-200 ${i === at ? "text-ink" : "text-muted hover:text-ink"}`}>
-              <span className={i === at ? "text-accent" : ""}>{String(i + 1).padStart(2, "0")}</span> {c.label}
+            <a href={`#${c.id}`} className={`block text-[15px] transition-colors duration-200 ${i === at ? "font-medium text-accent" : "text-muted hover:text-ink"}`}>
+              {c.label}
             </a>
           </li>
         ))}
@@ -343,19 +333,11 @@ export function AboutChapters() {
   if (!pinned) {
     return (
       <div data-nosplit="" className="border-t border-ink/10">
-        {CHAPTERS.map((c, i) => (
+        {CHAPTERS.map((c) => (
           <section key={c.id} id={c.id} aria-labelledby={`${c.id}-title`} className="wrap scroll-mt-24 border-b border-ink/10 py-20 sm:py-28">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
-              <span aria-hidden="true" className="font-display tracking-[-0.03em] text-[clamp(3rem,12vw,5rem)] font-semibold leading-[1.02] text-accent">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <p className="label">{c.label}</p>
-                <h2 id={`${c.id}-title`} className="mt-3 max-w-[22ch] font-display tracking-[-0.03em] text-[clamp(1.5rem,6vw,2.4rem)] font-semibold leading-[1.02]">
-                  {c.title}
-                </h2>
-              </div>
-            </div>
+            <h2 id={`${c.id}-title`} className="font-display text-[clamp(1.8rem,7vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
+              {c.title}
+            </h2>
             <div className="mt-10">
               <c.Body still={still} />
             </div>

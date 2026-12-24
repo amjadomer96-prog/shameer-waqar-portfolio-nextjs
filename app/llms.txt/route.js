@@ -27,7 +27,6 @@ export function GET() {
     "## Also shipped",
     "",
     ...ALSO_SHIPPED.map((p) => `- [${p.name}](${p.href}): ${p.line}`),
-    "- [Legit Design Studio](https://legitdesign.studio): the studio's website, rebuilt in Next.js",
     "",
     "## Studio",
     "",

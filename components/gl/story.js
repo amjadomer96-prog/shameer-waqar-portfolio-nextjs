@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { startStage } from "./stage";
-import { BG, LID, SCREEN, makeLaptop, typedScreen } from "./laptop";
+import { LID, SCREEN, makeLaptop, typedScreen } from "./laptop";
+import { isLight, pageColour } from "@/lib/scheme";
 import { DESK, makeDesk } from "./desk";
 import { studio } from "./studio";
 import { flagger } from "./flag";
@@ -45,6 +46,8 @@ const smooth = (a, b, x) => {
 // section gets --p (0 to 1) for the words that go with it.
 export default function story(canvas, { section, photo }) {
   return startStage(canvas, ({ scene, camera, renderer }) => {
+    const BG = pageColour();
+    const day = isLight();
     const src = document.createElement("canvas");
     src.width = src.height = N;
     const ctx = src.getContext("2d", { willReadFrequently: true });
@@ -78,7 +81,7 @@ export default function story(canvas, { section, photo }) {
       uPhoto: { value: photoMap }, uGlyphs: { value: glyphs }, uTime: { value: 0 }, uOut: { value: 0 },
       uMouse: { value: new THREE.Vector2(0, 0.2) }, uR: { value: 3 }, uFlat: { value: 0 },
       uTo: { value: new THREE.Vector3() }, uSide: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() },
-      uMint: { value: new THREE.Color("#3f8f6d") }, uWarm: { value: new THREE.Color("#ff8a4c") },
+      uMint: { value: new THREE.Color(day ? "#0f5a3c" : "#3f8f6d") }, uWarm: { value: new THREE.Color(day ? "#d9500f" : "#ff8a4c") }, uDay: { value: day ? 1 : 0 },
     };
     const mesh = new THREE.Mesh(
       geo,
@@ -114,11 +117,11 @@ export default function story(canvas, { section, photo }) {
             q = spin(aRnd.yzw - 0.5 + vec3(0.01), turn * 3.1416 + arc * (2.0 + aRnd.w * 4.0)) * q;
             vec4 mv = modelViewMatrix * vec4(p + q, 1.0);
             vReal = real; vFly = f;
-            vFade = smoothstep(0.12, 0.6, -mv.z) * (1.0 - smoothstep(0.93, 1.0, o)) * smoothstep(-1.0, -0.62, aAt.y);
+            vFade = smoothstep(0.12, 0.6, -mv.z) * (1.0 - smoothstep(0.93, 1.0, o)) * smoothstep(-1.0, -0.94, aAt.y);
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: /* glsl */ `
-          uniform sampler2D uPhoto, uGlyphs; uniform float uTime; uniform vec3 uMint, uWarm;
+          uniform sampler2D uPhoto, uGlyphs; uniform float uTime; uniform vec3 uMint, uWarm; uniform float uDay;
           varying vec2 vQ, vCell; varying float vLum, vReal, vFade, vFly; varying vec4 vRnd;
           void main() {
             vec2 c = vCell * 0.5 + 0.5;
@@ -130,6 +133,8 @@ export default function story(canvas, { section, photo }) {
             float idx = clamp(floor(3.0 + pow(vLum, 0.75) * 12.0 + jump), 1.0, 15.0);
             float ink = texture2D(uGlyphs, vec2((idx + vQ.x) / 16.0, vQ.y)).a;
             vec3 code = mix(uMint * (0.35 + vRnd.w * 0.9), flat_ * 1.55 + 0.03, smoothstep(0.12, 0.42, vLum));
+            // on paper the light parts need ink too
+            code = mix(code, mix(uMint * (0.5 + vRnd.w * 0.7), flat_ * 0.62, smoothstep(0.12, 0.42, vLum)), uDay);
             code = mix(code, uWarm, step(0.975, vRnd.y) * 0.9);
             float real = smoothstep(0.35, 0.65, vReal) * (1.0 - smoothstep(0.0, 0.12, vFly));
             vec4 col = mix(vec4(code, ink), exact, real);
@@ -141,7 +146,8 @@ export default function story(canvas, { section, photo }) {
     );
     mesh.frustumCulled = false;
     mesh.renderOrder = 2;
-    mesh.position.set(0, 0.14, -0.25);
+    // in the chair: behind the far edge of the desk, which hides where he ends
+    mesh.position.set(0, -0.04, -0.78);
     scene.add(mesh);
 
     renderer.setClearColor(BG, 1);
@@ -164,7 +170,7 @@ export default function story(canvas, { section, photo }) {
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const from = (d) => at0.clone().addScaledVector(out0, d);
     const KEYS = [0, 0.27, 0.48, 0.7, 1];
-    const eye = new THREE.CatmullRomCurve3([V(0, 0.3, 4.5), V(2.5, 0.85, 3.1), V(2.35, 0.75, -0.9), from(2.05), from(0.1)], false, "catmullrom", 0.5);
+    const eye = new THREE.CatmullRomCurve3([V(0, 0.55, 4.5), V(2.5, 0.85, 3.1), V(2.35, 0.75, -0.9), from(2.05), from(0.1)], false, "catmullrom", 0.5);
     const look = new THREE.CatmullRomCurve3([V(0, -0.12, 0), V(0.05, -0.4, 0.4), at0.clone().add(V(0, -0.05, 0)), at0.clone(), at0.clone().addScaledVector(out0, -1)], false, "catmullrom", 0.4);
     const along = (p) => {
       let k = 0;
@@ -186,7 +192,7 @@ export default function story(canvas, { section, photo }) {
       mouse.py = e.clientY / window.innerHeight - 0.5;
       // onto the plane the face is in
       plane2.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2, 0.5).unproject(camera).sub(camera.position);
-      const k = (0.05 - camera.position.z) / plane2.z;
+      const k = (mesh.position.z + 0.3 - camera.position.z) / plane2.z;
       mouse.x = camera.position.x + plane2.x * k - mesh.position.x;
       mouse.y = camera.position.y + plane2.y * k - mesh.position.y;
       mouse.at = performance.now();
@@ -200,7 +206,8 @@ export default function story(canvas, { section, photo }) {
         view = { w, h };
       },
       frame(dt, t) {
-        age += dt;
+        const held = canvas.dataset.hold !== undefined; // scripts/intro-stills.mjs
+        if (!held) age += dt;
         uniforms.uTime.value = t;
         const s = section.getBoundingClientRect();
         const want = Math.max(0, Math.min(1, -s.top / Math.max(1, s.height - view.h)));
@@ -233,7 +240,7 @@ export default function story(canvas, { section, photo }) {
         const u = along(p);
         eye.getPoint(u, eyeAt);
         look.getPoint(u, lookAt);
-        const sway = 1 - smooth(0.55, 0.75, p);
+        const sway = held ? 0 : 1 - smooth(0.55, 0.75, p);
         camera.position.set(eyeAt.x + (mouse.px * 0.35 + Math.sin(t * 0.35) * 0.05) * sway, eyeAt.y - mouse.py * 0.2 * sway, eyeAt.z);
         camera.lookAt(lookAt);
         // start with room for the words, end dead centre

@@ -169,7 +169,7 @@ export default function CommandPalette({ openOnMount = false }) {
       onClick={(e) => {
         if (e.target === dialog.current) close();
       }}
-      className="palette mx-auto mb-auto mt-[12vh] w-[min(560px,92vw)] overflow-hidden rounded-[14px] border border-ink/[0.12] bg-surface p-0 text-ink shadow-[0_40px_100px_-30px_rgb(0_0_0/0.9)] outline-none"
+      className="palette mx-auto mb-auto mt-[12vh] w-[min(560px,92vw)] overflow-hidden rounded-[14px] border border-ink/[0.12] bg-surface p-0 text-ink shadow-[0_40px_100px_-30px_rgb(var(--shade)/var(--shade-a))] outline-none"
     >
       <div className="flex items-center gap-3 border-b border-ink/10 px-4">
         <MagnifyingGlass size={17} className="shrink-0 text-muted" aria-hidden="true" />

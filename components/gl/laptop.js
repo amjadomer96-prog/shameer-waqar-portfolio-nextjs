@@ -4,7 +4,6 @@ import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { startStage } from "./stage";
 import { gloss, studio } from "./studio";
 
-export const BG = "#0c110f";
 const INK = { k: "#ff8a4c", f: "#7fe0b0", s: "#f3c98b", t: "#f1eee4", d: "#6f7d75" };
 export const LID = 0.36; // how far the open lid leans back, in radians
 

@@ -33,7 +33,7 @@ function BriefGraphic({ step, progress, still }) {
             whileInView={{ opacity: 1, transform: "translateX(0px)" }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.6, delay: 0.25 + i * 0.35, ease: OUT }}
-            className={`rounded-[12px] px-4 py-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.9)] ${i ? "bg-accent text-bg" : "bg-bg/90 text-ink backdrop-blur-md"}`}
+            className={`rounded-[12px] px-4 py-3 shadow-[0_20px_40px_-20px_rgb(var(--shade)/var(--shade-a))] ${i ? "bg-accent text-bg" : "bg-bg/90 text-ink backdrop-blur-md"}`}
           >
             <p className={`text-[13px] ${i ? "text-bg/70" : "text-muted"}`}>{k}</p>
             <p className="mt-1 text-[15px] font-medium leading-snug">{v}</p>
@@ -58,7 +58,7 @@ function DesignGraphic({ step, progress, still }) {
           alt=""
           loading="lazy"
           style={still ? { transform: `translateX(${(i - 1) * 62}%) rotate(${(i - 1) * 9}deg)` } : { transform: t[i] }}
-          className={`absolute h-[78%] w-auto rounded-[18px] shadow-[0_30px_60px_-25px_rgb(0_0_0/0.95)] ring-1 ring-ink/10 ${i === 1 ? "z-10" : ""}`}
+          className={`absolute h-[78%] w-auto rounded-[18px] shadow-[0_30px_60px_-25px_rgb(var(--shade)/var(--shade-a))] ring-1 ring-ink/10 ${i === 1 ? "z-10" : ""}`}
         />
       ))}
     </Frame>
@@ -119,7 +119,7 @@ function Count({ to, still }) {
 // 04: the suite running: real test names from this site, each ticking green.
 function TestGraphic({ step, progress, still }) {
   return (
-    <Frame className="bg-[#090d0b]">
+    <Frame className="bg-surface">
       <div className="absolute inset-0 flex flex-col p-5 font-mono text-[12px] leading-relaxed sm:p-7 sm:text-[13px]">
         <p className="text-muted">
           $ npm run test:unit <span className="text-ink/60"># this portfolio&apos;s own suite</span>
@@ -135,7 +135,7 @@ function TestGraphic({ step, progress, still }) {
               transition={{ duration: 0.3, delay: 0.3 + i * 0.28, ease: OUT }}
               className="flex gap-2.5"
             >
-              <Check size={15} weight="bold" className="mt-[3px] shrink-0 text-[#7fe0b0]" aria-hidden="true" />
+              <Check size={15} weight="bold" className="mt-[3px] shrink-0 text-code" aria-hidden="true" />
               <span className="text-ink/85">{t}</span>
             </motion.li>
           ))}
@@ -144,7 +144,7 @@ function TestGraphic({ step, progress, still }) {
           <p className="text-muted">
             Separately, Amariya&apos;s
             <br />
-            booking suite, <span className="text-[#7fe0b0]">passing</span>
+            booking suite, <span className="text-code">passing</span>
           </p>
           <p className="font-display tracking-[-0.03em] text-[clamp(2.6rem,5vw,4rem)] font-semibold leading-none text-ink">
             <Count to={47} still={still} />
@@ -158,9 +158,9 @@ function TestGraphic({ step, progress, still }) {
 
 // 05: a browser, its address typed in, the status moving from preview to live.
 function ShipGraphic({ step, progress, still }) {
-  const typed = useTransform(progress, [0.12, 0.42], [100, 0]);
+  const typed = useTransform(progress, [0.1, 0.32], [100, 0]);
   const clipPath = useTransform(typed, (v) => `inset(0 ${v}% 0 0)`);
-  const reveal = useTransform(progress, [0.3, 0.55], [0, 1]);
+  const reveal = useTransform(progress, [0.16, 0.42], [0.35, 1]);
   const [live, setStage] = useState(0);
   // reduced motion (known only after mount) shows the end state
   const stage = still ? 2 : live;
@@ -190,7 +190,7 @@ function ShipGraphic({ step, progress, still }) {
             <li
               key={s}
               className={`rounded-full px-3 py-1.5 text-[13px] backdrop-blur-md transition-colors duration-300 ${
-                i <= stage ? (i === 2 ? "bg-[#7fe0b0] text-bg" : "bg-ink text-bg") : "bg-bg/80 text-muted"
+                i <= stage ? (i === 2 ? "bg-code text-bg" : "bg-ink text-bg") : "bg-bg/80 text-muted"
               }`}
             >
               {s}
@@ -232,7 +232,7 @@ function HandoverGraphic({ step, progress, still }) {
         </ul>
         <span
           className={`mt-4 flex h-10 items-center justify-center rounded-full text-[14px] font-medium transition-[background-color,color] duration-300 ${
-            done >= 4 ? "bg-[#7fe0b0] text-bg" : "bg-ink text-bg"
+            done >= 4 ? "bg-code text-bg" : "bg-ink text-bg"
           }`}
         >
           {done >= 4 ? "Published" : "Publish"}
@@ -336,7 +336,7 @@ export default function ProcessSteps() {
     return () => mq.removeEventListener("change", set);
   }, [still]);
   return (
-    <div data-nosplit="" className="mx-auto grid w-full max-w-[1480px] gap-x-[clamp(2rem,6vw,7rem)] px-[clamp(16px,3vw,40px)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)]">
+    <div data-nosplit="" className="mx-auto grid w-full max-w-wrap gap-x-[clamp(2rem,6vw,7rem)] px-[var(--gx)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)]">
       <ol ref={list}>
         {STEPS.map((s, i) => (
           <Step key={s.title} step={s} i={i} wide={wide} still={still} innerRef={refs.current[i]} />

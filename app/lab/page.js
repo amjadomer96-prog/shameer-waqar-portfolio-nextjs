@@ -23,11 +23,10 @@ const headSize = (t) => {
 
 function Experiment({ n, title, how, children }) {
   return (
-    <section aria-labelledby={`lab-${n}`} className="relative mx-auto w-full max-w-[1480px] border-t border-ink/10 px-[clamp(16px,3vw,40px)] py-20">
+    <section aria-labelledby={`lab-${n}`} className="relative mx-auto w-full max-w-wrap border-t border-ink/10 px-[var(--gx)] py-20">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)]">
         <div>
-          <p className="label">Experiment {String(n).padStart(2, "0")}</p>
-          <h2 id={`lab-${n}`} style={{ fontSize: headSize(title) }} className="mt-4 font-display tracking-[-0.03em] font-semibold leading-[1.02]">
+          <h2 id={`lab-${n}`} style={{ fontSize: headSize(title) }} className="font-display tracking-[-0.03em] font-semibold leading-[1.02]">
             {title}
           </h2>
           <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-muted">{how}</p>
@@ -46,7 +45,6 @@ export default function LabPage() {
         <Chrome />
         <main id="main">
           <PageHead
-            label="Lab"
             title="The lab"
             lede="Experiments built from the same pieces as the rest of the site: the frames of the work and the showcase presets. Play with them."
           />

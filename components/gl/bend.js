@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { startStage } from "./stage";
+import { isLight } from "@/lib/scheme";
 
 const vertex = `
   uniform vec2 uSize; uniform float uVel, uAt; varying vec2 vUv;
@@ -32,7 +33,7 @@ const fragment = `
 // One unit is one pixel, so each sheet sits exactly on its box. The box nearest
 // the middle of the screen plays its recording.
 export default function bend(canvas, root) {
-  const blank = new THREE.DataTexture(new Uint8Array([19, 26, 23, 255]), 1, 1);
+  const blank = new THREE.DataTexture(new Uint8Array(isLight() ? [205, 214, 203, 255] : [5, 8, 7, 255]), 1, 1);
   blank.needsUpdate = true;
   const loader = new THREE.TextureLoader();
   let items = [];
@@ -82,28 +83,28 @@ export default function bend(canvas, root) {
           const r = it.el.getBoundingClientRect();
           const close = r.width > 0 && r.bottom > -view.h * 0.6 && r.top < view.h * 1.6;
           it.mesh.visible = close;
-          if (!close) {
-            stopVideo(it);
-            it.u.uMix.value = 0;
-            continue;
-          }
-          if (!it.loading) {
+          // pictures are fetched well before their sheet is due
+          if (!it.loading && r.width > 0 && r.bottom > -view.h * 2 && r.top < view.h * 3) {
             it.loading = true;
             loader.load(it.el.dataset.src, (t) => {
               t.colorSpace = THREE.SRGBColorSpace;
               it.u.uMap.value = t;
               it.u.uAspect.value = t.image.width / t.image.height;
-              it.ready = true;
               // the sheet has taken over: the plain image underneath steps back
               it.el.dataset.live = "";
             });
+          }
+          if (!close) {
+            stopVideo(it);
+            it.u.uMix.value = 0;
+            continue;
           }
           it.at = (r.top + r.height / 2 - view.h / 2) / (view.h / 2);
           it.mesh.position.set(r.left + r.width / 2 - view.w / 2, view.h / 2 - r.top - r.height / 2, 0);
           it.u.uSize.value.set(r.width, r.height);
           it.u.uVel.value = vel;
           it.u.uAt.value = it.at;
-          if (it.ready) it.u.uFade.value = Math.min(1, it.u.uFade.value + dt * 3);
+          it.u.uFade.value = Math.min(1, it.u.uFade.value + dt * 3);
           if (!near || Math.abs(it.at) < Math.abs(near.at)) near = it;
         }
         for (const it of items) {

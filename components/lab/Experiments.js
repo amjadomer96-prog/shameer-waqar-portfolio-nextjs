@@ -144,7 +144,7 @@ export function ImageTrail() {
           alt=""
           width={220}
           height={138}
-          className="trail-item pointer-events-none absolute h-auto w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-[8px] shadow-[0_20px_40px_-20px_rgb(0_0_0/0.9)]"
+          className="trail-item pointer-events-none absolute h-auto w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-[8px] shadow-[0_20px_40px_-20px_rgb(var(--shade)/var(--shade-a))]"
           style={{ left: i.x, top: i.y }}
         />
       ))}

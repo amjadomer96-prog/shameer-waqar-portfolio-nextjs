@@ -33,7 +33,7 @@ function Clock() {
         /
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#7fe0b0]" aria-hidden="true" />
+        <span className="h-1.5 w-1.5 rounded-full bg-code" aria-hidden="true" />
         Available for work
       </span>
     </span>
@@ -50,7 +50,7 @@ export default function Chrome() {
       {path !== "/process" && (
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-bg via-bg/70 to-transparent" />
       )}
-      <div className="mx-auto flex h-16 max-w-[1480px] items-center justify-between gap-3 px-[clamp(16px,3vw,40px)]">
+      <div className="mx-auto flex h-16 max-w-[1480px] items-center justify-between gap-3 px-[var(--gx)]">
         <a
           href="/"
           className="pointer-events-auto -ml-2 flex h-11 items-center gap-2 whitespace-nowrap px-2 font-display tracking-[-0.03em] text-[13px] font-semibold tracking-[0.02em]"

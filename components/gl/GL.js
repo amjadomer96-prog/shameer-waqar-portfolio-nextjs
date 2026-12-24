@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring } from "motion/react";
+import { useLight } from "@/lib/scheme";
 import { whenEngaged } from "@/lib/whenEngaged";
 
-const SCENES = { stars: () => import("./stars"), layers: () => import("./layers"), laptop: () => import("./laptop"), keyboard: () => import("./keyboard"), rain: () => import("./rain") };
+const SCENES = { stars: () => import("./stars"), layers: () => import("./layers"), laptop: () => import("./laptop"), keyboard: () => import("./keyboard"), rain: () => import("./rain"), skills: () => import("./skills") };
 
 // A decorative three.js scene that fills its parent. Loads on the visitor's
 // first move (or after a few seconds); reduced motion gets one still frame.
 export function Scene({ name, className = "" }) {
   const ref = useRef(null);
   const [ready, setReady] = useState(false);
+  const light = useLight();
   useEffect(() => {
     let stop;
     let gone = false;
@@ -42,11 +44,12 @@ export function Scene({ name, className = "" }) {
       io.disconnect();
       cancel?.();
       stop?.();
+      setReady(false);
     };
-  }, [name]);
+  }, [name, light]);
   return (
     <div aria-hidden="true" className={`pointer-events-none transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"} ${className}`}>
-      <canvas ref={ref} className="block h-full w-full" />
+      <canvas key={light} ref={ref} className="block h-full w-full" />
     </div>
   );
 }
@@ -87,7 +90,7 @@ export function Cursor() {
   return (
     <motion.div aria-hidden="true" style={{ x: sx, y: sy }} className="pointer-events-none fixed left-0 top-0 z-skip hidden [@media(hover:hover)_and_(pointer:fine)]:block">
       <span
-        className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border font-mono text-[11px] transition-[width,height,background-color,border-color,opacity] duration-200 ease-snap ${on ? "opacity-100" : "opacity-0"} ${
+        className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-[13px] font-medium transition-[width,height,background-color,border-color,opacity] duration-200 ease-snap ${on ? "opacity-100" : "opacity-0"} ${
           over ? "h-20 w-20 border-accent bg-accent text-bg" : over === "" ? "h-12 w-12 border-accent" : "h-9 w-9 border-ink/35"
         }`}
       >

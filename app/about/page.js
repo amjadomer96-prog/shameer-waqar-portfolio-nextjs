@@ -4,7 +4,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import ZoomVideo from "@/components/motion/ZoomVideo";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/PaletteLoader";
-import Skills3D from "@/components/site/Skills3D";
+import Skills from "@/components/site/Skills";
 import { Contact, Faq, Footer } from "@/components/site/Sections";
 import { AboutChapters, AboutHero } from "@/components/about/AboutParts";
 
@@ -26,7 +26,7 @@ export default function AboutPage() {
           <AboutHero />
           <ZoomVideo src="/reel.mp4" poster="/reel.webp" title="Showreel" line="A showreel of the projects in this portfolio, without sound." />
           <AboutChapters />
-          <Skills3D />
+          <Skills />
           <Faq />
           <Contact />
         </main>

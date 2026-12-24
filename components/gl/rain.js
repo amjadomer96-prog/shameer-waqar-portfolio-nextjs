@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { startStage } from "./stage";
 import { GLYPHS, glyphAtlas } from "./glyphs";
+import { isLight } from "@/lib/scheme";
 
 // Columns of code falling at different depths, leaning with the pointer.
 export default function rain(canvas, opts) {
@@ -24,7 +25,7 @@ export default function rain(canvas, opts) {
       geo.setAttribute("aAt", new THREE.InstancedBufferAttribute(a, 4));
       geo.instanceCount = COLS * ROWS;
       const glyphs = glyphAtlas();
-      const uniforms = { uTime: { value: 8 }, uGlyphs: { value: glyphs }, uMint: { value: new THREE.Color("#7fe0b0") }, uWarm: { value: new THREE.Color("#ff8a4c") } };
+      const uniforms = { uTime: { value: 8 }, uGlyphs: { value: glyphs }, uMint: { value: new THREE.Color(isLight() ? "#2f7d5b" : "#7fe0b0") }, uWarm: { value: new THREE.Color(isLight() ? "#d9500f" : "#ff8a4c") } };
       const mesh = new THREE.Mesh(
         geo,
         new THREE.ShaderMaterial({

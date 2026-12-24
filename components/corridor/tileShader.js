@@ -89,6 +89,8 @@ export const tileFragment = /* glsl */ `
   varying float vRow;
   varying float vGate;
   varying float vBelow;
+  // held back: into shadow on the dark page, into the haze on the light one
+  vec3 dim(vec3 c, float k) { return mix(c * k, mix(uFog, c, mix(k, 1.0, 0.35)), step(0.5, uFog.g)); }
   void main() {
     // seen from behind, a tile shows its image the right way round (never
     // mirrored text) and a little darker, so the far side of a ring recedes
@@ -106,12 +108,12 @@ export const tileFragment = /* glsl */ `
       col.b = texture2D(uMap, uv - vec2(split * vRect.z, 0.0)).b;
     }
     if (uVideo > 0.5) col = sRGBTransferEOTF(vec4(col, 1.0)).rgb;
-    col *= mix(1.0, 0.55, back);
+    col = dim(col, mix(1.0, 0.55, back));
     // the current project at full strength, the others held back a little
     float on = 1.0 - smoothstep(0.0, 0.6, abs(vSeg - uActive));
-    col *= mix(1.0, mix(0.55, 1.0, on), uFocus);
+    col = dim(col, mix(1.0, mix(0.55, 1.0, on), uFocus));
     // the middle row is the lit one; the ceiling hangs in shade
-    col *= mix(1.0, 1.0 - 0.3 * smoothstep(0.3, 1.0, abs(vRow)) - 0.35 * step(${(HALF - 0.01).toFixed(2)}, vRow), uFocus);
+    col = dim(col, mix(1.0, 1.0 - 0.3 * smoothstep(0.3, 1.0, abs(vRow)) - 0.35 * step(${(HALF - 0.01).toFixed(2)}, vRow), uFocus));
     // light from the project's own gate, washing down the walls behind it
     col += vTint * exp(-vGate * 1.9) * 0.2 * smoothstep(0.8, 3.5, vDepth) * uFocus;
     // a thin edge in its colour on the current project's tiles
@@ -149,6 +151,7 @@ export const gateFragment = /* glsl */ `
   uniform float uMirror;
   uniform float uFocus;
   uniform float uFogFar;
+  uniform vec3 uFog;
   varying vec2 vAt;
   varying vec3 vTint;
   varying float vDepth;
@@ -158,8 +161,12 @@ export const gateFragment = /* glsl */ `
     float line = 1.0 - smoothstep(0.008, 0.008 + 0.004 + fwidth(d), d);
     float glow = exp(-d * 13.0) * 0.42 + exp(-d * 3.6) * 0.09;
     float seen = (1.0 - smoothstep(uFogFar * 0.55, uFogFar * 1.15, vDepth)) * smoothstep(0.1, 1.1, vDepth) * uFocus;
-    vec3 col = (mix(vTint, vec3(1.0), 0.55) * line + vTint * glow) * seen * mix(1.0, 0.34, uMirror);
+    seen *= mix(1.0, 0.34, uMirror);
+    // on the dark page it is light, added; on the light page it is paint
+    float day = step(0.5, uFog.g);
+    vec3 col = (mix(vTint, vec3(1.0), 0.55 * (1.0 - day)) * line + vTint * glow) * seen;
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
+    gl_FragColor.a = day * min(1.0, line + glow) * seen;
   }
 `;

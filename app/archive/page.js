@@ -21,30 +21,27 @@ const nameSize = (n) => {
   return `clamp(1.1rem, ${Math.min(2.6, 22 / longest).toFixed(2)}vw, 2.2rem)`;
 };
 
-const MORE = [{ name: "Legit Design Studio", line: "The studio's website, rebuilt in Next.js.", href: "https://legitdesign.studio" }];
 
 // Smaller builds and tools that are not full case studies.
 export default function ArchivePage() {
-  const items = [...ALSO_SHIPPED, ...MORE];
   return (
     <>
       <Chrome />
       <main id="main">
-        <PageHead label="Archive" title="The archive" lede="Tools, experiments and smaller builds. Each one is live or open source; the case studies are under Work." />
-        <ul className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-24">
-          {items.map((s, i) => (
+        <PageHead title="The archive" lede="Tools, experiments and smaller builds. Each one is live or open source; the case studies are under Work." />
+        <ul className="mx-auto w-full max-w-wrap px-[var(--gx)] pb-24">
+          {ALSO_SHIPPED.map((s) => (
             <li key={s.name} className="border-t border-ink/10">
               <a
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-8 sm:grid-cols-[4rem_minmax(0,0.5fr)_minmax(0,1fr)]"
+                className="group grid gap-3 py-8 sm:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)] sm:gap-8"
               >
-                <span className="font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
                 <span style={{ fontSize: nameSize(s.name) }} className="font-display tracking-[-0.03em] font-semibold leading-none group-hover:text-accent">
                   {s.name}
                 </span>
-                <span className="col-start-2 max-w-[56ch] text-[15px] leading-relaxed text-muted sm:col-start-3">
+                <span className="max-w-[56ch] text-[16px] leading-relaxed text-muted">
                   {s.line}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </span>

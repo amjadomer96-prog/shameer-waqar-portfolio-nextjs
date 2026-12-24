@@ -7,7 +7,7 @@ const LINES = [
   [["t", "};"]],
   [["k", "await "], ["f", "shameer"], ["t", "."], ["f", "build"], ["t", "(yourIdea);"]],
 ];
-const INK = { k: "text-accent", f: "text-code", s: "text-[#f3c98b]", t: "text-ink/85" };
+const INK = { k: "text-accent", f: "text-code", s: "text-[rgb(var(--string))]", t: "text-ink/85" };
 
 export default function CodeCard({ className = "" }) {
   return (

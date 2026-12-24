@@ -5,11 +5,11 @@ import TiltFrame from "@/components/work/TiltFrame";
 // The work itself, shown flat and at full sharpness. One layout per kind of
 // product: phone screens, a site recording, or a stack of app screens.
 
-const PHONE = "rounded-[1.7rem] bg-[#15171c] p-[5px] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)] ring-1 ring-white/[0.14]";
+const PHONE = "rounded-[1.7rem] bg-[#15171c] p-[5px] shadow-[0_40px_80px_-40px_rgb(var(--shade)/var(--shade-a))] ring-1 ring-white/[0.14]";
 
 function Heading({ id, children }) {
   return (
-    <h2 id={id} className="label">
+    <h2 id={id} className="font-display text-[clamp(1.6rem,3vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
       {children}
     </h2>
   );
@@ -46,8 +46,7 @@ function Screens({ project }) {
                 </div>
               </TiltFrame>
               <figcaption className="mt-4 text-[15px] leading-snug">
-                <span className="font-mono text-[12px] text-accent">{String(i + 1).padStart(2, "0")}</span>
-                <span className="ml-2 font-medium">{s.label}</span>
+                <span className="font-medium">{s.label}</span>
                 <span className="mt-1 block text-muted">{s.line}</span>
               </figcaption>
             </figure>
@@ -136,7 +135,7 @@ function Deck({ project }) {
                 </TiltFrame>
                 <figcaption className="mt-3 flex items-baseline justify-between gap-3 text-[14px]">
                   <span className="font-medium">{shot.label}</span>
-                  <span className="font-mono text-[12px] text-accent">+{shot.points} pts</span>
+                  <span className="tabular-nums text-[13px] text-accent">+{shot.points} pts</span>
                 </figcaption>
               </figure>
             </li>

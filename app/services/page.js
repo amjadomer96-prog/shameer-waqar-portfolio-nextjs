@@ -2,14 +2,14 @@ import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { PAGES, pageUrl } from "@/lib/pages";
 import { servicesJsonLd, social } from "@/lib/seo";
 import { ENGAGEMENT, SERVICES, SERVICES_FAQ } from "@/lib/services";
-import { PROJECTS, thumbOf } from "@/lib/projects";
-import { hexToTriplet } from "@/lib/field";
+import { PROJECTS, teaserOf, thumbOf } from "@/lib/projects";
+import { accentVars } from "@/lib/field";
 import JsonLd from "@/components/seo/JsonLd";
 import Chrome from "@/components/site/Chrome";
 import CommandPalette from "@/components/site/PaletteLoader";
 import PageHead from "@/components/site/PageHead";
 import { Scene } from "@/components/gl/GL";
-import VelocityRows from "@/components/motion/VelocityRows";
+import LogoWall from "@/components/site/LogoWall";
 import Reveal from "@/components/motion/Reveal";
 import { Contact, Footer } from "@/components/site/Sections";
 
@@ -25,15 +25,14 @@ export const metadata = {
 const H2 = "font-display tracking-[-0.03em] text-[clamp(1.8rem,3.8vw,3.4rem)] font-semibold leading-[1.02]";
 
 // One service: what it is, what it covers, and the shipped work behind it.
-function Service({ s, i }) {
+function Service({ s }) {
   const proof = s.proof.map((slug) => PROJECTS.find((p) => p.slug === slug)).filter(Boolean);
   return (
     <Reveal
       as="li"
       id={s.id}
-      className="group grid scroll-mt-28 gap-6 border-t border-ink/10 py-12 lg:grid-cols-[minmax(0,0.12fr)_minmax(0,0.5fr)_minmax(0,0.6fr)] lg:gap-10"
+      className="group grid scroll-mt-28 gap-6 border-t border-ink/10 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16"
     >
-      <span className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</span>
       <div>
         <h3 className="font-display tracking-[-0.03em] text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-[1.02]">{s.title}</h3>
         <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink/85">{s.line}</p>
@@ -48,14 +47,13 @@ function Service({ s, i }) {
       <div>
         {proof.length > 0 && (
           <>
-            <p className="label">Shipped work</p>
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <ul aria-label="Work behind this service" className={`grid gap-3 ${["", "", "grid-cols-2", "grid-cols-2 sm:grid-cols-3"][proof.length]}`}>
               {proof.map((p) => (
-                <li key={p.slug} style={{ "--accent": hexToTriplet(p.accent) }}>
+                <li key={p.slug} style={accentVars(p.accent)}>
                   <a href={`/work/${p.slug}`} className="group/p block">
                     <span className="block overflow-hidden rounded-[10px] bg-surface ring-1 ring-ink/10">
                       <img
-                        src={thumbOf(p)}
+                        src={proof.length < 3 ? p.poster ?? teaserOf(p).poster : thumbOf(p)}
                         alt=""
                         width={440}
                         height={275}
@@ -86,8 +84,7 @@ export default function ServicesPage() {
       <main id="main">
         <div className="relative isolate">
         <PageHead
-          label="Services"
-          title="Design, development and AI, under one roof"
+          title="Design, code and AI together"
           lede="I design and build websites, mobile apps, online stores, AI tools and the software businesses run on. You work with me from the first call to launch, with a dedicated designer on larger projects."
         >
           <nav aria-label="Services on this page" className="mt-10 flex flex-wrap gap-2">
@@ -105,32 +102,28 @@ export default function ServicesPage() {
           <Scene name="layers" className="h-[340px] lg:absolute lg:right-0 lg:top-0 lg:-z-10 lg:h-[86%] lg:w-[43%]" />
         </div>
 
-        <section aria-labelledby="services-title" className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-16">
+        <section aria-labelledby="services-title" className="mx-auto w-full max-w-wrap px-[var(--gx)] pb-16">
           <h2 id="services-title" className="sr-only">
             What I offer
           </h2>
           <ol>
-            {SERVICES.map((s, i) => (
-              <Service key={s.id} s={s} i={i} />
+            {SERVICES.map((s) => (
+              <Service key={s.id} s={s} />
             ))}
           </ol>
         </section>
 
-        <VelocityRows rows={[["Websites", "Mobile apps", "AI agents"], ["Online stores", "3D", "Business software"]]} />
+        <LogoWall />
 
         <section aria-labelledby="how-title" className="border-t border-ink/10 py-24 sm:py-32">
-          <div className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)]">
-            <p className="label">How we work together</p>
-            <h2 id="how-title" className={`mt-4 max-w-[20ch] ${H2}`}>
+          <div className="mx-auto w-full max-w-wrap px-[var(--gx)]">
+            <h2 id="how-title" className={H2}>
               Six steps from first call to launch
             </h2>
             <ol className="mt-14 grid gap-px overflow-hidden rounded-[16px] bg-ink/10 ring-1 ring-ink/10 sm:grid-cols-2 lg:grid-cols-3">
               {ENGAGEMENT.map(([t, d], i) => (
                 <Reveal as="li" key={t} delay={0.05 * i} className="bg-bg p-7 sm:p-9">
-                  <span className="font-display tracking-[-0.03em] text-[2.4rem] font-semibold leading-none text-accent">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="mt-5 text-[1.25rem] font-semibold tracking-[-0.02em]">{t}</h3>
+                  <h3 className="font-display text-[1.45rem] font-semibold tracking-[-0.03em]">{t}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-muted">{d}</p>
                 </Reveal>
               ))}
@@ -146,10 +139,9 @@ export default function ServicesPage() {
         </section>
 
         <section aria-labelledby="sfaq-title" className="border-t border-ink/10 py-24 sm:py-32">
-          <div className="mx-auto grid w-full max-w-[1480px] gap-12 px-[clamp(16px,3vw,40px)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-20">
+          <div className="mx-auto grid w-full max-w-wrap gap-12 px-[var(--gx)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-20">
             <div>
-              <p className="label">Questions</p>
-              <h2 id="sfaq-title" className={`mt-4 max-w-[14ch] ${H2}`}>
+              <h2 id="sfaq-title" className={H2}>
                 Before we start
               </h2>
             </div>

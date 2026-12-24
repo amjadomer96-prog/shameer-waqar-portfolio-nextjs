@@ -22,16 +22,15 @@ export default function WorkPage() {
       <Chrome />
       <main id="main">
         <PageHead
-          label="Work"
           title="All the work"
           lede={`${PROJECTS.length} projects: sites and stores for clients, products for Legit Design Studio, my own products, and concepts. Filter by who it was for or what kind of work it is.`}
         />
         <WorkGrid projects={PROJECTS} />
-        <section aria-labelledby="shipped-title" className="mx-auto w-full max-w-[1480px] border-t border-ink/10 px-[clamp(16px,3vw,40px)] py-20">
-          <h2 id="shipped-title" className="label">
+        <section aria-labelledby="shipped-title" className="mx-auto w-full max-w-wrap border-t border-ink/10 px-[var(--gx)] py-20">
+          <h2 id="shipped-title" className="font-display tracking-[-0.03em] text-[clamp(1.6rem,3vw,2.6rem)] font-semibold leading-[1.05]">
             Also shipped
           </h2>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-8 sm:grid-cols-2">
             {ALSO_SHIPPED.map((s) => (
               <li key={s.name}>
                 <a href={s.href} target="_blank" rel="noopener noreferrer" className="group block">

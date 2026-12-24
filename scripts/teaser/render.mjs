@@ -38,7 +38,7 @@ const run = (a, stdin) =>
 const ROOT = process.cwd();
 const TMP = path.join(os.tmpdir(), `films-${process.pid}`);
 const HOST = "http://films.test";
-const OPEN = ["scripts/teaser", "components/gl", "node_modules/three", "public"].map((d) => path.join(ROOT, d) + path.sep).concat(TMP + path.sep);
+const OPEN = ["scripts/teaser", "components/gl", "lib", "node_modules/three", "public"].map((d) => path.join(ROOT, d) + path.sep).concat(TMP + path.sep);
 const TYPES = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".jpg": "image/jpeg", ".webp": "image/webp" };
 const serve = (route) => {
   const p = decodeURIComponent(new URL(route.request().url()).pathname);
@@ -68,7 +68,7 @@ async function make(browser, p) {
   } else {
     stills = (p.screens ?? p.deck).map((s) => s.src);
   }
-  const page = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1.5 });
+  const page = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1.5, colorScheme: "dark" });
   page.on("pageerror", (e) => console.error(p.slug, e.message));
   page.on("console", (m) => m.type() === "error" && console.error(p.slug, m.text()));
   await page.route(`${HOST}/**`, serve);

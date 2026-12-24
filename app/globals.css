@@ -3,12 +3,13 @@
 @tailwind utilities;
 
 /*
-  One dark theme. Deep pine surfaces, warm paper ink, and a single accent
-  that each project section overrides with its own colour (--accent).
+  Two themes, chosen by the device's own setting. Dark: deep pine surfaces and
+  warm ink. Light: cool paper and pine ink. One accent, which each project
+  section overrides with its own colour (accentVars in lib/field.js).
   Shape rule: controls are 10px, media frames 14px, chips are pills.
 */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --bg: 12 17 15;
   --surface: 19 26 23;
   --surface-2: 27 36 32;
@@ -16,7 +17,32 @@
   --muted: 152 163 155;
   --accent: 255 138 76;
   --code: 127 224 176;
-  --gx: clamp(20px, 5vw, 72px);
+  --string: 243 201 139;
+  --shade: 0 0 0; /* the colour of shadows */
+  --shade-a: 0.85;
+  --gx: clamp(16px, 3vw, 40px);
+  /* where .wrap starts, for things that are not inside one */
+  --edge: max(var(--gx), calc(50vw - 740px + var(--gx)));
+}
+[style*="--a:"] {
+  --accent: var(--a);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: 243 245 241;
+    --surface: 232 236 230;
+    --surface-2: 220 226 218;
+    --ink: 15 24 20;
+    --muted: 82 94 87;
+    --accent: 184 66 14;
+    --code: 12 104 66;
+    --string: 138 82 8;
+    --shade: 30 48 40;
+    --shade-a: 0.38;
+  }
+  [style*="--a:"] {
+    --accent: var(--a-light);
+  }
 }
 
 @layer base {
@@ -96,7 +122,7 @@
   }
 
   .chip {
-    @apply inline-flex items-center rounded-full border border-ink/10 bg-ink/[0.04] px-3 py-1 font-mono text-[12px] text-ink/75;
+    @apply inline-flex items-center rounded-full border border-ink/10 bg-ink/[0.04] px-3 py-1 text-[13px] text-ink/80;
   }
 
   .kbd {
@@ -119,7 +145,7 @@
   /* browser chrome around site captures */
   .browser {
     @apply overflow-hidden rounded-[14px] border border-ink/10 bg-surface;
-    box-shadow: 0 50px 120px -50px rgb(0 0 0 / 0.9);
+    box-shadow: 0 50px 120px -50px rgb(var(--shade) / var(--shade-a));
   }
   .browser-bar {
     @apply flex h-9 items-center gap-3 border-b border-ink/10 bg-surface-2 px-3.5;
@@ -127,7 +153,7 @@
 }
 
 dialog.palette::backdrop {
-  background: rgb(5 6 8 / 0.72);
+  background: rgb(5 9 8 / 0.62);
 }
 
 /* the palette arrives quickly instead of snapping in */
@@ -181,7 +207,7 @@ dialog.palette::backdrop {
     view-transition-name: site-bar;
   }
   ::view-transition {
-    background: rgb(12 17 15);
+    background: rgb(var(--bg));
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -249,30 +275,45 @@ main[data-view="index"] [data-segment] {
   display: none;
 }
 
-/* a project's title: it stands in its own pool of shade, comes out of the
-   distance and passes you as the corridor moves */
+/* a project's title stands in its own pool of the page's colour. In the
+   tunnel it holds the vanishing point, where nothing bright passes behind it,
+   for as long as you are in that project's stretch; then the next one comes
+   out of the distance. Without scripts, and in the index, titles just scroll. */
 .segment-title {
   position: relative;
 }
-.segment-title::before {
+@media (prefers-reduced-motion: no-preference) {
+  main[data-js][data-view="tunnel"] .segment-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding-inline: var(--gx);
+    opacity: 0;
+    transition: opacity 260ms linear;
+  }
+  main[data-js][data-view="tunnel"] .segment-title {
+    transform: scale(0.86);
+    transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  main[data-js][data-view="tunnel"] [data-segment][data-on] .segment-stage {
+    opacity: 1;
+  }
+  main[data-js][data-view="tunnel"] [data-segment][data-on] .segment-title {
+    transform: none;
+  }
+  main[data-js][data-view="tunnel"] [data-segment]:not([data-on]) a {
+    pointer-events: none;
+  }
+}
+.segment-title::before,
+.halo::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -45% -28%;
-  background: radial-gradient(closest-side, rgb(12 17 15 / 0.94), rgb(12 17 15 / 0.82) 45%, rgb(12 17 15 / 0));
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .segment-title {
-      animation: title-pass linear both;
-      animation-timeline: view();
-    }
-  }
-}
-@keyframes title-pass {
-  0%, 12% { opacity: 0; transform: translateY(-34svh) scale(0.42); }
-  42%, 58% { opacity: 1; transform: none; }
-  84%, 100% { opacity: 0; transform: translateY(22svh) scale(1.7); }
+  inset: -50% -34%;
+  background: radial-gradient(closest-side, rgb(var(--bg) / 0.95), rgb(var(--bg) / 0.9) 58%, rgb(var(--bg) / 0));
 }
 
 /* Lab: the image trail and the mosaic wipe */
@@ -381,5 +422,20 @@ html[data-finish] .view-switcher {
   }
   main[data-js] .act:not(.flat) .beat-pic {
     display: none;
+  }
+}
+
+/* a brand mark in the current text colour, from its file in /logos */
+.logo-mark {
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+.film-in {
+  animation: film-in 0.5s ease-out both;
+}
+@keyframes film-in {
+  from {
+    opacity: 0;
   }
 }

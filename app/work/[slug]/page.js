@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { PROJECTS, teaserOf } from "@/lib/projects";
-import { hexToTriplet } from "@/lib/field";
+import { accentVars } from "@/lib/field";
 import { NAME, caseStudyJsonLd, caseStudyUrl, social } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import Showcase from "@/components/case/Showcase";
@@ -68,7 +68,7 @@ export default async function CaseStudy({ params }) {
   return (
     <>
       <JsonLd data={caseStudyJsonLd(project)} />
-      <div className="relative z-10" style={{ "--accent": hexToTriplet(project.accent) }}>
+      <div className="relative z-10" style={accentVars(project.accent)}>
         <Chrome />
         <main id="main">
           {/* the opener: the project's own frames in motion, the name over them */}
@@ -77,7 +77,7 @@ export default async function CaseStudy({ params }) {
             <Showcase project={project} priority lift={0.32} className="max-lg:bottom-auto max-lg:h-[50svh]" />
             {/* shade only under the text, so the work above stays at full strength */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[74%] bg-[linear-gradient(to_top,rgb(var(--bg))_0%,rgb(var(--bg)/0.94)_50%,rgb(var(--bg)/0.6)_78%,transparent)] max-lg:h-[60%]" />
-            <div className="relative z-10 mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-14 pt-32 max-lg:pt-[46svh]">
+            <div className="relative z-10 mx-auto w-full max-w-wrap px-[var(--gx)] pb-14 pt-32 max-lg:pt-[51svh]">
               <nav aria-label="Breadcrumb">
                 <ol className="label flex flex-wrap items-center gap-x-2 gap-y-1">
                   <li>
@@ -102,7 +102,7 @@ export default async function CaseStudy({ params }) {
                 </ol>
               </nav>
               <h1 id="case-title" className="mt-5">
-                <span className="block font-display tracking-[-0.03em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgb(12_17_15/0.85)]" style={{ fontSize: nameSize(project.name) }}>
+                <span className="block font-display tracking-[-0.03em] font-semibold leading-[1.02] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgb(var(--bg)/0.85)]" style={{ fontSize: nameSize(project.name) }}>
                   {project.name}
                 </span>{" "}
                 <span className="rise mt-5 block max-w-[30ch] text-[clamp(1.25rem,2.4vw,2rem)] font-medium leading-[1.15] tracking-[-0.03em] text-ink/85">
@@ -147,13 +147,13 @@ export default async function CaseStudy({ params }) {
             <section aria-label="Brief and result" className="border-t border-ink/10 py-20 sm:py-28">
               <div className="wrap grid gap-12 md:grid-cols-2 md:gap-16">
                 <div>
-                  <h2 className="label">The brief</h2>
+                  <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-accent">The brief</h2>
                   <p className="mt-5 max-w-[34ch] text-[clamp(1.35rem,2.4vw,1.85rem)] font-medium leading-[1.25] tracking-[-0.025em]">
                     {project.brief}
                   </p>
                 </div>
                 <div>
-                  <h2 className="label">The result</h2>
+                  <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-accent">The result</h2>
                   <p className="mt-5 max-w-[34ch] text-[clamp(1.35rem,2.4vw,1.85rem)] font-medium leading-[1.25] tracking-[-0.025em] text-ink/80">
                     {project.outcome}
                   </p>
@@ -163,15 +163,14 @@ export default async function CaseStudy({ params }) {
 
             <section aria-labelledby="built-title" className="border-t border-ink/10">
               <div className="wrap pt-20 sm:pt-28">
-                <p className="label">Features</p>
-                <h2 id="built-title" className={`mt-4 ${H2}`}>
-                  What I built.
+                <h2 id="built-title" className={H2}>
+                  What I built
                 </h2>
               </div>
               <ProjectDetails project={project} caseStudy={false} />
             </section>
 
-            <section aria-labelledby="next-title" className="border-t border-ink/10" style={{ "--accent": hexToTriplet(next.accent) }}>
+            <section aria-labelledby="next-title" className="border-t border-ink/10" style={accentVars(next.accent)}>
               <a
                 href={`/work/${next.slug}`}
                 aria-label={`Next case study: ${next.name}`}
@@ -179,7 +178,7 @@ export default async function CaseStudy({ params }) {
               >
                 <Showcase project={next} preset="cardTunnel" />
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-bg/30" />
-                <span className="relative z-10 mx-auto flex w-full max-w-[1480px] items-end justify-between gap-8 px-[clamp(16px,3vw,40px)] pb-14">
+                <span className="relative z-10 mx-auto flex w-full max-w-wrap items-end justify-between gap-8 px-[var(--gx)] pb-14">
                   <span>
                     <span id="next-title" className="label block">
                       Next case study

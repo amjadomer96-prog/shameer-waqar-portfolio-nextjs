@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { startStage } from "./stage";
-import { GLYPHS, glyphAtlas } from "./glyphs";
-import { BG } from "./laptop";
+import { isLight, pageColour } from "@/lib/scheme";
 
 const PLACES = { Karachi: [24.9, 67], UK: [54, -2], Europe: [48, 14], USA: [39, -98], Canada: [57, -108], Australia: [-25, 134] };
 const on = (lat, lon, r = 1) => {
@@ -17,94 +16,100 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-// The world, written in code: a character for every patch of land, and a line
-// from Karachi to each place, drawn as the globe turns to it. Land outlines are
-// Natural Earth's (public domain), as a small mask in /images/land.png.
+// Where the work goes: the Earth from orbit, and a line from Karachi to each
+// place, drawn as the globe turns to it. On the dark page it is night, with the
+// cities lit; on the light page it is day. Pictures: NASA (public domain);
+// clouds: three.js examples (MIT).
 export default function world(canvas, { section }) {
   return startStage(canvas, ({ scene, camera, renderer }) => {
-    renderer.setClearColor(BG, 1);
-    const glyphs = glyphAtlas();
-    const mint = new THREE.Color("#7fe0b0");
-    const warm = new THREE.Color("#ff8a4c");
+    const day = isLight();
+    renderer.setClearColor(pageColour(), 1);
+    const warm = new THREE.Color(day ? "#e2500f" : "#ff8a4c");
     const uTime = { value: 0 };
-    const mask = new Image();
-    mask.src = "/images/land.png";
-    let dead = false;
-    mask.decode().then(() => {
-      if (dead) return;
-      const c = document.createElement("canvas");
-      c.width = 360;
-      c.height = 180;
-      const g = c.getContext("2d", { willReadFrequently: true });
-      g.drawImage(mask, 0, 0);
-      const px = g.getImageData(0, 0, 360, 180).data;
-      const at = [];
-      const N = 15000;
-      for (let i = 0; i < N; i++) {
-        // evenly spread points; keep the ones on land
-        const y = 1 - ((i + 0.5) / N) * 2;
-        const a = i * 2.399963;
-        const r = Math.sqrt(1 - y * y);
-        const x = Math.sin(a) * r;
-        const z = Math.cos(a) * r;
-        const lon = (Math.atan2(x, z) * 180) / Math.PI;
-        const lat = (Math.asin(y) * 180) / Math.PI;
-        if (px[(Math.min(179, Math.floor(90 - lat)) * 360 + Math.min(359, Math.floor(lon + 180))) * 4] < 128) continue;
-        at.push(x, y, z, Math.random());
-      }
-      const plane = new THREE.PlaneGeometry(1, 1);
-      const geo = new THREE.InstancedBufferGeometry();
-      geo.index = plane.index;
-      geo.setAttribute("position", plane.attributes.position);
-      geo.setAttribute("uv", plane.attributes.uv);
-      geo.setAttribute("aAt", new THREE.InstancedBufferAttribute(new Float32Array(at), 4));
-      geo.instanceCount = at.length / 4;
-      const land = new THREE.Mesh(
-        geo,
-        new THREE.ShaderMaterial({
-          uniforms: { uTime, uGlyphs: { value: glyphs }, uMint: { value: mint }, uWarm: { value: warm } },
-          transparent: true,
-          depthWrite: false,
-          vertexShader: /* glsl */ `
-            attribute vec4 aAt; uniform float uTime; varying vec2 vQ; varying float vA, vPick, vSeed;
-            void main() {
-              vQ = uv; vSeed = aAt.w;
-              vec3 n = aAt.xyz;
-              vec3 e = normalize(cross(vec3(0.0, 1.0, 0.0), n)), u = cross(n, e);
-              vec3 p = n * (1.0 + 0.006 * sin(uTime * 1.5 + aAt.w * 30.0)) + (e * position.x + u * position.y) * 0.036;
-              vec3 toEye = normalize(cameraPosition - n);
-              vA = smoothstep(0.02, 0.5, dot(n, toEye)); // softer towards the rim
-              vPick = fract(sin(aAt.w * 917.3 + floor(uTime * (0.4 + aAt.w * 2.0))) * 4371.5);
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-            }`,
-          fragmentShader: /* glsl */ `
-            uniform sampler2D uGlyphs; uniform vec3 uMint, uWarm; varying vec2 vQ; varying float vA, vPick, vSeed;
-            void main() {
-              float ink = texture2D(uGlyphs, vec2((3.0 + floor(vPick * ${GLYPHS.length - 3}.0) + vQ.x) / ${GLYPHS.length}.0, vQ.y)).a * vA;
-              if (ink < 0.03) discard;
-              gl_FragColor = vec4(mix(uMint * (0.35 + vSeed * 0.65), uWarm, step(0.985, vSeed)), ink);
-              #include <colorspace_fragment>
-            }`,
-        })
-      );
-      land.frustumCulled = false;
-      scene.add(land);
-    }, () => {});
-    // the sea: a dark ball that hides the far side, with light at its rim
-    scene.add(
-      new THREE.Mesh(
-        new THREE.SphereGeometry(0.985, 64, 48),
-        new THREE.ShaderMaterial({
-          uniforms: { uMint: { value: mint } },
-          vertexShader: "varying vec3 vN, vE; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(position); vE = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }",
-          fragmentShader: "uniform vec3 uMint; varying vec3 vN, vE; void main(){ float r = pow(1.0 - max(dot(normalize(vN), normalize(vE)), 0.0), 3.5); gl_FragColor = vec4(vec3(0.006, 0.0095, 0.008) + uMint * r * 0.35, 1.0);\n#include <colorspace_fragment>\n}",
-        })
-      )
+    const uSun = { value: new THREE.Vector3(0, 0, 1) };
+    const uAir = { value: new THREE.Color(day ? "#5b9fd8" : "#6fb4ff") };
+    const small = window.innerWidth < 900;
+    const maps = [];
+    const picture = (name, colour) => {
+      const t = new THREE.TextureLoader().load(`/images/earth/${name}.webp`);
+      if (colour) t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      maps.push(t);
+      return t;
+    };
+    const ball = /* glsl */ `
+      varying vec3 vN, vW; varying vec2 vUv;
+      void main() {
+        vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(position);
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`;
+    const sphere = new THREE.SphereGeometry(1, 128, 96);
+    const earth = new THREE.Mesh(
+      sphere,
+      new THREE.ShaderMaterial({
+        uniforms: { uTime, uSun, uAir, uDay: { value: picture("day", true) }, uNight: { value: picture(small ? "night-s" : "night", true) }, uClouds: { value: picture("clouds") }, uLit: { value: day ? 1 : 0 } },
+        vertexShader: ball,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uDay, uNight, uClouds; uniform vec3 uSun, uAir; uniform float uTime, uLit;
+          varying vec3 vN, vW; varying vec2 vUv;
+          void main() {
+            vec3 n = normalize(vN), e = normalize(cameraPosition - vW);
+            vec3 ground = texture2D(uDay, vUv).rgb;
+            float sea = smoothstep(0.0, 0.05, ground.b - ground.r * 1.15);
+            // the picture's sea is nearly black: give it the blue of open water
+            ground = mix(ground * 1.12, ground * 1.5 + vec3(0.004, 0.028, 0.07), sea);
+            vec2 drift = vec2(uTime * 0.0012, 0.0);
+            float cloud = texture2D(uClouds, vUv + drift).r;
+            float shadow = texture2D(uClouds, vUv + drift + vec2(0.0035, -0.002)).r;
+            float sun = dot(n, uSun);
+            float lit = smoothstep(-0.12, 0.42, sun);
+            vec3 half_ = normalize(uSun + e);
+            float glint = pow(max(dot(n, half_), 0.0), 46.0) * sea * (1.0 - cloud);
+            vec3 noon = ground * (1.0 - shadow * 0.4);
+            noon = mix(noon, vec3(0.93, 0.95, 0.97), cloud * 0.82) * (0.1 + 1.12 * max(sun, 0.0)) + vec3(1.0, 0.9, 0.75) * glint * 0.4;
+            vec3 city = texture2D(uNight, vUv).rgb;
+            // the lamps are the warm part of the picture; the land stays a deep blue-green
+            float lamp = smoothstep(0.02, 0.4, city.r - city.b * 0.3);
+            vec3 dark = city * vec3(0.55, 0.85, 0.8) * 0.75 + vec3(0.004, 0.009, 0.012) + vec3(1.0, 0.66, 0.32) * lamp * 1.9;
+            dark = mix(dark, vec3(0.05, 0.07, 0.08), cloud * 0.35);
+            // dusk runs warm along the line between them
+            vec3 col = mix(dark, noon, lit) + vec3(0.9, 0.34, 0.1) * exp(-pow((sun - 0.02) * 7.0, 2.0)) * 0.09;
+            float rim = pow(1.0 - max(dot(n, e), 0.0), 3.2);
+            col = mix(col, uAir * mix(0.25, 1.05, smoothstep(-0.4, 0.5, sun)), rim * mix(0.75, 0.85, uLit));
+            gl_FragColor = vec4(col, 1.0);
+            #include <colorspace_fragment>
+          }`,
+      })
     );
+    // three's sphere starts its picture at -180 degrees on -x; turn it to match on()
+    earth.geometry.rotateY(-Math.PI / 2);
+    // the air: a soft shell of light past the edge, strongest on the sunny side
+    const air = new THREE.Mesh(
+      sphere,
+      new THREE.ShaderMaterial({
+        uniforms: { uSun, uAir, uLit: { value: day ? 1 : 0 } },
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: ball,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uSun, uAir; uniform float uLit; varying vec3 vN, vW;
+          void main() {
+            vec3 e = normalize(cameraPosition - vW);
+            float edge = max(-dot(normalize(vN), e), 0.0); // 0 at the shell's own edge
+            float a = pow(smoothstep(0.0, 0.52, edge), 2.4) * mix(0.22 + 0.95 * smoothstep(-0.35, 0.7, dot(normalize(vN), uSun)), 0.6, uLit);
+            gl_FragColor = vec4(uAir, min(a, 1.0));
+            #include <colorspace_fragment>
+          }`,
+      })
+    );
+    air.scale.setScalar(1.16);
+    scene.add(earth, air);
     const home = on(...PLACES.Karachi);
     const pins = Object.entries(PLACES).map(([name, [lat, lon]], i) => {
       const spot = on(lat, lon, 1.012);
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(i ? 0.014 : 0.02, 16, 12), new THREE.MeshBasicMaterial({ color: i ? "#f1eee4" : warm }));
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(i ? 0.011 : 0.013, 16, 12), new THREE.MeshBasicMaterial({ color: i ? (day ? "#12211b" : "#fff6ea") : warm }));
       dot.position.copy(spot);
       scene.add(dot);
       const pin = { name, spot, dot, el: section.querySelector(`[data-place="${name}"]`), when: 0 };
@@ -121,9 +126,9 @@ export default function world(canvas, { section }) {
           transparent: true,
           depthWrite: false,
           vertexShader: "varying float vF; void main(){ vF = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-          fragmentShader: "uniform float uTime, uGrow; uniform vec3 uWarm; varying float vF; void main(){ if (vF > uGrow) discard; float run = smoothstep(0.12, 0.0, abs(fract(uTime * 0.28) * 1.3 - 0.15 - vF)); gl_FragColor = vec4(mix(uWarm, vec3(1.0), run * 0.8), 0.55 + run * 0.45);\n#include <colorspace_fragment>\n}",
+          fragmentShader: "uniform float uTime, uGrow; uniform vec3 uWarm; varying float vF; void main(){ if (vF > uGrow) discard; float run = smoothstep(0.12, 0.0, abs(fract(uTime * 0.28) * 1.3 - 0.15 - vF)); gl_FragColor = vec4(mix(uWarm, vec3(1.0), run * 0.85), 0.8 + run * 0.2);\n#include <colorspace_fragment>\n}",
         });
-        scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 80, 0.0042, 6), pin.line));
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 80, 0.0046, 8), pin.line));
         pin.when = { UK: 0.17, Europe: 0.13, USA: 0.36, Canada: 0.4, Australia: 0.64 }[name];
       }
       return pin;
@@ -159,6 +164,9 @@ export default function world(canvas, { section }) {
         const off = tall ? [0, view.h * 0.15] : [-view.w * 0.2, 0];
         camera.setViewOffset(view.w, view.h, off[0], off[1], view.w, view.h);
         camera.updateMatrixWorld();
+        // the sun keeps its place beside the viewer: behind the globe and to the
+        // right at night, over the left shoulder by day
+        uSun.value.set(...(day ? [-0.45, 0.42, 0.79] : [0.93, 0.3, -0.42])).normalize().transformDirection(camera.matrixWorld);
         for (const pin of pins) {
           const grow = pin.line ? smooth(pin.when, pin.when + 0.16, p) : 1;
           if (pin.line) pin.line.uniforms.uGrow.value = grow;
@@ -175,10 +183,9 @@ export default function world(canvas, { section }) {
         }
       },
       dispose() {
-        dead = true;
         window.removeEventListener("pointermove", move);
         section.style.removeProperty("--p");
-        glyphs.dispose();
+        maps.forEach((m) => m.dispose());
       },
     };
   });

@@ -49,7 +49,7 @@ function Loader({ progress, done }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed bottom-6 left-[clamp(16px,3vw,40px)] z-nav rounded-full bg-bg/70 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md transition-opacity duration-500 ${
+      className={`pointer-events-none fixed bottom-6 left-[var(--edge)] z-nav rounded-full bg-bg/70 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md transition-opacity duration-500 ${
         done ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -70,7 +70,7 @@ function HoverLabel() {
   return (
     <p
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display tracking-[-0.03em] text-[clamp(1.6rem,4vw,3.2rem)] font-semibold leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(12_17_15/0.9)] ${
+      className={`pointer-events-none fixed inset-x-0 bottom-24 z-nav text-center font-display tracking-[-0.03em] text-[clamp(1.6rem,4vw,3.2rem)] font-semibold leading-none transition-opacity duration-200 [text-shadow:0_2px_24px_rgb(var(--bg)/0.9)] ${
         p ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -89,6 +89,7 @@ export default function Corridor() {
   const [loaded, setLoaded] = useState(0);
   const [quiet, setQuiet] = useState(true);
   const forced = useRef(false);
+  const jump = useRef(false);
   const total = manifest.atlases.length;
 
   // first view: reduced motion and no WebGL get the index
@@ -106,16 +107,43 @@ export default function Corridor() {
     setQuiet(store.get("corridorSeen") === "1");
   }, []);
 
+  // while the tunnel shows, one project's title at a time holds the middle of
+  // the screen: the one whose stretch of scroll is there (see .segment-title)
+  useEffect(() => {
+    if (view !== "tunnel") return;
+    const els = [...document.querySelectorAll("[data-segment]")];
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute("data-on", e.isIntersecting)), { rootMargin: "-50% 0px -50% 0px" });
+    els.forEach((el) => io.observe(el));
+    // a title reached by keyboard brings its stretch of the corridor with it
+    const focus = (e) => {
+      const el = e.target.closest?.("[data-segment]");
+      if (el && !el.hasAttribute("data-on")) el.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    document.addEventListener("focusin", focus);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("focusin", focus);
+      els.forEach((el) => el.removeAttribute("data-on"));
+    };
+  }, [view]);
+
   // the page follows the view
   useEffect(() => {
     if (!view) return;
     const main = document.querySelector("main[data-corridor]");
     if (main) main.dataset.view = view;
+    // back to the tunnel: stand at its first project, not wherever the list was
+    if (jump.current) {
+      jump.current = false;
+      document.querySelector('[data-segment="0"]')?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
     window.__corridor?.setView?.(view);
   }, [view]);
 
   const change = useCallback((next) => {
+    jump.current = next === "tunnel";
     setView(next);
+    if (next === "tunnel") setReady(true);
     store.set("corridorView", next);
     const url = new URL(window.location.href);
     url.searchParams.set("view", next);

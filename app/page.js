@@ -6,6 +6,7 @@ import Chrome from "@/components/site/Chrome";
 import ProjectRail from "@/components/site/ProjectRail";
 import CommandPalette from "@/components/site/PaletteLoader";
 import WorkIndex from "@/components/site/WorkIndex";
+import Skills from "@/components/site/Skills";
 import { Contact, Footer } from "@/components/site/Sections";
 import { Segments } from "@/components/corridor/HomeSections";
 import Intro from "@/components/corridor/Intro";
@@ -48,6 +49,7 @@ export default function Home() {
             </div>
           </section>
           <div className="bg-bg">
+            <Skills />
             <Contact />
           </div>
         </main>

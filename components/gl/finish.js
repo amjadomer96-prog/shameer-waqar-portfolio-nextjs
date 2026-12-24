@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { startStage } from "./stage";
 import { flagger } from "./flag";
-import { BG, LID, makeLaptop } from "./laptop";
+import { LID, makeLaptop } from "./laptop";
+import { pageColour } from "@/lib/scheme";
 import { DESK, device, makeDesk } from "./desk";
 import { studio } from "./studio";
 
@@ -15,6 +16,7 @@ const smooth = (a, b, x) => {
 // view moves on to a phone and a tablet, then takes in all three.
 export default function finish(canvas, { section }) {
   return startStage(canvas, ({ scene, camera, renderer }) => {
+    const BG = pageColour();
     renderer.setClearColor(BG, 1);
     scene.fog = new THREE.Fog(BG, 5, 10);
     const clean = studio(scene, renderer, 0.75, true);
@@ -137,6 +139,7 @@ export default function finish(canvas, { section }) {
           phone.position.x = spot;
           renderer.shadowMap.needsUpdate = true;
         }
+        tablet.visible = p > 0.42; // until then it would stand behind the words
         scene.fog.near = 5 + last * 6;
         scene.fog.far = 10 + last * 8;
         camera.fov = 32 + (tall ? 18 * loose : 0);

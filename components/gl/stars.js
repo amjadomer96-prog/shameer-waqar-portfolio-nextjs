@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { startStage } from "./stage";
+import { isLight } from "@/lib/scheme";
 
 const COUNT = 420;
 
@@ -18,7 +19,7 @@ export default function stars(canvas, opts) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-      const uniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uPx: { value: Math.min(window.devicePixelRatio, 1.5) } };
+      const uniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uDay: { value: isLight() ? 1 : 0 }, uPx: { value: Math.min(window.devicePixelRatio, 1.5) } };
       const points = new THREE.Points(
         geo,
         new THREE.ShaderMaterial({
@@ -38,11 +39,12 @@ export default function stars(canvas, opts) {
               gl_Position = projectionMatrix * mv;
             }`,
           fragmentShader: `
-            varying float vA; varying float vWarm;
+            uniform float uDay; varying float vA; varying float vWarm;
             void main() {
               float d = length(gl_PointCoord - 0.5);
               vec3 c = mix(vec3(0.72, 0.86, 0.78), vec3(1.0, 0.62, 0.38), vWarm);
-              gl_FragColor = vec4(c, smoothstep(0.5, 0.0, d) * vA);
+              c = mix(c, mix(vec3(0.16, 0.3, 0.24), vec3(0.8, 0.3, 0.08), vWarm), uDay);
+              gl_FragColor = vec4(c, smoothstep(0.5, 0.0, d) * vA * mix(1.0, 0.45, uDay));
             }`,
         })
       );

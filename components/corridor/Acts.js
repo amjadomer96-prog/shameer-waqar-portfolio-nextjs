@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react";
+import { useLight } from "@/lib/scheme";
 import { whenEngaged } from "@/lib/whenEngaged";
 
 const SCENES = { finish: () => import("@/components/gl/finish"), world: () => import("@/components/gl/world") };
@@ -16,6 +17,7 @@ function Act({ scene, long, label, children, labels }) {
   const canvas = useRef(null);
   const [live, setLive] = useState(false);
   const [flat, setFlat] = useState(false);
+  const light = useLight();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let stop;
@@ -47,16 +49,17 @@ function Act({ scene, long, label, children, labels }) {
       io.disconnect();
       cancel?.();
       stop?.();
+      setLive(false);
     };
-  }, [scene]);
+  }, [scene, light]);
   return (
     <section ref={section} aria-label={label} data-nosplit="" style={{ "--long": long }} className={`act pointer-events-none relative ${flat ? "flat" : ""}`}>
       <div className="act-stage relative isolate py-28">
         <div aria-hidden="true" className={`absolute inset-0 -z-10 bg-bg transition-opacity duration-500 ${live ? "opacity-0" : ""}`} />
-        <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 -z-10 block h-full w-full motion-reduce:hidden ${flat ? "hidden" : ""}`} />
+        <canvas key={light} ref={canvas} aria-hidden="true" className={`absolute inset-0 -z-10 block h-full w-full motion-reduce:hidden ${flat ? "hidden" : ""}`} />
         {labels}
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[52%] bg-gradient-to-t from-bg via-bg/80 to-transparent lg:hidden" />
-        <div className="act-words px-[clamp(16px,3vw,40px)]">{children}</div>
+        <div className="act-words px-[var(--edge)]">{children}</div>
       </div>
     </section>
   );

@@ -24,7 +24,7 @@ export default function ViewSwitcher({ view, onChange, note }) {
   };
 
   return (
-    <div className="view-switcher fixed bottom-5 right-[clamp(16px,3vw,40px)] z-nav flex flex-col items-end gap-2">
+    <div className="view-switcher fixed bottom-5 right-[var(--edge)] z-nav flex flex-col items-end gap-2">
       {note && (
         <p className="rounded-full bg-bg/80 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md">
           {note}

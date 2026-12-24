@@ -10,13 +10,13 @@ import manifest from "@/lib/corridor/manifest.json";
 import { buildInstances, tunnelLength } from "@/lib/corridor/layout";
 import { segmentAt } from "@/lib/corridor/scroll";
 import { PROJECTS } from "@/lib/projects";
-import { hexToTriplet } from "@/lib/field";
+import { accentVars } from "@/lib/field";
+import { pageColour, useLight } from "@/lib/scheme";
 import { gateFragment, gateVertex, tileFragment, tileVertex } from "./tileShader";
 import VideoWall from "./VideoWall";
 
 const DEPTH = 9;
 const HALF = 1.6;
-const CANVAS = new THREE.Color("#0c110f");
 const COUNT = PROJECTS.length;
 const SLUGS = PROJECTS.map((p) => p.slug);
 const ACCENTS = PROJECTS.map((p) => new THREE.Color(p.accent));
@@ -39,11 +39,11 @@ const onStage = () => {
   return [story, finish].filter(Boolean);
 };
 
-function measure() {
-  const first = document.querySelector('[data-segment="0"]');
-  if (!first) return null;
-  const top = first.getBoundingClientRect().top + window.scrollY;
-  return { top, height: first.offsetHeight };
+// read every frame: the page above changes height as its scenes load, and a
+// range measured once would leave the camera out of step with the scroll
+function measure(first) {
+  const r = first?.getBoundingClientRect();
+  return r?.height ? r : null;
 }
 
 // Every instance's resting place in a view: position, rotation, scale.
@@ -136,7 +136,7 @@ function Gates({ uniforms }) {
     return g;
   }, []);
   const mats = useMemo(
-    () => [0, 1].map((uMirror) => new THREE.ShaderMaterial({ vertexShader: gateVertex, fragmentShader: gateFragment, uniforms: { ...uniforms, uMirror: { value: uMirror } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
+    () => [0, 1].map((uMirror) => new THREE.ShaderMaterial({ vertexShader: gateVertex, fragmentShader: gateFragment, uniforms: { ...uniforms, uMirror: { value: uMirror } }, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.NormalBlending })),
     [uniforms]
   );
   useEffect(() => {
@@ -152,7 +152,7 @@ function Gates({ uniforms }) {
 
 function Scene({ textures, view }) {
   const router = useRouter();
-  const { camera, scene, gl } = useThree();
+  const { camera, scene, gl, setDpr } = useThree();
   const tiles = manifest.tiles;
   const length = tunnelLength(COUNT, DEPTH);
   // a fresh visit (or Back from a case study) starts still, in the chosen view
@@ -162,16 +162,16 @@ function Scene({ textures, view }) {
     return poses(view);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const from = useRef(first);
-  const frames = useRef({ n: 0, dts: [], slow: false });
+  const frames = useRef({ n: 0, dts: [], slow: false }); // slow: the answer is known
   const owners = useRef(null); // instance -> [mesh, index in mesh]
   const settled = useRef(false);
   const to = useRef(from.current);
   const hover = useRef({ id: -1 });
-  const range = useRef(null);
+  const firstSegment = useRef(null);
   const uniforms = useMemo(
     () => ({
       uActive: { value: 0 },
-      uFog: { value: CANVAS.clone() },
+      uFog: { value: new THREE.Color(pageColour()) },
       uFogNear: { value: 3 },
       uFogFar: { value: FOG_FAR.tunnel },
       uSpeed: { value: 0 },
@@ -183,9 +183,7 @@ function Scene({ textures, view }) {
   );
 
   useEffect(() => {
-    const update = () => (range.current = measure());
-    update();
-    window.addEventListener("resize", update);
+    firstSegment.current = document.querySelector('[data-segment="0"]');
     const move = (e) => {
       state.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       state.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
@@ -232,7 +230,6 @@ function Scene({ textures, view }) {
       },
     };
     return () => {
-      window.removeEventListener("resize", update);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", press);
       window.removeEventListener("click", click);
@@ -257,7 +254,7 @@ function Scene({ textures, view }) {
       clearTimeout(flight.current);
       gsap.killTweensOf(camera.position);
       gsap.killTweensOf(state.morph);
-      document.documentElement.style.removeProperty("--accent");
+      for (const k of ["--a", "--a-light"]) document.documentElement.style.removeProperty(k);
     },
     [camera]
   );
@@ -292,33 +289,35 @@ function Scene({ textures, view }) {
   const look = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dt) => {
-    // a device that can't keep up drops to the index: the median frame over
-    // 120 frames, measured after a 1.5 s warm-up (texture uploads and shader
-    // compiles make the first frames long on every device)
+    // a device that can't keep up gets fewer pixels first, step by step, and
+    // the index only if it is still unusable at the lowest step. Judged by the
+    // median of 90 frames after a 1.5 s warm-up (uploads and shader compiles
+    // make the first frames long on every device)
     const f = frames.current;
     // while the opening story is on stage two canvases share the time: wait
     if (onStage().length) f.start = undefined;
     else f.start ??= performance.now();
-    if (f.start && !f.slow && f.n < 120 && performance.now() - f.start > 1500 && dt < 0.25) {
+    if (f.start && !f.slow && f.n < 90 && performance.now() - f.start > 1500 && dt < 0.25) {
       f.n++;
       f.dts.push(dt);
-      if (f.n === 120) {
-        const sorted = f.dts.sort((a, b) => a - b);
-        if (sorted[sorted.length >> 1] > 0.05) {
+      if (f.n === 90) {
+        const median = f.dts.sort((a, b) => a - b)[45];
+        if (median <= 0.03) f.slow = true; // fast enough: stop measuring
+        else if (gl.getPixelRatio() > 0.6) {
+          setDpr(Math.max(0.6, gl.getPixelRatio() * 0.7));
+          Object.assign(f, { n: 0, dts: [], start: performance.now() });
+        } else {
           f.slow = true;
-          window.dispatchEvent(new Event("corridor:slow"));
+          if (median > 0.09) window.dispatchEvent(new Event("corridor:slow"));
         }
       }
     }
-    const r = range.current;
-    if (r) {
-      const y = window.scrollY + window.innerHeight / 2 - r.top;
-      state.progress = y / (r.height * COUNT);
-    }
+    const r = measure(firstSegment.current);
+    if (r) state.progress = (window.innerHeight / 2 - r.top) / (r.height * COUNT);
     const { index } = segmentAt(state.progress, COUNT);
     if (index !== state.active) {
       state.active = index;
-      document.documentElement.style.setProperty("--accent", hexToTriplet(PROJECTS[index].accent));
+      for (const [k, v] of Object.entries(accentVars(PROJECTS[index].accent))) document.documentElement.style.setProperty(k, v);
     }
     const k = 1 - Math.exp(-dt * 6);
     uniforms.uActive.value += (state.active - uniforms.uActive.value) * k;
@@ -424,8 +423,20 @@ function Driver({ run }) {
   return null;
 }
 
-export default function CorridorCanvas({ view = "tunnel", onProgress }) {
+// a new canvas for a new theme: the fog and the light are built in
+export default function CorridorCanvas(props) {
+  const light = useLight();
+  return <Themed key={light ? "light" : "dark"} {...props} />;
+}
+
+function Themed({ view = "tunnel", onProgress }) {
   const run = useRef(true);
+  // unmounting makes R3F drop the context itself; that is not a failure
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
   const textures = useMemo(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const loader = new THREE.TextureLoader();
@@ -471,8 +482,9 @@ export default function CorridorCanvas({ view = "tunnel", onProgress }) {
         camera={{ fov: 62, near: 0.05, far: 60, position: [0, 0, DEPTH] }}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
         onCreated={({ gl }) => {
-          gl.setClearColor(CANVAS);
+          gl.setClearColor(pageColour());
           gl.domElement.addEventListener("webglcontextlost", (e) => {
+            if (!alive.current) return;
             e.preventDefault();
             window.dispatchEvent(new Event("corridor:lost"));
           });

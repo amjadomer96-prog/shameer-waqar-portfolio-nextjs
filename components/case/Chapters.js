@@ -41,8 +41,7 @@ function Flow({ steps }) {
     <ol className="relative mt-12 grid gap-px overflow-hidden rounded-[14px] bg-ink/10 ring-1 ring-ink/10 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li key={s.label} className="relative bg-bg p-6">
-          <span className="font-display tracking-[-0.03em] text-[13px] font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
-          <h3 className="mt-3 text-[17px] font-semibold tracking-[-0.02em]">{s.label}</h3>
+          <h3 className="pr-6 text-[17px] font-semibold tracking-[-0.02em]">{s.label}</h3>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">{s.detail}</p>
           {i < steps.length - 1 && (
             <span aria-hidden="true" className="absolute right-4 top-6 text-ink/25">
@@ -56,15 +55,12 @@ function Flow({ steps }) {
 }
 
 export default function Chapters({ chapters }) {
-  return chapters.map((c, n) => (
+  return chapters.map((c) => (
     <section key={c.id} id={c.id} aria-labelledby={`${c.id}-title`} className="border-t border-ink/10 py-20 sm:py-28">
       <div className="wrap">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
-            <p className={LABEL}>
-              Chapter {String(n + 1).padStart(2, "0")} / {String(chapters.length).padStart(2, "0")}
-            </p>
-            <h2 id={`${c.id}-title`} style={{ fontSize: headSize(c.title) }} className="mt-4 font-display tracking-[-0.03em] font-semibold leading-[1.02]">
+            <h2 id={`${c.id}-title`} style={{ fontSize: headSize(c.title) }} className="font-display tracking-[-0.03em] font-semibold leading-[1.02]">
               {c.title}
             </h2>
             <p className="mt-5 max-w-[46ch] text-[18px] leading-relaxed text-ink/85">{c.lede}</p>

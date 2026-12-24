@@ -37,7 +37,7 @@ export default function ZoomVideo({ src, poster, title, line }) {
           style={still ? undefined : { opacity }}
           onClick={() => setPaused(!paused)}
           aria-label={paused ? "Play the film" : "Pause the film"}
-          className="absolute bottom-5 right-[clamp(16px,3vw,40px)] grid h-11 w-11 place-items-center rounded-full bg-bg/80 text-ink backdrop-blur-md"
+          className="absolute bottom-5 right-[var(--gx)] grid h-11 w-11 place-items-center rounded-full bg-bg/80 text-ink backdrop-blur-md"
         >
           {paused || still ? <Play size={15} weight="fill" aria-hidden="true" /> : <Pause size={15} weight="fill" aria-hidden="true" />}
         </motion.button>

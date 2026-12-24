@@ -27,7 +27,7 @@ module.exports = {
         display: ["var(--font-switzer)", "system-ui", "sans-serif"],
       },
       maxWidth: {
-        wrap: "1240px",
+        wrap: "1480px",
       },
       // Z-index scale: rail < nav < grain < skip link.
       zIndex: {

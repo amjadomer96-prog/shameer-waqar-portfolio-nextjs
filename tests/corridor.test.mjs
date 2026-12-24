@@ -103,7 +103,7 @@ test("every project says whether it is client, studio, own or concept work", () 
     "elysium-3d-store": "client", "w-authority-group": "client",
     "lds-library": "studio", amariya: "studio", hrms: "studio", safalife: "studio", "flonk-office": "studio",
     crumble: "concept", stonebridge: "concept", "boost-drink": "concept", revocalize: "concept",
-    island: "own",
+    island: "own", "rute-health": "client", "legit-design-studio": "studio",
   };
   for (const p of PROJECTS) assert.equal(p.origin, want[p.slug], `${p.slug} origin`);
 });
@@ -245,6 +245,17 @@ test("every visible project has its motion teaser, and none is heavy", async () 
       const file = new URL(`../public${f}`, import.meta.url);
       assert.ok(fs.existsSync(file), `${f} missing`);
       assert.ok(fs.statSync(file).size / 1024 < max, `${f} is ${Math.round(fs.statSync(file).size / 1024)} KB`);
+    }
+  }
+});
+
+test("every project's colour can be read as text on both themes' pages", async () => {
+  const { accentVars, contrast, PAPER, PINE } = await import("../lib/field.js");
+  for (const p of PROJECTS) {
+    const v = accentVars(p.accent);
+    for (const [key, page] of [["--a", PINE], ["--a-light", PAPER]]) {
+      const ratio = contrast(v[key].split(" ").map(Number), page);
+      assert.ok(ratio >= 4.5, `${p.slug} ${key} is ${ratio.toFixed(2)}:1`);
     }
   }
 });

@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
-import { hexToTriplet } from "@/lib/field";
+import { accentVars } from "@/lib/field";
 import { teaserOf } from "@/lib/projects";
+import { useLight } from "@/lib/scheme";
 import { whenEngaged } from "@/lib/whenEngaged";
 
 const ORIGINS = [
@@ -36,6 +37,7 @@ function Reel({ projects, shows, paused }) {
   const root = useRef(null);
   const canvas = useRef(null);
   const [on, setOn] = useState(false);
+  const light = useLight();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(pointer: fine) and (min-width: 768px)").matches) return;
     let stop;
@@ -54,16 +56,17 @@ function Reel({ projects, shows, paused }) {
       gone = true;
       cancel?.();
       stop?.();
+      setOn(false);
     };
-  }, []);
+  }, [light]);
   return (
     <div ref={root} data-paused={paused ? "" : undefined} className="relative">
       <div aria-hidden="true" className={`pointer-events-none fixed inset-0 z-0 ${on ? "" : "invisible"}`}>
-        <canvas ref={canvas} className="block h-full w-full" />
+        <canvas key={light} ref={canvas} className="block h-full w-full" />
       </div>
       <ul className="relative space-y-[14vh] pt-10">
         {projects.map((p, i) => (
-          <li key={p.slug} data-work-item="" hidden={!shows(p)} style={{ "--accent": hexToTriplet(p.accent) }}>
+          <li key={p.slug} data-work-item="" hidden={!shows(p)} style={accentVars(p.accent)}>
             <a href={`/work/${p.slug}`} data-cursor="Open" className="group grid gap-5 md:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)] md:gap-10">
               <span className="block md:order-none md:pt-2 md:text-right max-md:order-2">
                 <span className="block font-display text-[clamp(1.4rem,2vw,1.9rem)] font-semibold leading-[1.1] tracking-[-0.03em] transition-colors duration-150 group-hover:text-accent">{p.name}</span>
@@ -117,7 +120,7 @@ function Tile({ p, paused }) {
       </video>
       <span className="absolute right-3 top-3 flex items-center gap-2 rounded-[8px] bg-bg/90 px-3 py-2 text-[13px] transition-[opacity,transform] duration-200 ease-snap [@media(hover:hover)]:translate-x-3 [@media(hover:hover)]:opacity-0 group-hover:!translate-x-0 group-hover:!opacity-100 group-focus-visible:!translate-x-0 group-focus-visible:!opacity-100">
         <span className="font-medium text-ink">{p.name}</span>
-        <span className="text-muted">{p.types.join(" · ")}</span>
+        <span className="text-muted">{p.types.join(", ")}</span>
         <ArrowUpRight size={12} aria-hidden="true" />
       </span>
     </a>
@@ -137,7 +140,7 @@ export default function WorkGrid({ projects }) {
   const count = visible.length;
 
   return (
-    <section aria-label="All projects" className="mx-auto w-full max-w-[1480px] px-[clamp(16px,3vw,40px)] pb-24">
+    <section aria-label="All projects" className="mx-auto w-full max-w-wrap px-[var(--gx)] pb-24">
       {/* the filters need JavaScript; without it they are hidden and every project shows */}
       <noscript>
         <style>{"[data-work-filters]{display:none!important}"}</style>
@@ -173,7 +176,7 @@ export default function WorkGrid({ projects }) {
           )}
         </div>
       </div>
-      <p aria-live="polite" className="mt-4 font-mono text-[12px] text-muted">
+      <p aria-live="polite" className="mt-4 text-[14px] text-muted">
         {count} {count === 1 ? "project" : "projects"}
       </p>
 
@@ -189,14 +192,13 @@ export default function WorkGrid({ projects }) {
       )}
       {layout === "list" && (
         <ul className="mt-6 border-t border-ink/10">
-          {visible.map((p, i) => (
-            <li key={p.slug} data-work-item="" style={{ "--accent": hexToTriplet(p.accent) }}>
-              <a href={`/work/${p.slug}`} className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-ink/10 py-5">
-                <span className="font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+          {visible.map((p) => (
+            <li key={p.slug} data-work-item="" style={accentVars(p.accent)}>
+              <a href={`/work/${p.slug}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 border-b border-ink/10 py-5">
                 <span>
                   <span className="block font-display text-[clamp(1.4rem,3.4vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.03em] transition-colors duration-150 group-hover:text-accent">{p.name}</span>
                   <span className="mt-2 block text-[14px] text-muted">
-                    {p.kind} · {ORIGIN_LABEL[p.origin]}
+                    {p.kind}, {ORIGIN_LABEL[p.origin].toLowerCase() === "legit design studio" ? "Legit Design Studio" : ORIGIN_LABEL[p.origin].toLowerCase()}
                   </span>
                 </span>
                 <ArrowUpRight size={18} aria-hidden="true" className="text-muted transition-colors group-hover:text-accent" />

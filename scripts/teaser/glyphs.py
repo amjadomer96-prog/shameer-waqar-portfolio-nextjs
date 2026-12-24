@@ -9,7 +9,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 font = instantiateVariableFont(TTFont("app/fonts/switzer-variable.woff2"), {"wght": 640}, overlap=OverlapMode.REMOVE)
 cmap, glyphs = font.getBestCmap(), font.getGlyphSet()
 out = {}
-for ch in map(chr, range(32, 127)):
+for ch in [*map(chr, range(32, 127)), "ü"]:
     if ord(ch) not in cmap:
         continue
     pen = SVGPathPen(glyphs)

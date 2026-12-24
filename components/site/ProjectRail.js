@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { VISIBLE_PROJECTS } from "@/lib/projects";
+import { accentVars } from "@/lib/field";
 import { scrollToId } from "@/components/motion/SmoothScroll";
 
 // Side index for the work section: shows which project you're in and lets
@@ -39,7 +40,7 @@ export default function ProjectRail() {
         {shown.map((p) => {
           const on = p.slug === active;
           return (
-            <li key={p.slug}>
+            <li key={p.slug} style={accentVars(p.accent)}>
               <a
                 href={`#${p.slug}`}
                 aria-current={on ? "true" : undefined}
@@ -51,15 +52,13 @@ export default function ProjectRail() {
                 className="group flex min-h-6 items-center justify-end gap-3"
               >
                 <span
-                  className="rounded-full bg-bg/90 px-2 py-1 text-[13px] text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-                  style={{ color: on ? p.accent : undefined }}
+                  className={`rounded-full bg-bg/90 px-2 py-1 text-[13px] ${on ? "text-accent" : "text-muted"} opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100`}
                 >
                   {p.name}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`h-px w-8 origin-right transition-transform duration-200 ease-snap ${on ? "scale-x-100" : "scale-x-50 bg-ink/30 group-hover:scale-x-75"}`}
-                  style={on ? { background: p.accent } : undefined}
+                  className={`h-px w-8 origin-right transition-transform duration-200 ease-snap ${on ? "scale-x-100 bg-accent" : "scale-x-50 bg-ink/30 group-hover:scale-x-75"}`}
                 />
               </a>
             </li>

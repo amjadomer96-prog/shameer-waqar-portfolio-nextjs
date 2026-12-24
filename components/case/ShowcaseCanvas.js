@@ -5,9 +5,8 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import manifest from "@/lib/corridor/manifest.json";
 import { presetPose } from "@/lib/corridor/presets";
+import { pageColour, useLight } from "@/lib/scheme";
 import { tileFragment, tileVertex } from "@/components/corridor/tileShader";
-
-const CANVAS = new THREE.Color("#0c110f");
 
 // Atlases are shared by every showcase on the site, so switching project or
 // preset (the lab) reuses what is already loaded instead of fetching again.
@@ -56,12 +55,13 @@ function Tiles({ slug, preset, accent, textures, pointer, lift, dist }) {
     () => ({
       uActive: { value: 0 },
       uAccent: { value: new THREE.Color(accent) },
-      uFog: { value: CANVAS.clone() },
+      uFog: { value: new THREE.Color(pageColour()) },
       uFogNear: { value: 7 },
       uFogFar: { value: 34 },
       uFocus: { value: 1 },
       uHover: { value: -1 },
       uLift: { value: 0 },
+      uAlpha: { value: 1 }, // left out it is 0, and the tiles add to the page like light
     }),
     [accent]
   );
@@ -139,7 +139,18 @@ function Group({ atlas, ids, items, textures, uniforms, refs, g }) {
 
 // The case study's opening showcase. Renders only while on screen; a lost
 // WebGL context hands back to the poster underneath.
-export default function ShowcaseCanvas({ slug, preset, accent, onLost, lift = 0.14, dist = 1 }) {
+export default function ShowcaseCanvas(props) {
+  const light = useLight();
+  return <Themed key={light ? "light" : "dark"} {...props} />;
+}
+
+function Themed({ slug, preset, accent, onLost, lift = 0.14, dist = 1 }) {
+  // unmounting makes R3F drop the context itself; that is not a failure
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
   const box = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
   const [visible, setVisible] = useState(true);
@@ -177,8 +188,9 @@ export default function ShowcaseCanvas({ slug, preset, accent, onLost, lift = 0.
         camera={{ fov: 45, near: 0.1, far: 80, position: [0, 0, 10] }}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
-          gl.setClearColor(CANVAS);
+          gl.setClearColor(pageColour());
           gl.domElement.addEventListener("webglcontextlost", (e) => {
+            if (!alive.current) return;
             e.preventDefault();
             onLost?.();
           });
