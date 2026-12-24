@@ -1,14 +1,12 @@
 // One project as an eight second product film: a single camera move that never
-// cuts. It starts close on the screen, pulls back to show the machine and the
-// name in solid letters, the project's screens fly out of the display and back
-// in, and the camera returns to the glass, where it began.
+// cuts and never backs away from the machine. The screen, or the machine it is
+// on, fills the frame from the first moment to the last, in one dark studio
+// that is the same for every project.
 //
 // Every frame is a pure function of time, averaged from many slightly different
 // ones: that gives real motion blur, depth of field and soft shadows.
 // window.setup(data) builds it, window.seek(t) draws the frame at t seconds.
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { makeLaptop } from "/components/gl/laptop.js";
 import { contact, device } from "/components/gl/desk.js";
 import { studio } from "/components/gl/studio.js";
@@ -18,18 +16,26 @@ const SHUTTER = 0.5 / 24;
 const [W, H] = [1440, 900];
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x) => Math.min(1, Math.max(0, x));
-const between = (a, b, x) => clamp((x - a) / (b - a));
-const inOut = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
-const out = (x) => 1 - (1 - x) ** 4;
-const back = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; // lands a little past, then settles
-const wave = (t, k = 1, off = 0) => Math.sin((t / LOOP) * Math.PI * 2 * k + off); // same at 0 and at LOOP
 
-// The three ways round the machine: azimuth and height, at the start and end.
+// Where the camera is, round the clock: [seconds, sideways angle, height angle,
+// how much of the screen's width the frame holds, aim across, aim up, roll].
+// Angles in radians, aim in screen widths. The last leads back to the first.
 const MOVES = [
-  { from: [-0.62, 0.95], to: [0.42, 0.72], near: 0.62 },
-  { from: [0.66, 0.6], to: [-0.4, 0.9], near: -0.62 },
-  { from: [-0.34, 1.5], to: [0.56, 0.62], near: 0.5 },
+  [[0, -0.52, 0.1, 0.86, -0.1, 0.03, -0.05], [2.1, -0.1, 0.05, 0.8, 0.04, 0.05, 0], [4.1, 0.42, 0.2, 1.22, 0, -0.1, 0.02], [6.1, 0.5, -0.02, 0.84, 0.1, 0.02, 0.05]],
+  [[0, 0.5, 0.06, 0.84, 0.1, 0.02, 0.05], [2.1, 0.3, 0.3, 1.2, 0, -0.12, 0], [4.1, -0.34, 0.16, 1.14, 0, -0.08, -0.02], [6.1, -0.16, 0.02, 0.8, -0.05, 0.05, 0]],
+  [[0, 0, 0.02, 0.82, 0, 0.04, 0], [2.1, -0.5, 0.08, 0.88, -0.09, 0.02, -0.05], [4.1, -0.28, 0.26, 1.24, 0, -0.12, 0], [6.1, 0.4, 0.1, 0.92, 0.07, 0, 0.04]],
 ];
+// smooth through every stop, a little slower at each
+function along(keys, t) {
+  const n = keys.length;
+  const i = keys.findLastIndex((k) => k[0] <= t);
+  const get = (j) => keys[(j + n) % n];
+  const [a, b, c, d] = [get(i - 1), get(i), get(i + 1), get(i + 2)];
+  const span = (i + 1 < n ? c[0] : LOOP) - b[0];
+  const x = (t - b[0]) / span;
+  const u = x + 0.55 * (x * x * (3 - 2 * x) - x);
+  return b.map((_, k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3)).slice(1);
+}
 
 const canvas = document.getElementById("film");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
@@ -41,43 +47,15 @@ const load = async (src) => {
   return t;
 };
 
-// name -> a group of solid letters standing on the floor, each on its own hinge
-function lettering(font, name, wide, tall, material) {
-  const unit = Math.min(tall / font.cap, wide / [...name].reduce((n, c) => n + font.glyphs[c][0] * 0.975, 0));
-  const line = new THREE.Group();
-  let x = 0;
-  for (const c of name) {
-    const [advance, d] = font.glyphs[c];
-    if (d) {
-      const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths.flatMap((p) => p.toShapes());
-      const geometry = new THREE.ExtrudeGeometry(shapes, { depth: 0.075 / unit, bevelEnabled: true, bevelSize: 5, bevelThickness: 0.005 / unit, bevelSegments: 4, curveSegments: 16 });
-      geometry.scale(unit, unit, 1 * unit);
-      const letter = new THREE.Mesh(geometry, material);
-      letter.castShadow = letter.receiveShadow = true;
-      letter.position.x = x * unit;
-      line.add(letter);
-    }
-    x += advance * 0.975; // set a touch tighter than the font's own spacing
-  }
-  // tails (g, p, y) touch the floor rather than sink through it
-  const low = Math.min(...line.children.map((l) => (l.geometry.computeBoundingBox(), l.geometry.boundingBox.min.y)));
-  line.children.forEach((l) => l.position.set(l.position.x - (x * unit) / 2, -low, 0));
-  return line;
-}
-
 let film;
-window.setup = async ({ name, accent, variant, machine, face, stills, rec, samples = 36 }) => {
+window.setup = async ({ variant, machine, face, stills, rec, samples = 26 }) => {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, W / H, 0.02, 60);
   studio(scene, renderer, 0.62, true);
   renderer.shadowMap.autoUpdate = true;
   renderer.toneMapping = THREE.NoToneMapping; // done once, on the finished average
 
-  // a room in the project's colour, floor curving up into wall
-  const colour = new THREE.Color(accent);
-  const hsl = colour.getHSL({});
-  colour.setHSL(hsl.h, Math.min(hsl.s, 0.74), Math.min(0.56, hsl.l * 0.86));
-  const light = 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b > 0.38;
+  // a dark studio, floor curving up into wall
   const side = [[7, 0], [-1.6, 0]];
   for (let i = 1; i <= 24; i++) side.push([-1.6 - Math.sin((i / 24) * Math.PI / 2) * 2, 2 - Math.cos((i / 24) * Math.PI / 2) * 2]);
   side.push([-3.6, 12]);
@@ -85,7 +63,7 @@ window.setup = async ({ name, accent, variant, machine, face, stills, rec, sampl
   const pos = cove.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setXYZ(i, i % 2 ? 20 : -20, side[i >> 1][1], side[i >> 1][0]);
   cove.computeVertexNormals();
-  const room = new THREE.Mesh(cove, new THREE.MeshStandardMaterial({ color: colour, roughness: 0.62, side: THREE.DoubleSide, envMapIntensity: 0.55 }));
+  const room = new THREE.Mesh(cove, new THREE.MeshStandardMaterial({ color: "#1b1f20", roughness: 0.42, side: THREE.DoubleSide, envMapIntensity: 0.5 }));
   room.receiveShadow = true;
   scene.add(room);
   const key = new THREE.SpotLight("#fff3e4", 125, 16, 0.62, 1);
@@ -97,7 +75,7 @@ window.setup = async ({ name, accent, variant, machine, face, stills, rec, sampl
   key.shadow.normalBias = 0.01;
   key.target.position.set(0, 0.35, 0.2);
   const keyAt = V(variant === 1 ? 3 : -3, 4.6, 3.2);
-  scene.add(key, key.target, new THREE.HemisphereLight("#ffffff", colour, 0.5));
+  scene.add(key, key.target, new THREE.HemisphereLight("#dfe8ec", "#14181a", 0.7));
 
   // the machine, playing the recording
   const pictures = await Promise.all(stills.map(load));
@@ -120,12 +98,17 @@ window.setup = async ({ name, accent, variant, machine, face, stills, rec, sampl
     size = 1.29;
   } else {
     const phone = machine === "phone";
-    const it = phone
-      ? device(0.44, 0.918, first, { r: 0.072, bezel: 0.013, lean: 0.14, frame: "#8b8794" })
-      : device(1.36, 0.87, first, { r: 0.03, bezel: 0.02, lean: 0.1, frame: "#b9bdc0", wide: true });
-    stand.add(it);
-    it.traverse((o) => o.material?.map === first && (screen = o));
-    size = phone ? 0.62 : 1.32;
+    // one phone is a sliver of a wide frame: show a row of them
+    for (const i of phone ? [0, -1, 1, -2, 2] : [0]) {
+      const map = i ? pictures[{ "-1": 1, 1: 2, "-2": 3, 2: 1 }[i]] : first;
+      const it = phone
+        ? device(0.44, 0.918, map, { r: 0.072, bezel: 0.013, lean: 0.14, frame: "#8b8794" })
+        : device(1.36, 0.87, map, { r: 0.03, bezel: 0.02, lean: 0.1, frame: "#b9bdc0", wide: true });
+      it.position.set(i * 0.5, 0, -Math.abs(i) * 0.05);
+      stand.add(it);
+      it.traverse((o) => o.material?.map === map && (o.material.color.setScalar(1.06), i || (screen = o)));
+    }
+    size = phone ? 1.12 : 1.32;
   }
   if (machine === "monitor") stand.position.z = -0.35;
   scene.add(stand);
@@ -135,80 +118,28 @@ window.setup = async ({ name, accent, variant, machine, face, stills, rec, sampl
   facing = V(0, 0, 1).transformDirection(screen.matrixWorld);
   screen.material.color.setScalar(1.06);
 
-  // its name, in solid letters on the floor in front
-  const font = await (await fetch("/scripts/teaser/glyphs.json")).json();
-  const paint = new THREE.MeshPhysicalMaterial({ color: light ? "#121916" : "#f4f0e4", roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.2 });
-  // dark faces keep their shape by having sides in the room's own colour
-  const sides = light ? new THREE.MeshStandardMaterial({ color: colour.clone().multiplyScalar(0.62), roughness: 0.5 }) : paint;
-  const word = lettering(font, name, machine === "phone" ? 1.5 : 2.0, machine === "monitor" ? 0.19 : 0.25, [paint, sides]);
-  word.position.z = machine === "laptop" ? 0.86 : machine === "monitor" ? 0.72 : 0.5;
-  scene.add(word);
-
-  // its screens, as thin boards that live inside the display until called
-  const boards = (frames.length ? pictures.slice(1) : pictures).slice(0, 6).map((map, i) => {
-    const ratio = map.image.width / map.image.height;
-    const h = ratio < 1 ? 0.74 : 0.58;
-    const w = h * ratio;
-    const board = new THREE.Group();
-    const body = new THREE.Mesh(new RoundedBoxGeometry(w + 0.012, h + 0.012, 0.014, 4, 0.006), new THREE.MeshStandardMaterial({ color: "#f3f1ea", roughness: 0.5 }));
-    body.castShadow = true;
-    const print = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, color: "#ececec" }));
-    print.position.z = 0.0076;
-    board.add(body, print);
-    scene.add(board);
-    const s = i % 2 ? 1 : -1;
-    const row = i >> 1; // two beside the machine, four in a curve above it
-    const tall = ratio < 1;
-    const to = tall ? [V(s * 0.62, 0.62, 0), V(s * 1.18, 0.66, 0.2), V(s * 1.7, 0.72, 0.5)][row] : [V(s * 1.28, 0.5, 0.12), V(s * 0.5, 1.3, -0.5), V(s * 1.46, 1.22, -0.26)][row];
-    return { board, to, turn: -s * (tall ? [0.12, 0.28, 0.46] : [0.4, 0.1, 0.36])[row], late: row * 0.09 + (i % 2) * 0.05 };
-  });
-
   const move = MOVES[variant % MOVES.length];
   const right = V(0, 1, 0).cross(facing).normalize();
   const up = facing.clone().cross(right);
   const aim = V(0, 0, 0);
   const eye = V(0, 0, 0);
-  const wideAt = V(0, machine === "phone" ? 0.47 : 0.38, 0.15);
 
   const pose = (t, now) => {
-    // the camera: near the glass (which only drifts), and out in the room
-    const far = inOut(between(0.75, 2.5, t)) * (1 - inOut(between(6.35, 7.95, t)));
-    const nearAt = middle.clone().addScaledVector(right, size * (0.13 * wave(t, 1, 0.4))).addScaledVector(up, size * 0.07 * wave(t, 1, 1.9));
-    const nearEye = nearAt.clone().addScaledVector(facing, size * 0.5).addScaledVector(right, size * (move.near * 0.72 + 0.05 * wave(t, 1, 1))).addScaledVector(up, size * 0.16);
-    const go = between(1, 7.4, t);
-    const a = move.from[0] + (move.to[0] - move.from[0]) * (go * go * (3 - 2 * go));
-    const y = move.from[1] + (move.to[1] - move.from[1]) * go;
-    const open = inOut(between(4.1, 5.1, t)) * (1 - inOut(between(6.0, 7.0, t)));
-    const d = ({ phone: 2.75, monitor: 2.95, laptop: 3.35 }[machine]) + open * 1.05;
-    const farEye = V(Math.sin(a) * d, wideAt.y + y * 0.8, wideAt.z + Math.cos(a) * d);
-    aim.lerpVectors(nearAt, wideAt.clone().setY(wideAt.y + open * 0.27), far);
-    // swing out rather than along a straight line
-    eye.lerpVectors(nearEye, farEye, far);
-    eye.y += Math.sin(far * Math.PI) * 0.12;
-    camera.fov = 34 - far * 4;
-
+    const [side, high, span, across, above, roll] = along(move, t);
+    // far enough back for `span` screen widths to fit across the frame
+    const d = (size * span) / (2 * Math.tan((camera.fov * Math.PI) / 360) * (W / H));
+    aim.copy(middle).addScaledVector(right, size * across).addScaledVector(up, size * above);
+    eye.copy(aim)
+      .addScaledVector(facing, d * Math.cos(side) * Math.cos(high))
+      .addScaledVector(right, d * Math.sin(side) * Math.cos(high))
+      .addScaledVector(up, d * Math.sin(high));
+    camera.up.set(Math.sin(roll), Math.cos(roll), 0);
     if (frames.length) {
       // the recording runs through the film and is back on its first frame at the end
       const f = frames[Math.floor(clamp((now - 0.2) / 7) * (frames.length - 1))];
       const shown = now > 7.2 || now < 0.2 ? first : f;
       if (screen.material.map !== shown) screen.material.map = shown;
     }
-    word.children.forEach((l, i) => {
-      const k = between(1.45 + i * 0.045, 2.15 + i * 0.045, t);
-      const gone = between(6.75, 7.2, t);
-      l.visible = k > 0 && gone < 1;
-      l.rotation.x = (-Math.PI / 2) * (1 - back(k)) - gone * gone * (Math.PI / 2);
-    });
-    boards.forEach(({ board, to, turn, late }) => {
-      const k = out(between(4.05 + late, 5.0 + late, t)) * (1 - inOut(between(6.0 + late * 0.5, 6.85 + late * 0.5, t)));
-      board.visible = k > 0.004;
-      const start = middle.clone().addScaledVector(facing, 0.02 + 0.5 * Math.sin(k * Math.PI));
-      board.position.lerpVectors(start, to, k);
-      board.position.y += Math.sin(t * 1.4 + late * 30) * 0.012 * k;
-      board.rotation.set(-0.06 * k - (1 - k) * 0.3, turn * k, 0);
-      board.scale.setScalar(0.12 + 0.88 * k);
-    });
-    return far;
   };
 
   // averaging: every sample is added to a float buffer, then graded once
@@ -245,14 +176,14 @@ window.setup = async ({ name, accent, variant, machine, face, stills, rec, sampl
     renderer.setClearColor("#000", 1);
     renderer.clear();
     for (let i = 0; i < samples; i++) {
-      const far = pose((t + ((i + 0.5) / samples - 0.5) * SHUTTER + LOOP) % LOOP, t);
+      pose((t + ((i + 0.5) / samples - 0.5) * SHUTTER + LOOP) % LOOP, t);
       const r = Math.sqrt((i + 0.5) / samples);
       const [dx, dy] = [Math.cos(i * golden) * r, Math.sin(i * golden) * r];
       // the lens: move it a little, keep looking at the same point
       camera.position.copy(eye);
       camera.lookAt(aim);
       camera.updateMatrixWorld();
-      const lens = size * 0.012 * (1 - far) + 0.009 * far;
+      const lens = 0.009;
       camera.position.addScaledVector(V(1, 0, 0).transformDirection(camera.matrixWorld), dx * lens).addScaledVector(V(0, 1, 0).transformDirection(camera.matrixWorld), dy * lens);
       camera.lookAt(aim);
       // and by less than a pixel, for clean edges

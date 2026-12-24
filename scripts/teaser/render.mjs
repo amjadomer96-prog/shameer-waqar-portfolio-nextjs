@@ -17,9 +17,9 @@ const FPS = 24;
 const SECONDS = 8;
 // what each project is shown on; a laptop unless it says otherwise
 const MACHINE = { safalife: "phone", hrms: "monitor", island: "monitor" };
-// Amariya's own site is mostly night sky: show the hotel demo and dashboard too
+// Amariya's own site is mostly night sky: show the hotel demo
 const PLAYS = { amariya: "/work/amariya/ch-demo/walkthrough.mp4" };
-const BOARDS = { amariya: ["demo-hotel-2", "dash-hotel-rates", "demo-clinic", "demo-dental", "widget", "dash-hotel-bookings"].map((f) => `/work/amariya/ch/${f}.webp`) };
+const POSTER_AT = {}; // seconds; the widest view unless it says otherwise
 const FACE = { safalife: "/images/desk/app.webp" };
 const args = process.argv.slice(2);
 const at = args.indexOf("--still");
@@ -36,9 +36,10 @@ const run = (a, stdin) =>
 // The page needs modules, public/ and the extracted frames. They are handed to
 // it in-process (no server, no open port), and only from these folders.
 const ROOT = process.cwd();
+const CACHE = path.join(ROOT, "node_modules", ".cache", "films"); // capture.mjs, and each film's master for reel.mjs
 const TMP = path.join(os.tmpdir(), `films-${process.pid}`);
 const HOST = "http://films.test";
-const OPEN = ["scripts/teaser", "components/gl", "lib", "node_modules/three", "public"].map((d) => path.join(ROOT, d) + path.sep).concat(TMP + path.sep);
+const OPEN = ["scripts/teaser", "components/gl", "lib", "node_modules/three", "public", "node_modules/.cache/films"].map((d) => path.join(ROOT, d) + path.sep).concat(TMP + path.sep);
 const TYPES = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".jpg": "image/jpeg", ".webp": "image/webp" };
 const serve = (route) => {
   const p = decodeURIComponent(new URL(route.request().url()).pathname);
@@ -53,20 +54,20 @@ async function make(browser, p) {
   const mine = (f) => `/tmp/${p.slug}/${f}`;
   let rec = [];
   let stills;
-  if (p.video) {
+  const live = path.join(CACHE, p.slug);
+  let face = FACE[p.slug];
+  if (fs.existsSync(path.join(live, "r167.jpg"))) {
+    rec = fs.readdirSync(live).filter((f) => /^r\d+\.jpg$/.test(f)).sort().map((f) => `/node_modules/.cache/films/${p.slug}/${f}`);
+    stills = [rec[0]];
+    face = rec[0];
+  } else if (p.video) {
     const v = pub(PLAYS[p.slug] ?? p.video);
-    await run(["-ss", "0.6", "-i", v, "-vf", "setpts=PTS/1.8,fps=24", "-frames:v", "168", "-q:v", "3", path.join(tmp, "r%03d.jpg")]);
-    await run(["-ss", "2.5", "-i", v, "-vf", "fps=1", "-frames:v", "20", "-q:v", "3", path.join(tmp, "s%02d.jpg")]);
-    const ls = fs.readdirSync(tmp).sort();
-    rec = ls.filter((f) => /r\d+\.jpg$/.test(f)).map(mine);
-    // six moments across the whole recording: from each sixth of it, the
-    // second with the most to see (the biggest picture)
-    const size = (f) => fs.statSync(path.join(tmp, f)).size;
-    const all = ls.filter((x) => /s\d+\.jpg$/.test(x));
-    const pick = Array.from({ length: 6 }, (_, i) => all.slice(Math.floor((i * all.length) / 6), Math.floor(((i + 1) * all.length) / 6)).sort((x, y) => size(y) - size(x))[0]);
-    stills = [p.poster, ...(BOARDS[p.slug] ?? pick.map(mine))];
+    await run(["-ss", "0.6", "-i", v, "-vf", "setpts=PTS/1.8,fps=24,scale=1680:-1:flags=lanczos,unsharp=5:5:0.5", "-frames:v", "168", "-q:v", "3", path.join(tmp, "r%03d.jpg")]);
+    rec = fs.readdirSync(tmp).sort().map(mine);
+    stills = [p.poster];
   } else {
-    stills = (p.screens ?? p.deck).map((s) => s.src);
+    // screens straightened out of the store artwork; the first stands in front
+    stills = [face, ...["charity", "dhikr", "points"].map((f) => `/scripts/teaser/phones/${f}.webp`)];
   }
   const page = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1.5, colorScheme: "dark" });
   page.on("pageerror", (e) => console.error(p.slug, e.message));
@@ -74,7 +75,7 @@ async function make(browser, p) {
   await page.route(`${HOST}/**`, serve);
   await page.goto(`${HOST}/scripts/teaser/index.html`);
   await page.waitForFunction(() => window.ready);
-  await page.evaluate((d) => window.setup(d), { name: p.name, accent: p.accent, variant: PROJECTS.indexOf(p) % 3, machine: MACHINE[p.slug] ?? "laptop", face: FACE[p.slug], stills, rec });
+  await page.evaluate((d) => window.setup(d), { variant: PROJECTS.indexOf(p) % 3, machine: MACHINE[p.slug] ?? "laptop", face, stills, rec });
   const shot = async (t) => {
     await page.evaluate((x) => window.seek(x), t);
     return page.screenshot({ type: "jpeg", quality: 93 });
@@ -82,15 +83,16 @@ async function make(browser, p) {
   if (stillsAt) {
     for (const t of stillsAt) fs.writeFileSync(path.join(os.tmpdir(), `teaser-${p.slug}-${t}.jpg`), await shot(t));
   } else {
-    const master = path.join(tmp, "master.mp4");
+    fs.mkdirSync(CACHE, { recursive: true });
+    const master = path.join(CACHE, `${p.slug}.mp4`);
     await run(["-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", master], async (pipe) => {
       for (let f = 0; f < FPS * SECONDS; f++) if (!pipe.write(await shot(f / FPS))) await new Promise((r) => pipe.once("drain", r));
       pipe.end();
     });
     const dir = pub(`work/${p.slug}`);
-    await run(["-i", master, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", path.join(dir, "teaser.mp4")]);
+    await run(["-i", master, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-maxrate", "1450k", "-bufsize", "2900k", "-pix_fmt", "yuv420p", "-movflags", "+faststart", path.join(dir, "teaser.mp4")]);
     await run(["-i", master, "-an", "-c:v", "libaom-av1", "-crf", "44", "-b:v", "0", "-cpu-used", "6", "-row-mt", "1", "-threads", "4", "-pix_fmt", "yuv420p", path.join(dir, "teaser.webm")]);
-    await run(["-ss", "3.3", "-i", master, "-frames:v", "1", "-c:v", "libwebp", "-quality", "78", path.join(dir, "teaser.webp")]);
+    await run(["-ss", POSTER_AT[p.slug] ?? "4.1", "-i", master, "-frames:v", "1", "-c:v", "libwebp", "-quality", "78", path.join(dir, "teaser.webp")]);
     console.log(p.slug, ["mp4", "webm", "webp"].map((x) => `${x} ${Math.round(fs.statSync(path.join(dir, `teaser.${x}`)).size / 1024)}KB`).join("  "));
   }
   await page.close();

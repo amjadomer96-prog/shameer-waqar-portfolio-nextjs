@@ -259,3 +259,11 @@ test("every project's colour can be read as text on both themes' pages", async (
     }
   }
 });
+
+test("the showreel stops once at every visible project", async () => {
+  const { PROJECTS } = await import("../lib/projects.js");
+  const reel = JSON.parse(fs.readFileSync("lib/theatre/reel.json", "utf8"));
+  const wheel = reel.sheetsById.Reel.sequence.tracksByObject.Wheel;
+  const keys = wheel.trackData[wheel.trackIdByPropPath['["turn"]']].keyframes;
+  assert.equal(keys.length, PROJECTS.length * 2 + 2, "a project was added or hidden: run scripts/teaser/reel.mjs --plan");
+});

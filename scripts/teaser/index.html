@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8" />
-<!-- The stage render.mjs photographs frame by frame. See film.js. -->
+<!-- The stage render.mjs photographs frame by frame. See film.js and reel.js. -->
 <style>body { margin: 0; background: #0c110f; } canvas { display: block; width: 960px; height: 600px; }</style>
 <canvas id="film"></canvas>
 <script type="importmap">
@@ -12,4 +12,4 @@
     "motion/react": "data:text/javascript,export const frame={},cancelFrame=()=>{}"
   } }
 </script>
-<script type="module" src="/scripts/teaser/film.js"></script>
+<script type="module">import(location.search === "?reel" ? "/scripts/teaser/reel.js" : "/scripts/teaser/film.js");</script>

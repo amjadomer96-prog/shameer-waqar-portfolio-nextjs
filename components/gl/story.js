@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { getProject } from "@theatre/core";
+import state from "@/lib/theatre/story.json";
 import { startStage } from "./stage";
 import { LID, SCREEN, makeLaptop, typedScreen } from "./laptop";
 import { isLight, pageColour } from "@/lib/scheme";
@@ -30,6 +32,13 @@ const WORK = [
   [["t", "  );"]],
   [["t", "}"]],
 ];
+
+// The camera's move is a Theatre.js sheet, one unit long: its position is the
+// scroll. Open the home page in `next dev` with ?studio to edit it by hand,
+// then export the project over lib/theatre/story.json.
+const xyz = { x: 0, y: 0, z: 0 };
+const sheet = getProject("Portfolio", { state }).sheet("Story");
+const shot = sheet.object("Camera", { eye: xyz, look: xyz, roll: 0, fov: 32 });
 
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -167,23 +176,12 @@ export default function story(canvas, { section, photo }) {
     uniforms.uTo.value.copy(at0).sub(mesh.position).addScaledVector(out0, 0.012);
     uniforms.uSide.value.set(SCREEN[0], 0, 0);
     uniforms.uUp.value.copy(up0).multiplyScalar(SCREEN[1]);
-    const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const from = (d) => at0.clone().addScaledVector(out0, d);
-    const KEYS = [0, 0.27, 0.48, 0.7, 1];
-    const eye = new THREE.CatmullRomCurve3([V(0, 0.55, 4.5), V(2.5, 0.85, 3.1), V(2.35, 0.75, -0.9), from(2.05), from(0.1)], false, "catmullrom", 0.5);
-    const look = new THREE.CatmullRomCurve3([V(0, -0.12, 0), V(0.05, -0.4, 0.4), at0.clone().add(V(0, -0.05, 0)), at0.clone(), at0.clone().addScaledVector(out0, -1)], false, "catmullrom", 0.4);
-    const along = (p) => {
-      let k = 0;
-      while (k < KEYS.length - 2 && p > KEYS[k + 1]) k++;
-      return (k + Math.min(1, Math.max(0, (p - KEYS[k]) / (KEYS[k + 1] - KEYS[k])))) / (KEYS.length - 1);
-    };
     camera.fov = 32;
     camera.near = 0.03;
     let view = { w: 1, h: 1 };
     let p = 0;
+    let last = -1;
     let typed = 0;
-    const eyeAt = new THREE.Vector3();
-    const lookAt = new THREE.Vector3();
     const plane2 = new THREE.Vector3();
     const mouse = { x: 0, y: 0, px: 0, py: 0, at: -1e9 };
     const move = (e) => {
@@ -237,16 +235,17 @@ export default function story(canvas, { section, photo }) {
         laptop.screen.material.opacity = 1 - smooth(0.6, 0.82, p);
         laptop.shine.visible = p < 0.8;
 
-        const u = along(p);
-        eye.getPoint(u, eyeAt);
-        look.getPoint(u, lookAt);
+        // left alone while the page is still, so the studio's playhead can be moved
+        if (Math.abs(p - last) > 1e-5) sheet.sequence.position = last = p;
+        const { eye, look, roll, fov } = shot.value;
         const sway = held ? 0 : 1 - smooth(0.55, 0.75, p);
-        camera.position.set(eyeAt.x + (mouse.px * 0.35 + Math.sin(t * 0.35) * 0.05) * sway, eyeAt.y - mouse.py * 0.2 * sway, eyeAt.z);
-        camera.lookAt(lookAt);
+        camera.position.set(eye.x + (mouse.px * 0.35 + Math.sin(t * 0.35) * 0.05) * sway, eye.y - mouse.py * 0.2 * sway, eye.z);
+        camera.up.set(Math.sin(roll), Math.cos(roll), 0);
+        camera.lookAt(look.x, look.y, look.z);
         // start with room for the words, end dead centre
         const aside = 1 - smooth(0.02, 0.3, p);
         const tall = view.h > view.w;
-        camera.fov = tall ? 32 + 18 * (1 - smooth(0.62, 0.85, p)) : 32;
+        camera.fov = tall ? 32 + 18 * (1 - smooth(0.62, 0.85, p)) : fov;
         camera.setViewOffset(view.w, view.h, tall ? 0 : -view.w * 0.17 * aside, tall ? view.h * 0.17 * aside : 0, view.w, view.h);
       },
       away: () => flag(null),

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring } from "motion/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLight } from "@/lib/scheme";
 import { whenEngaged } from "@/lib/whenEngaged";
 
@@ -59,42 +60,59 @@ export function Backdrop() {
   return usePathname() === "/" ? null : <Scene name="stars" className="fixed inset-0 -z-10" />;
 }
 
-// A ring that trails the pointer, opens over links and names what a click does
-// on [data-cursor]. The system pointer stays. Mouse only.
+// A thin ring that trails the pointer. Over links it opens a little; over work
+// ([data-cursor]) it fills with the project's colour and shows an arrow. The
+// system pointer stays. Mouse only.
 export function Cursor() {
   const [on, setOn] = useState(false);
-  const [over, setOver] = useState(null);
+  const [over, setOver] = useState(null); // null, "link" or "work"
+  const [tint, setTint] = useState();
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const spring = { stiffness: 420, damping: 34, mass: 0.5 };
+  const spring = { stiffness: 520, damping: 40, mass: 0.45 };
   const sx = useSpring(x, spring);
   const sy = useSpring(y, spring);
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const read = (el) => {
+      const hit = el?.closest?.("a, button, [data-cursor]");
+      setOver(hit ? (hit.dataset.cursor ? "work" : "link") : null);
+      if (hit?.dataset.cursor) setTint(`rgb(${getComputedStyle(hit).getPropertyValue("--accent")})`);
+    };
     const move = (e) => {
       x.set(e.clientX);
       y.set(e.clientY);
       setOn(true);
-      const hit = e.target.closest?.("a, button, [data-cursor]");
-      setOver(hit ? (hit.dataset.cursor ?? "") : null);
+      read(e.target);
+    };
+    // the page can slide out from under a pointer that stays put
+    let due = 0;
+    const scroll = () => {
+      due ||= setTimeout(() => {
+        due = 0;
+        if (x.get() >= 0) read(document.elementFromPoint(x.get(), y.get()));
+      }, 90);
     };
     const leave = () => setOn(false);
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", scroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
+      clearTimeout(due);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", scroll);
       document.documentElement.removeEventListener("pointerleave", leave);
     };
   }, [x, y]);
+  const work = over === "work";
   return (
-    <motion.div aria-hidden="true" style={{ x: sx, y: sy }} className="pointer-events-none fixed left-0 top-0 z-skip hidden [@media(hover:hover)_and_(pointer:fine)]:block">
+    <motion.div aria-hidden="true" style={{ x: sx, y: sy }} className={`pointer-events-none fixed left-0 top-0 z-skip hidden [@media(hover:hover)_and_(pointer:fine)]:block ${work ? "" : "mix-blend-difference"}`}>
       <span
-        className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-[13px] font-medium transition-[width,height,background-color,border-color,opacity] duration-200 ease-snap ${on ? "opacity-100" : "opacity-0"} ${
-          over ? "h-20 w-20 border-accent bg-accent text-bg" : over === "" ? "h-12 w-12 border-accent" : "h-9 w-9 border-ink/35"
-        }`}
+        style={work ? { backgroundColor: tint, borderColor: tint } : undefined}
+        className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] text-bg transition-[width,height,opacity] duration-300 ease-land ${work ? "h-24 w-24" : over ? "h-11 w-11 border-white" : "h-7 w-7 border-white"} ${!on ? "opacity-0" : work ? "opacity-100" : over ? "opacity-60" : "opacity-40"}`}
       >
-        {over}
+        <ArrowUpRight size={34} weight="light" className={`transition-[opacity,scale] duration-300 ease-land ${work ? "" : "scale-50 opacity-0"}`} />
       </span>
     </motion.div>
   );

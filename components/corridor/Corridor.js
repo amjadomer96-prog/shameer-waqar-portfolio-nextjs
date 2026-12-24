@@ -49,7 +49,7 @@ function Loader({ progress, done }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed bottom-6 left-[var(--edge)] z-nav rounded-full bg-bg/70 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md transition-opacity duration-500 ${
+      className={`pointer-events-none fixed bottom-20 right-[var(--edge)] z-nav rounded-full bg-bg/70 px-3 py-1.5 text-[13px] text-muted backdrop-blur-md transition-opacity duration-500 ${
         done ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -107,8 +107,8 @@ export default function Corridor() {
     setQuiet(store.get("corridorSeen") === "1");
   }, []);
 
-  // while the tunnel shows, one project's title at a time holds the middle of
-  // the screen: the one whose stretch of scroll is there (see .segment-title)
+  // while the tunnel shows, one project's card at a time holds the corner of
+  // the screen: the one whose stretch of scroll is there (see .caption-card)
   useEffect(() => {
     if (view !== "tunnel") return;
     const els = [...document.querySelectorAll("[data-segment]")];

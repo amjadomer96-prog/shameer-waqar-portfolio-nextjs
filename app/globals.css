@@ -47,6 +47,7 @@
 
 @layer base {
   html {
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 72px;
   }
@@ -275,12 +276,19 @@ main[data-view="index"] [data-segment] {
   display: none;
 }
 
-/* a project's title stands in its own pool of the page's colour. In the
-   tunnel it holds the vanishing point, where nothing bright passes behind it,
-   for as long as you are in that project's stretch; then the next one comes
-   out of the distance. Without scripts, and in the index, titles just scroll. */
-.segment-title {
-  position: relative;
+/* the project's name in the corridor: a small solid card in the corner, held
+   there while you are in that project's stretch */
+.caption-card {
+  width: min(23rem, calc(100vw - 2 * var(--gx)));
+  margin: 0 var(--edge) 1.25rem;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: rgb(var(--bg));
+}
+@media (max-width: 767px) {
+  .caption-card {
+    margin-bottom: 5.5rem; /* clear of the view switcher */
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   main[data-js][data-view="tunnel"] .segment-stage {
@@ -288,32 +296,23 @@ main[data-view="index"] [data-segment] {
     inset: 0;
     z-index: 1;
     display: grid;
-    place-items: center;
-    padding-inline: var(--gx);
+    align-items: end;
     opacity: 0;
-    transition: opacity 260ms linear;
+    transition: opacity 220ms linear;
   }
-  main[data-js][data-view="tunnel"] .segment-title {
-    transform: scale(0.86);
-    transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  main[data-js][data-view="tunnel"] .segment-stage .caption-card {
+    transform: translateY(16px);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   main[data-js][data-view="tunnel"] [data-segment][data-on] .segment-stage {
     opacity: 1;
   }
-  main[data-js][data-view="tunnel"] [data-segment][data-on] .segment-title {
+  main[data-js][data-view="tunnel"] [data-segment][data-on] .caption-card {
     transform: none;
   }
   main[data-js][data-view="tunnel"] [data-segment]:not([data-on]) a {
     pointer-events: none;
   }
-}
-.segment-title::before,
-.halo::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -50% -34%;
-  background: radial-gradient(closest-side, rgb(var(--bg) / 0.95), rgb(var(--bg) / 0.9) 58%, rgb(var(--bg) / 0));
 }
 
 /* Lab: the image trail and the mosaic wipe */

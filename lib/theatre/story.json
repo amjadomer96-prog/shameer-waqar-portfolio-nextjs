@@ -1,0 +1,1213 @@
+{
+ "sheetsById": {
+  "Story": {
+   "staticOverrides": {
+    "byObject": {}
+   },
+   "sequence": {
+    "subUnitsPerUnit": 30,
+    "length": 1,
+    "type": "PositionalSequence",
+    "tracksByObject": {
+     "Camera": {
+      "trackData": {
+       "t00000": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:eye.x",
+        "keyframes": [
+         {
+          "id": "k00001",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.2987761674718197
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00002",
+          "position": 0.09,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6491143317230275,
+           0.3333333333333333,
+           0.3508856682769726
+          ],
+          "type": "bezier",
+          "value": 0.9315
+         },
+         {
+          "id": "k00003",
+          "position": 0.18,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7018035426731078,
+           0.3333333333333333,
+           0.4360596546310833
+          ],
+          "type": "bezier",
+          "value": 1.863
+         },
+         {
+          "id": "k00004",
+          "position": 0.27,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.76574568288854,
+           0.3333333333333333,
+           0.5094820017559268
+          ],
+          "type": "bezier",
+          "value": 2.5
+         },
+         {
+          "id": "k00005",
+          "position": 0.34,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.8942932396839331,
+           0.3333333333333333,
+           -0.36101949025487245
+          ],
+          "type": "bezier",
+          "value": 2.7278
+         },
+         {
+          "id": "k00006",
+          "position": 0.41,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.014542728635682511,
+           0.3333333333333333,
+           0.21128254580520756
+          ],
+          "type": "bezier",
+          "value": 2.6611
+         },
+         {
+          "id": "k00007",
+          "position": 0.48,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5618343512268291,
+           0.3333333333333333,
+           0.2046439473552521
+          ],
+          "type": "bezier",
+          "value": 2.35
+         },
+         {
+          "id": "k00008",
+          "position": 0.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5690286743732169,
+           0.3333333333333333,
+           0.3155308859089908
+          ],
+          "type": "bezier",
+          "value": 1.6839
+         },
+         {
+          "id": "k00009",
+          "position": 0.62,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6757492489191765,
+           0.3333333333333333,
+           0.43553373810446516
+          ],
+          "type": "bezier",
+          "value": 0.7741
+         },
+         {
+          "id": "k0000a",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.8397795289152996,
+           0.3333333333333333,
+           0.8904843959410308
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0000b",
+          "position": 0.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": -0.1741
+         },
+         {
+          "id": "k0000c",
+          "position": 0.9,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5001913509376198,
+           0.3333333333333333,
+           0.500383141762452
+          ],
+          "type": "bezier",
+          "value": -0.087
+         },
+         {
+          "id": "k0000d",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9950191570881226,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         }
+        ]
+       },
+       "t0000e": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:eye.y",
+        "keyframes": [
+         {
+          "id": "k0000f",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.29111498257839746
+          ],
+          "type": "bezier",
+          "value": 0.55
+         },
+         {
+          "id": "k0000g",
+          "position": 0.09,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6451219512195119,
+           0.3333333333333333,
+           0.3548780487804878
+          ],
+          "type": "bezier",
+          "value": 0.6648
+         },
+         {
+          "id": "k0000h",
+          "position": 0.18,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7096689895470384,
+           0.3333333333333333,
+           0.47343749999999996
+          ],
+          "type": "bezier",
+          "value": 0.7796
+         },
+         {
+          "id": "k0000i",
+          "position": 0.27,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.8193181818181818,
+           0.3333333333333333,
+           0.6967136150234747
+          ],
+          "type": "bezier",
+          "value": 0.85
+         },
+         {
+          "id": "k0000j",
+          "position": 0.34,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1.1511737089201879,
+           0.3333333333333333,
+           0.0710816777041942
+          ],
+          "type": "bezier",
+          "value": 0.8642
+         },
+         {
+          "id": "k0000k",
+          "position": 0.41,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.3865342163355414,
+           0.3333333333333333,
+           0.2205555555555557
+          ],
+          "type": "bezier",
+          "value": 0.834
+         },
+         {
+          "id": "k0000l",
+          "position": 0.48,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5577777777777776,
+           0.3333333333333333,
+           0.2537340619307835
+          ],
+          "type": "bezier",
+          "value": 0.75
+         },
+         {
+          "id": "k0000m",
+          "position": 0.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5950136612021855,
+           0.3333333333333333,
+           0.30081177067478404
+          ],
+          "type": "bezier",
+          "value": 0.6036
+         },
+         {
+          "id": "k0000n",
+          "position": 0.62,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6444951801116188,
+           0.3333333333333333,
+           0.3332501040366208
+          ],
+          "type": "bezier",
+          "value": 0.4065
+         },
+         {
+          "id": "k0000o",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7220141489804413,
+           0.3333333333333333,
+           0.37731586082241336
+          ],
+          "type": "bezier",
+          "value": 0.1662
+         },
+         {
+          "id": "k0000p",
+          "position": 0.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6550685344178337,
+           0.3333333333333333,
+           0.32789232531500573
+          ],
+          "type": "bezier",
+          "value": -0.0551
+         },
+         {
+          "id": "k0000q",
+          "position": 0.9,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.663946162657503,
+           0.3333333333333333,
+           0.33605383734249694
+          ],
+          "type": "bezier",
+          "value": -0.2879
+         },
+         {
+          "id": "k0000r",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6721076746849943,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": -0.5207
+         }
+        ]
+       },
+       "t0000s": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:eye.z",
+        "keyframes": [
+         {
+          "id": "k0000t",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.4184935205183584
+          ],
+          "type": "bezier",
+          "value": 4.5
+         },
+         {
+          "id": "k0000u",
+          "position": 0.09,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7100431965442765,
+           0.3333333333333333,
+           0.29003510667026744
+          ],
+          "type": "bezier",
+          "value": 4.1296
+         },
+         {
+          "id": "k0000v",
+          "position": 0.18,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5799351876856601,
+           0.3333333333333333,
+           0.2359320491430305
+          ],
+          "type": "bezier",
+          "value": 3.7593
+         },
+         {
+          "id": "k0000w",
+          "position": 0.27,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.4784468375549825,
+           0.3333333333333333,
+           0.20800020739358116
+          ],
+          "type": "bezier",
+          "value": 3.1
+         },
+         {
+          "id": "k0000x",
+          "position": 0.34,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5979182869290196,
+           0.3333333333333333,
+           0.32829353992041294
+          ],
+          "type": "bezier",
+          "value": 1.8142
+         },
+         {
+          "id": "k0000y",
+          "position": 0.41,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.687204724409449,
+           0.3333333333333333,
+           0.43232403019132887
+          ],
+          "type": "bezier",
+          "value": 0.2394
+         },
+         {
+          "id": "k0000z",
+          "position": 0.48,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.804900239892341,
+           0.3333333333333333,
+           0.5823858178325041
+          ],
+          "type": "bezier",
+          "value": -0.9
+         },
+         {
+          "id": "k00010",
+          "position": 0.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.8721771024364683,
+           0.3333333333333333,
+           -2.016115702479338
+          ],
+          "type": "bezier",
+          "value": -1.2817
+         },
+         {
+          "id": "k00011",
+          "position": 0.62,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           -1.2359504132231391,
+           0.3333333333333333,
+           0.22462767889574992
+          ],
+          "type": "bezier",
+          "value": -1.2575
+         },
+         {
+          "id": "k00012",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6664002905920816,
+           0.3333333333333333,
+           0.24577178334403793
+          ],
+          "type": "bezier",
+          "value": -0.9822
+         },
+         {
+          "id": "k00013",
+          "position": 0.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.565903089987868,
+           0.3333333333333333,
+           0.29862542955326454
+          ],
+          "type": "bezier",
+          "value": -0.5151
+         },
+         {
+          "id": "k00014",
+          "position": 0.9,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.649337260677467,
+           0.3333333333333333,
+           0.35071439092649864
+          ],
+          "type": "bezier",
+          "value": 0.1639
+         },
+         {
+          "id": "k00015",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7007904944272598,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0.8428
+         }
+        ]
+       },
+       "t00016": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:look.x",
+        "keyframes": [
+         {
+          "id": "k00017",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.23650793650793647
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00018",
+          "position": 0.09,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.607936507936508,
+           0.3333333333333333,
+           0.3511848341232227
+          ],
+          "type": "bezier",
+          "value": 0.0189
+         },
+         {
+          "id": "k00019",
+          "position": 0.18,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.718483412322275,
+           0.3333333333333333,
+           0.5940000000000001
+          ],
+          "type": "bezier",
+          "value": 0.04
+         },
+         {
+          "id": "k0001a",
+          "position": 0.27,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1.003,
+           0.3333333333333333,
+           0.0020289855072463765
+          ],
+          "type": "bezier",
+          "value": 0.05
+         },
+         {
+          "id": "k0001b",
+          "position": 0.34,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.41971014492753644,
+           0.3333333333333333,
+           0.2952802359882004
+          ],
+          "type": "bezier",
+          "value": 0.0385
+         },
+         {
+          "id": "k0001c",
+          "position": 0.41,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6727138643067849,
+           0.3333333333333333,
+           0.4651991614255765
+          ],
+          "type": "bezier",
+          "value": 0.0159
+         },
+         {
+          "id": "k0001d",
+          "position": 0.48,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.8620545073375262,
+           0.3333333333333333,
+           0.7311111111111117
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0001e",
+          "position": 0.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9766666666666667,
+           0.3333333333333333,
+           -0.0538461538461538
+          ],
+          "type": "bezier",
+          "value": -0.003
+         },
+         {
+          "id": "k0001f",
+          "position": 0.62,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.4615384615384619,
+           0.3333333333333333,
+           0.4705882352941174
+          ],
+          "type": "bezier",
+          "value": -0.0017
+         },
+         {
+          "id": "k0001g",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0001h",
+          "position": 0.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0001i",
+          "position": 0.9,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0001j",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         }
+        ]
+       },
+       "t0001k": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:look.y",
+        "keyframes": [
+         {
+          "id": "k0001l",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.2730853391684901
+          ],
+          "type": "bezier",
+          "value": -0.12
+         },
+         {
+          "id": "k0001m",
+          "position": 0.09,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6248358862144421,
+           0.3333333333333333,
+           0.33034682080924865
+          ],
+          "type": "bezier",
+          "value": -0.2114
+         },
+         {
+          "id": "k0001n",
+          "position": 0.18,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6803468208092485,
+           0.3333333333333333,
+           0.3912735849056603
+          ],
+          "type": "bezier",
+          "value": -0.3152
+         },
+         {
+          "id": "k0001o",
+          "position": 0.27,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7077830188679246,
+           0.3333333333333333,
+           0.24836769759450172
+          ],
+          "type": "bezier",
+          "value": -0.4
+         },
+         {
+          "id": "k0001p",
+          "position": 0.34,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6367697594501718,
+           0.3333333333333333,
+           0.3518934665002081
+          ],
+          "type": "bezier",
+          "value": -0.4776
+         },
+         {
+          "id": "k0001q",
+          "position": 0.41,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7089887640449438,
+           0.3333333333333333,
+           0.4836099585062239
+          ],
+          "type": "bezier",
+          "value": -0.5577
+         },
+         {
+          "id": "k0001r",
+          "position": 0.48,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.859612724757953,
+           0.3333333333333333,
+           -0.6096096096096101
+          ],
+          "type": "bezier",
+          "value": -0.6059
+         },
+         {
+          "id": "k0001s",
+          "position": 0.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.012012012012011186,
+           0.3333333333333333,
+           0.30128205128205116
+          ],
+          "type": "bezier",
+          "value": -0.5948
+         },
+         {
+          "id": "k0001t",
+          "position": 0.62,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7173076923076924,
+           0.3333333333333333,
+           4.703999999999889
+          ],
+          "type": "bezier",
+          "value": -0.5584
+         },
+         {
+          "id": "k0001u",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           6.0666666666665465,
+           0.3333333333333333,
+           0.17911010558069393
+          ],
+          "type": "bezier",
+          "value": -0.5559
+         },
+         {
+          "id": "k0001v",
+          "position": 0.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5275263951734538,
+           0.3333333333333333,
+           0.2987601335240819
+          ],
+          "type": "bezier",
+          "value": -0.6443
+         },
+         {
+          "id": "k0001w",
+          "position": 0.9,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6587982832618027,
+           0.3333333333333333,
+           0.3843674456083803
+          ],
+          "type": "bezier",
+          "value": -0.7841
+         },
+         {
+          "id": "k0001x",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7464410421702928,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": -0.9082
+         }
+        ]
+       },
+       "t0001y": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:look.z",
+        "keyframes": [
+         {
+          "id": "k0001z",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.2888168557536467
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00020",
+          "position": 0.09,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6321717990275527,
+           0.3333333333333333,
+           0.32168674698795174
+          ],
+          "type": "bezier",
+          "value": 0.1234
+         },
+         {
+          "id": "k00021",
+          "position": 0.18,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6640680368532956,
+           0.3333333333333333,
+           0.34981549815498164
+          ],
+          "type": "bezier",
+          "value": 0.2645
+         },
+         {
+          "id": "k00022",
+          "position": 0.27,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6470848708487084,
+           0.3333333333333333,
+           0.20813281104271594
+          ],
+          "type": "bezier",
+          "value": 0.4
+         },
+         {
+          "id": "k00023",
+          "position": 0.34,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5997948144002984,
+           0.3333333333333333,
+           0.33325566946256574
+          ],
+          "type": "bezier",
+          "value": 0.5787
+         },
+         {
+          "id": "k00024",
+          "position": 0.41,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6943616029822929,
+           0.3333333333333333,
+           0.4583508036338226
+          ],
+          "type": "bezier",
+          "value": 0.7933
+         },
+         {
+          "id": "k00025",
+          "position": 0.48,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.8371069182389937,
+           0.3333333333333333,
+           3.9508474576271113
+          ],
+          "type": "bezier",
+          "value": 0.9364
+         },
+         {
+          "id": "k00026",
+          "position": 0.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           3.119774011299431,
+           0.3333333333333333,
+           0.29085271317829414
+          ],
+          "type": "bezier",
+          "value": 0.9423
+         },
+         {
+          "id": "k00027",
+          "position": 0.62,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7715503875968996,
+           0.3333333333333333,
+           -0.3026055705300985
+          ],
+          "type": "bezier",
+          "value": 0.8993
+         },
+         {
+          "id": "k00028",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           -0.05804132973944176,
+           0.3333333333333333,
+           0.2021700315890676
+          ],
+          "type": "bezier",
+          "value": 0.9364
+         },
+         {
+          "id": "k00029",
+          "position": 0.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.5429199285812385,
+           0.3333333333333333,
+           0.3019415714026492
+          ],
+          "type": "bezier",
+          "value": 1.1791
+         },
+         {
+          "id": "k0002a",
+          "position": 0.9,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.6603157321720197,
+           0.3333333333333333,
+           0.38305709023941054
+          ],
+          "type": "bezier",
+          "value": 1.5465
+         },
+         {
+          "id": "k0002b",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7436054839369758,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 1.8723
+         }
+        ]
+       },
+       "t0002c": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:roll",
+        "keyframes": [
+         {
+          "id": "k0002d",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0002e",
+          "position": 0.3,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": -0.045
+         },
+         {
+          "id": "k0002f",
+          "position": 0.52,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0.02
+         },
+         {
+          "id": "k0002g",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k0002h",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         }
+        ]
+       },
+       "t0002i": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Camera:fov",
+        "keyframes": [
+         {
+          "id": "k0002j",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 32
+         },
+         {
+          "id": "k0002k",
+          "position": 0.36,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 37
+         },
+         {
+          "id": "k0002l",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 32
+         },
+         {
+          "id": "k0002m",
+          "position": 1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 32
+         }
+        ]
+       }
+      },
+      "trackIdByPropPath": {
+       "[\"eye\",\"x\"]": "t00000",
+       "[\"eye\",\"y\"]": "t0000e",
+       "[\"eye\",\"z\"]": "t0000s",
+       "[\"look\",\"x\"]": "t00016",
+       "[\"look\",\"y\"]": "t0001k",
+       "[\"look\",\"z\"]": "t0001y",
+       "[\"roll\"]": "t0002c",
+       "[\"fov\"]": "t0002i"
+      }
+     }
+    }
+   }
+  }
+ },
+ "definitionVersion": "0.4.0",
+ "revisionHistory": [
+  "start"
+ ]
+}

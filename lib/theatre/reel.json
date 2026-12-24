@@ -1,0 +1,606 @@
+{
+ "sheetsById": {
+  "Reel": {
+   "staticOverrides": {
+    "byObject": {}
+   },
+   "sequence": {
+    "subUnitsPerUnit": 30,
+    "length": 28.4,
+    "type": "PositionalSequence",
+    "tracksByObject": {
+     "Wheel": {
+      "trackData": {
+       "t00000": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Wheel:turn",
+        "keyframes": [
+         {
+          "id": "k00001",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0.20675105485232062
+          ],
+          "type": "bezier",
+          "value": -1.6
+         },
+         {
+          "id": "k00002",
+          "position": 2.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9822784810126582,
+           0.3333333333333333,
+           0.23750000000000004
+          ],
+          "type": "bezier",
+          "value": -0.02
+         },
+         {
+          "id": "k00003",
+          "position": 3.75,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7625,
+           0.3333333333333333,
+           0.005208333333333334
+          ],
+          "type": "bezier",
+          "value": 0.02
+         },
+         {
+          "id": "k00004",
+          "position": 4.25,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.2374999999999996
+          ],
+          "type": "bezier",
+          "value": 0.98
+         },
+         {
+          "id": "k00005",
+          "position": 5.199999999999999,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7625000000000004,
+           0.3333333333333333,
+           0.005208333333333334
+          ],
+          "type": "bezier",
+          "value": 1.02
+         },
+         {
+          "id": "k00006",
+          "position": 5.699999999999999,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23749999999999982
+          ],
+          "type": "bezier",
+          "value": 1.98
+         },
+         {
+          "id": "k00007",
+          "position": 6.6499999999999995,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7625000000000002,
+           0.3333333333333333,
+           0.005208333333333334
+          ],
+          "type": "bezier",
+          "value": 2.02
+         },
+         {
+          "id": "k00008",
+          "position": 7.1499999999999995,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23749999999999982
+          ],
+          "type": "bezier",
+          "value": 2.98
+         },
+         {
+          "id": "k00009",
+          "position": 8.1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7625000000000002,
+           0.3333333333333333,
+           0.005208333333333334
+          ],
+          "type": "bezier",
+          "value": 3.02
+         },
+         {
+          "id": "k0000a",
+          "position": 8.6,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000268
+          ],
+          "type": "bezier",
+          "value": 3.98
+         },
+         {
+          "id": "k0000b",
+          "position": 9.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999973,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 4.02
+         },
+         {
+          "id": "k0000c",
+          "position": 10.05,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 4.98
+         },
+         {
+          "id": "k0000d",
+          "position": 11,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 5.02
+         },
+         {
+          "id": "k0000e",
+          "position": 11.5,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 5.98
+         },
+         {
+          "id": "k0000f",
+          "position": 12.45,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 6.02
+         },
+         {
+          "id": "k0000g",
+          "position": 12.95,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 6.98
+         },
+         {
+          "id": "k0000h",
+          "position": 13.899999999999999,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 7.02
+         },
+         {
+          "id": "k0000i",
+          "position": 14.399999999999999,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 7.98
+         },
+         {
+          "id": "k0000j",
+          "position": 15.349999999999998,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 8.02
+         },
+         {
+          "id": "k0000k",
+          "position": 15.849999999999998,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000576
+          ],
+          "type": "bezier",
+          "value": 8.98
+         },
+         {
+          "id": "k0000l",
+          "position": 16.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999942,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 9.02
+         },
+         {
+          "id": "k0000m",
+          "position": 17.3,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 9.98
+         },
+         {
+          "id": "k0000n",
+          "position": 18.25,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 10.02
+         },
+         {
+          "id": "k0000o",
+          "position": 18.75,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 10.98
+         },
+         {
+          "id": "k0000p",
+          "position": 19.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 11.02
+         },
+         {
+          "id": "k0000q",
+          "position": 20.2,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 11.98
+         },
+         {
+          "id": "k0000r",
+          "position": 21.15,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 12.02
+         },
+         {
+          "id": "k0000s",
+          "position": 21.65,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000576
+          ],
+          "type": "bezier",
+          "value": 12.98
+         },
+         {
+          "id": "k0000t",
+          "position": 22.6,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999942,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 13.02
+         },
+         {
+          "id": "k0000u",
+          "position": 23.1,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 13.98
+         },
+         {
+          "id": "k0000v",
+          "position": 24.05,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           0.005208333333333329
+          ],
+          "type": "bezier",
+          "value": 14.02
+         },
+         {
+          "id": "k0000w",
+          "position": 24.55,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.9947916666666666,
+           0.3333333333333333,
+           0.23750000000000487
+          ],
+          "type": "bezier",
+          "value": 14.98
+         },
+         {
+          "id": "k0000x",
+          "position": 25.5,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.7624999999999951,
+           0.3333333333333333,
+           -0.04677419354838713
+          ],
+          "type": "bezier",
+          "value": 15.02
+         },
+         {
+          "id": "k0000y",
+          "position": 28.4,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1.5456989247311832,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 14.4
+         }
+        ]
+       },
+       "t0000z": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Wheel:out",
+        "keyframes": [
+         {
+          "id": "k00010",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 1
+         },
+         {
+          "id": "k00011",
+          "position": 0.7,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           0.06666666666666754,
+           0.3333333333333333,
+           0.0824742268041237
+          ],
+          "type": "bezier",
+          "value": 0.97
+         },
+         {
+          "id": "k00012",
+          "position": 2.6999999999999997,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00013",
+          "position": 25.6,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00014",
+          "position": 28.4,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 1
+         }
+        ]
+       },
+       "t00015": {
+        "type": "BasicKeyframedTrack",
+        "__debugName": "Wheel:roll",
+        "keyframes": [
+         {
+          "id": "k00016",
+          "position": 0,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0.1
+         },
+         {
+          "id": "k00017",
+          "position": 2.8,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00018",
+          "position": 25.5,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0
+         },
+         {
+          "id": "k00019",
+          "position": 28.4,
+          "connectedRight": true,
+          "handles": [
+           0.6666666666666666,
+           1,
+           0.3333333333333333,
+           0
+          ],
+          "type": "bezier",
+          "value": 0.1
+         }
+        ]
+       }
+      },
+      "trackIdByPropPath": {
+       "[\"turn\"]": "t00000",
+       "[\"out\"]": "t0000z",
+       "[\"roll\"]": "t00015"
+      }
+     }
+    }
+   }
+  }
+ },
+ "definitionVersion": "0.4.0",
+ "revisionHistory": [
+  "start"
+ ]
+}

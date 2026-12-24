@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { startStage } from "./stage";
 import { isLight } from "@/lib/scheme";
 
-const COUNT = 420;
+const COUNT = 190;
 
-// A quiet field of points behind every page: it twinkles, leans away from the
-// pointer and drifts with the scroll at different depths.
+// A few soft lights behind every page, some near and some far. They drift slowly
+// on their own, fade in and out, move with the scroll and lean with the pointer.
 export default function stars(canvas, opts) {
   return startStage(
     canvas,
@@ -27,24 +27,29 @@ export default function stars(canvas, opts) {
           transparent: true,
           depthWrite: false,
           vertexShader: `
-            attribute float aSeed; uniform float uTime, uScroll, uPx; varying float vA; varying float vWarm;
+            attribute float aSeed; uniform float uTime, uScroll, uPx; varying float vA; varying float vCold;
             void main() {
               vec3 p = position;
-              // nearer points travel further; wrapped so the field never runs out
-              p.y = mod(p.y + uScroll * (1.0 + p.z * 0.08) + 8.0, 16.0) - 8.0;
-              vA = 0.2 + 0.5 * pow(0.5 + 0.5 * sin(uTime * (0.4 + aSeed) + aSeed * 40.0), 2.0);
-              vWarm = step(0.86, aSeed);
+              // nearer lights travel further; wrapped so the field never runs out
+              float near = 1.0 + p.z * 0.08;
+              p.x = mod(p.x - uTime * 0.11 * near + 13.0, 26.0) - 13.0;
+              p.y = mod(p.y - uTime * 0.05 * near + uScroll * near + 8.0, 16.0) - 8.0;
+              float big = pow(fract(aSeed * 7.0), 2.5);
+              vA = (0.4 + 0.6 * big) * (0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * (0.25 + aSeed * 0.5) + aSeed * 40.0), 1.5));
+              vCold = fract(aSeed * 13.0);
               vec4 mv = modelViewMatrix * vec4(p, 1.0);
-              gl_PointSize = (1.4 + 2.6 * fract(aSeed * 7.0)) * uPx * 12.0 / -mv.z;
+              gl_PointSize = (16.0 + 16.0 * big) * uPx * 10.0 / -mv.z;
               gl_Position = projectionMatrix * mv;
             }`,
           fragmentShader: `
-            uniform float uDay; varying float vA; varying float vWarm;
+            uniform float uDay; varying float vA; varying float vCold;
             void main() {
-              float d = length(gl_PointCoord - 0.5);
-              vec3 c = mix(vec3(0.72, 0.86, 0.78), vec3(1.0, 0.62, 0.38), vWarm);
-              c = mix(c, mix(vec3(0.16, 0.3, 0.24), vec3(0.8, 0.3, 0.08), vWarm), uDay);
-              gl_FragColor = vec4(c, smoothstep(0.5, 0.0, d) * vA * mix(1.0, 0.45, uDay));
+              // a small bright middle in a wide, faint glow
+              float d = length(gl_PointCoord - 0.5) * 2.0;
+              float a = exp(-d * d * 60.0) + 0.3 * exp(-d * d * 7.0) * (1.0 - smoothstep(0.7, 1.0, d));
+              vec3 c = mix(vec3(0.74, 0.86, 0.92), vec3(0.4, 0.72, 1.0), vCold);
+              c = mix(c, mix(vec3(0.24, 0.36, 0.32), vec3(0.1, 0.36, 0.52), vCold), uDay);
+              gl_FragColor = vec4(c, a * vA * mix(1.0, 0.7, uDay));
             }`,
         })
       );

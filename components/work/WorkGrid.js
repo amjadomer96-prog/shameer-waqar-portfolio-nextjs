@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
 import { accentVars } from "@/lib/field";
 import { teaserOf } from "@/lib/projects";
-import { useLight } from "@/lib/scheme";
-import { whenEngaged } from "@/lib/whenEngaged";
+import { useReduced } from "@/components/motion/useReduced";
 
 const ORIGINS = [
   ["all", "All"],
@@ -18,11 +17,9 @@ const ORIGINS = [
 const TYPES = ["Web", "App", "Desktop", "3D", "Store", "AI", "Internal"];
 const ORIGIN_LABEL = { client: "Client", studio: "Legit Design Studio", own: "Own product", concept: "Concept" };
 const LAYOUTS = [
-  ["reel", "Reel"],
-  ["wall", "Motion wall"],
+  ["films", "Films"],
   ["list", "List"],
 ];
-const posterOf = (p) => p.poster ?? p.screens?.[3]?.src ?? p.deck?.[0]?.src;
 const webm = (src) => src.replace(/\.mp4$/, ".webm");
 
 const chip = (on) =>
@@ -30,98 +27,57 @@ const chip = (on) =>
     on ? "border-ink bg-ink text-bg" : "border-ink/15 bg-bg/60 text-muted hover:border-ink/40 hover:text-ink"
   }`;
 
-// One large screen after another, drawn as sheets that bend with the scroll.
-// The plain images are always there underneath: they are what phones, reduced
-// motion and browsers without WebGL show.
-function Reel({ projects, shows, paused }) {
-  const root = useRef(null);
-  const canvas = useRef(null);
-  const [on, setOn] = useState(false);
-  const light = useLight();
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(pointer: fine) and (min-width: 768px)").matches) return;
-    let stop;
-    let gone = false;
-    const cancel = whenEngaged(async () => {
-      const { default: bend } = await import("@/components/gl/bend");
-      if (gone) return;
-      try {
-        stop = bend(canvas.current, root.current);
-        setOn(true);
-      } catch {
-        // no WebGL: the images stay
-      }
-    }, 2500);
-    return () => {
-      gone = true;
-      cancel?.();
-      stop?.();
-      setOn(false);
-    };
-  }, [light]);
-  return (
-    <div ref={root} data-paused={paused ? "" : undefined} className="relative">
-      <div aria-hidden="true" className={`pointer-events-none fixed inset-0 z-0 ${on ? "" : "invisible"}`}>
-        <canvas key={light} ref={canvas} className="block h-full w-full" />
-      </div>
-      <ul className="relative space-y-[14vh] pt-10">
-        {projects.map((p, i) => (
-          <li key={p.slug} data-work-item="" hidden={!shows(p)} style={accentVars(p.accent)}>
-            <a href={`/work/${p.slug}`} data-cursor="Open" className="group grid gap-5 md:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)] md:gap-10">
-              <span className="block md:order-none md:pt-2 md:text-right max-md:order-2">
-                <span className="block font-display text-[clamp(1.4rem,2vw,1.9rem)] font-semibold leading-[1.1] tracking-[-0.03em] transition-colors duration-150 group-hover:text-accent">{p.name}</span>
-                <span className="mt-1.5 block text-[15px] text-muted">
-                  {p.kind}, {p.year}
-                </span>
-                <span className="mt-1 block text-[13px] text-muted">{ORIGIN_LABEL[p.origin]}</span>
-              </span>
-              <span data-bend="" data-src={posterOf(p)} data-video={p.video ? webm(p.video) : undefined} className="group/s block aspect-[16/10] overflow-hidden rounded-[18px]">
-                <Image
-                  src={posterOf(p)}
-                  alt=""
-                  width={1440}
-                  height={900}
-                  sizes="(min-width: 768px) 68vw, 92vw"
-                  loading={i < 1 ? "eager" : "lazy"}
-                  className="h-full w-full object-cover object-center transition-opacity duration-500 group-data-[live]/s:opacity-0"
-                />
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// A tile that plays its teaser while on screen; a label slides in on hover.
-function Tile({ p, paused }) {
+// One project: its film, playing while on screen, with the name under it. The
+// picture drifts a little inside its frame as the page moves.
+function Film({ p, wide, paused, first }) {
+  const box = useRef(null);
   const video = useRef(null);
+  const still = useReduced();
   const [seen, setSeen] = useState(false);
+  const { scrollYProgress } = useScroll({ target: box, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-3.5%", "3.5%"]);
+  const { src, poster } = teaserOf(p);
   useEffect(() => {
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), near.disconnect()), { rootMargin: "60% 0px" });
+    near.observe(box.current);
+    return () => near.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!seen) return;
     const v = video.current;
-    if (!v) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) setSeen(true);
-        if (e.isIntersecting && !paused) v.play().catch(() => {});
-        else v.pause();
-      },
-      { threshold: 0.35 }
-    );
+    v.load(); // the sources have just been added
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting && !paused ? v.play().catch(() => {}) : v.pause()), { threshold: 0.2 });
     io.observe(v);
     return () => io.disconnect();
-  }, [paused]);
+  }, [seen, paused]);
   return (
-    <a href={`/work/${p.slug}`} data-cursor="Open" className="group relative block overflow-hidden rounded-[14px] bg-surface ring-1 ring-ink/10">
-      <video ref={video} muted loop playsInline preload="none" poster={teaserOf(p).poster} aria-hidden="true" className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-land group-hover:scale-[1.04]">
-        {seen && <source src={webm(teaserOf(p).src)} type="video/webm" />}
-        {seen && <source src={teaserOf(p).src} type="video/mp4" />}
-      </video>
-      <span className="absolute right-3 top-3 flex items-center gap-2 rounded-[8px] bg-bg/90 px-3 py-2 text-[13px] transition-[opacity,transform] duration-200 ease-snap [@media(hover:hover)]:translate-x-3 [@media(hover:hover)]:opacity-0 group-hover:!translate-x-0 group-hover:!opacity-100 group-focus-visible:!translate-x-0 group-focus-visible:!opacity-100">
-        <span className="font-medium text-ink">{p.name}</span>
-        <span className="text-muted">{p.types.join(", ")}</span>
-        <ArrowUpRight size={12} aria-hidden="true" />
+    <a href={`/work/${p.slug}`} data-cursor="Open" className="group block">
+      <span ref={box} className={`relative block aspect-[16/10] overflow-hidden rounded-[14px] bg-surface ${wide ? "md:aspect-[2/1]" : ""}`}>
+        <motion.video
+          ref={video}
+          style={still ? undefined : { y, scale: 1.08 }}
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster={seen || first ? poster : undefined}
+          aria-hidden="true"
+          className="h-full w-full object-cover"
+        >
+          {seen && <source src={webm(src)} type="video/webm" />}
+          {seen && <source src={src} type="video/mp4" />}
+        </motion.video>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        </noscript>
+      </span>
+      <span className="mt-4 flex items-baseline justify-between gap-6">
+        <span className={`font-display font-semibold leading-[1.15] tracking-[-0.025em] transition-colors duration-150 group-hover:text-accent ${wide ? "text-[clamp(1.3rem,1.9vw,1.75rem)]" : "text-[clamp(1.2rem,1.5vw,1.4rem)]"}`}>{p.name}</span>
+        <span className="shrink-0 text-[15px] text-muted">{p.year}</span>
+      </span>
+      <span className="mt-1 block text-[15px] text-muted">
+        {p.kind}. {ORIGIN_LABEL[p.origin]}.
       </span>
     </a>
   );
@@ -132,7 +88,7 @@ function Tile({ p, paused }) {
 export default function WorkGrid({ projects }) {
   const [origin, setOrigin] = useState("all");
   const [type, setType] = useState(null);
-  const [layout, setLayout] = useState("reel");
+  const [layout, setLayout] = useState("films");
   const [paused, setPaused] = useState(false);
   useEffect(() => setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
   const shows = (p) => (origin === "all" || p.origin === origin) && (!type || p.types.includes(type));
@@ -180,14 +136,18 @@ export default function WorkGrid({ projects }) {
         {count} {count === 1 ? "project" : "projects"}
       </p>
 
-      {layout === "reel" && <Reel projects={projects} shows={shows} paused={paused} />}
-      {layout === "wall" && (
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p) => (
-            <li key={p.slug} data-work-item="" hidden={!shows(p)}>
-              <Tile p={p} paused={paused} />
-            </li>
-          ))}
+      {layout === "films" && (
+        <ul className="mt-6 grid gap-x-6 gap-y-14 md:grid-cols-2 md:gap-y-20">
+          {projects.map((p) => {
+            // one across the full width, then two pairs, all the way down
+            const at = visible.indexOf(p);
+            const wide = at % 5 === 0 || (at === count - 1 && at % 5 % 2 === 1);
+            return (
+              <li key={p.slug} data-work-item="" hidden={at < 0} style={accentVars(p.accent)} className={wide ? "md:col-span-2" : ""}>
+                <Film p={p} wide={wide} paused={paused} first={at === 0} />
+              </li>
+            );
+          })}
         </ul>
       )}
       {layout === "list" && (

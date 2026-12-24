@@ -25,6 +25,8 @@ export default function Intro({ count }) {
     const cancel = whenEngaged(async () => {
       const photo = new Image();
       photo.src = PHOTO;
+      // the camera editor: `next dev`, then open the home page with ?studio
+      if (process.env.NODE_ENV === "development" && window.location.search.includes("studio")) (await import("@theatre/studio")).default.initialize();
       const [{ default: story }] = await Promise.all([import("@/components/gl/story"), photo.decode()]);
       if (gone) return;
       try {
@@ -70,9 +72,9 @@ export default function Intro({ count }) {
         <p style={between(0.24, 0.46)} className="absolute left-[var(--edge)] max-w-[13ch] max-lg:bottom-[5svh] lg:top-[17svh] font-display text-[clamp(2rem,4.4vw,4.2rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
           Every idea goes in as code.
         </p>
-        <p style={between(0.76, 0.97)} className="halo absolute inset-x-6 top-1/2 mx-auto max-w-[16ch] -translate-y-1/2 text-center font-display text-[clamp(1.8rem,3.6vw,3.4rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
-          {count} projects came out. Step inside.
-        </p>
+        <div style={between(0.8, 0.97)} className="absolute inset-0 grid items-end">
+          <p className="caption-card font-display text-[clamp(1.35rem,1.9vw,1.75rem)] font-semibold leading-[1.1] tracking-[-0.03em]">{count} projects came out. Step inside.</p>
+        </div>
       </div>
     </header>
   );
